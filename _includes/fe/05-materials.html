@@ -1,0 +1,93 @@
+<section id="t-materials" class="fe-topic" aria-labelledby="t-materials-h">
+  <div class="fe-topic-head"><canvas class="medallion" data-seed="435" data-fold="9" aria-hidden="true"></canvas><div><p class="fe-topic-meta">Topic 5 of 17 · 4 to 6 questions</p><h2 class="poster-h2" id="t-materials-h">Electrical materials</h2></div></div>
+  <ul class="fe-scope"><li>On the exam</li><li>semiconductors</li><li>electrical properties</li><li>thermal properties</li></ul>
+
+  <div class="callout picture"><span class="tag">The picture</span>
+    <p>Electrons in a metal are a crowd in a packed hallway. There are plenty of people, so a gentle push (a voltage) gets a steady flow, but everyone keeps bumping into the walls (vibrating atoms). Heat the hallway and the walls jitter more, so the flow gets harder: metals resist more when hot. A semiconductor is a nearly empty hallway, and doping is how you decide exactly how many people to let in.</p>
+  </div>
+
+  <div class="prose">
+    <h3>From scratch</h3>
+    <p><b>Resistance comes from shape and material.</b> Pushing current through a wire is like pushing water through a pipe: a longer pipe is harder, a wider one is easier. The material's own stubbornness is its resistivity <var>ρ</var> (its conductivity is <var>σ</var> = 1/<var>ρ</var>).</p>
+    <div class="eq"><span class="u"><var>R</var> = <span class="fr"><span><var>ρL</var></span><span><var>A</var></span></span></span> <span class="u"><var>R</var> = <var>R</var><sub>0</sub>[1 + <var>α</var>(<var>T</var> − <var>T</var><sub>0</sub>)]</span></div>
+    <p><b>Temperature</b> moves resistance in opposite directions for the two big families. In a metal, heat makes the atoms vibrate harder, so resistance rises (copper's <var>α</var> is about 0.0039 per °C). In a semiconductor, heat shakes loose more carriers, so resistance falls.</p>
+    <p><b>Conductivity counts carriers.</b> <var>σ</var> = <var>q</var>(<var>n</var><var>μ</var><sub><var>n</var></sub> + <var>p</var><var>μ</var><sub><var>p</var></sub>): the charge on each carrier, times how many there are (<var>n</var> electrons and <var>p</var> holes per volume), times how easily each kind moves (the mobility <var>μ</var>).</p>
+    <p><b>Semiconductors and doping.</b> A silicon atom has four outer electrons and shares them with four neighbors, so pure silicon has very few free carriers (the intrinsic concentration <var>n</var><sub><var>i</var></sub>). Add a little phosphorus, which has five outer electrons, and each atom donates a spare electron: <b>n-type</b>, with donors. Add boron, which has three, and each atom leaves a gap, a <b>hole</b>, that acts like a positive carrier: <b>p-type</b>, with acceptors. Then one law does most of the work:</p>
+    <div class="eq"><var>n</var> · <var>p</var> = <var>n</var><sub><var>i</var></sub>²<span class="eq-note">the mass-action law: more of one carrier means proportionally fewer of the other</span></div>
+    <p>The majority carrier concentration is about equal to the doping, and the minority concentration is <var>n</var><sub><var>i</var></sub>² divided by it. The band gap is the energy it takes to free an electron, about 1.1 eV in silicon; it's why semiconductors are so sensitive to heat and light.</p>
+    <p><b>Insulators and magnetic materials scale fields.</b> A dielectric between capacitor plates multiplies the capacitance by its relative permittivity: <var>C</var> = <var>ε</var><sub><var>r</var></sub><var>ε</var><sub>0</sub><var>A</var>/<var>d</var>, with <var>ε</var><sub>0</sub> = 8.85 × 10<sup>−12</sup> F/m. A magnetic core multiplies a coil's inductance by its relative permeability <var>μ</var><sub><var>r</var></sub> (with <var>μ</var><sub>0</sub> = 4π × 10<sup>−7</sup> H/m), and iron's is in the thousands.</p>
+    <p><b>Heat has its own Ohm's law.</b> A part burning <var>P</var> watts through a thermal resistance <var>θ</var> (°C per watt) runs hotter than its surroundings by <var>P</var><var>θ</var>: <var>T</var><sub>junction</sub> = <var>T</var><sub>ambient</sub> + <var>P</var><var>θ</var>. And every resistor hisses a little: its thermal noise voltage is √<span class="rt">4<var>kTRB</var></span>, which for 1 kΩ at room temperature over 20 kHz is about 0.58 µV.</p>
+  </div>
+
+  <div class="callout trick"><span class="tag">Shortcuts</span>
+    <ul>
+      <li><b>Scaling beats recalculating.</b> Double the length, double <var>R</var>. Double the diameter, and the area goes up 4 times, so <var>R</var> drops to a quarter.</li>
+      <li><b>Majority ≈ doping; minority = <var>n</var><sub><var>i</var></sub>²/majority.</b> That's most carrier questions in one line.</li>
+      <li><b>Conductivity is dominated by the majority carrier,</b> so <var>σ</var> ≈ <var>q</var> × (doping) × (that carrier's mobility).</li>
+      <li><b>1 mm² = 10<sup>−6</sup> m².</b> Write it down before you start.</li>
+    </ul>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="B">
+    <span class="tag">Try one</span>
+    <p>A copper wire is 100 m long with a cross-section of 1 mm². At 20 °C, <var>ρ</var> = 1.72 × 10<sup>−8</sup> Ω·m and <var>α</var> = 0.00393 per °C. What is its resistance at 75 °C?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A" data-why="That's the resistance at 20 °C. The temperature correction is missing.">1.72 Ω</button></li>
+      <li><button type="button" data-l="B">2.09 Ω</button></li>
+      <li><button type="button" data-l="C" data-why="That used 1 mm² as 10⁻⁴ m². It's 10⁻⁶ m².">0.0172 Ω</button></li>
+      <li><button type="button" data-l="D" data-why="That lowered the resistance. Metals resist more when hot.">1.35 Ω</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>At 20 °C: <var>R</var> = <var>ρL</var>/<var>A</var> = (1.72 × 10<sup>−8</sup>)(100) / (10<sup>−6</sup>) = 1.72 Ω.</li>
+        <li>Correct for temperature: 1.72 × [1 + 0.00393 × (75 − 20)] = 1.72 × 1.216 = <b>2.09 Ω. Answer B.</b></li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="B">
+    <span class="tag">Try another</span>
+    <p>Silicon is doped with 10<sup>16</sup> donor atoms per cm³. With <var>n</var><sub><var>i</var></sub> = 1.5 × 10<sup>10</sup> per cm³, what is the hole concentration?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A" data-why="That's the intrinsic level, before doping. Doping changes both carriers.">1.5 × 10<sup>10</sup> /cm³</button></li>
+      <li><button type="button" data-l="B">2.25 × 10<sup>4</sup> /cm³</button></li>
+      <li><button type="button" data-l="C" data-why="That's the electron concentration. Donors make electrons the majority; holes are the minority.">10<sup>16</sup> /cm³</button></li>
+      <li><button type="button" data-l="D" data-why="That's n divided by nᵢ. The rule is n·p = nᵢ², so p = nᵢ²/n.">6.7 × 10<sup>5</sup> /cm³</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>Donors make it n-type, and the electrons match the doping: <var>n</var> ≈ 10<sup>16</sup> /cm³.</li>
+        <li>Mass-action law: <var>p</var> = <var>n</var><sub><var>i</var></sub>²/<var>n</var> = (1.5 × 10<sup>10</sup>)² / 10<sup>16</sup> = 2.25 × 10<sup>20</sup> / 10<sup>16</sup> = <b>2.25 × 10<sup>4</sup> /cm³. Answer B.</b> Hundreds of billions of times fewer holes than electrons.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="prose">
+    <h3>The recipe for any version</h3>
+    <p>For a resistance question:</p>
+    <ol class="recipe">
+      <li><b>Convert to SI first:</b> lengths in meters, areas in m² (from a diameter, <var>A</var> = π<var>d</var>²/4).</li>
+      <li><b>Compute <var>R</var> = <var>ρL</var>/<var>A</var></b> at the temperature <var>ρ</var> is quoted for.</li>
+      <li><b>Correct for temperature</b> with <var>R</var><sub>0</sub>[1 + <var>α</var>(<var>T</var> − <var>T</var><sub>0</sub>)], using the <var>T</var><sub>0</sub> that matches <var>α</var>.</li>
+    </ol>
+    <p>For a carrier question:</p>
+    <ol class="recipe">
+      <li><b>Name the type.</b> Group V donors (phosphorus, arsenic) make n-type; group III acceptors (boron) make p-type. With both, the net doping is the difference.</li>
+      <li><b>Majority carriers ≈ net doping. Minority = <var>n</var><sub><var>i</var></sub>²/majority.</b></li>
+      <li><b>Conductivity</b> <var>σ</var> = <var>q</var>(<var>n</var><var>μ</var><sub><var>n</var></sub> + <var>p</var><var>μ</var><sub><var>p</var></sub>), and resistivity is 1/<var>σ</var>.</li>
+    </ol>
+  </div>
+
+  <div class="callout trap"><span class="tag">Traps</span>
+    <ul>
+      <li><b>Units of area and resistivity.</b> mm² versus m², and resistivity given in Ω·cm versus Ω·m. These are the most common wrong choices.</li>
+      <li><b>Diameter versus radius</b> in the area of a round wire.</li>
+      <li><b>Which way temperature pushes:</b> up for metals, down for semiconductors.</li>
+      <li><b>Majority versus minority:</b> the question may ask for either.</li>
+    </ul>
+  </div>
+
+  <p class="fe-search"><span>Search the handbook for</span><kbd>resistivity</kbd><kbd>temperature coefficient</kbd><kbd>semiconductor</kbd><kbd>intrinsic</kbd><kbd>mobility</kbd><kbd>permittivity</kbd><kbd>permeability</kbd><kbd>thermal noise</kbd></p>
+</section>

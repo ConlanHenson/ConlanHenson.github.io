@@ -1,0 +1,111 @@
+<section id="t-power" class="fe-topic" aria-labelledby="t-power-h">
+  <div class="fe-topic-head"><canvas class="medallion" data-seed="470" data-fold="12" aria-hidden="true"></canvas><div><p class="fe-topic-meta">Topic 10 of 17 · 8 to 12 questions</p><h2 class="poster-h2" id="t-power-h">Power systems</h2></div></div>
+  <ul class="fe-scope"><li>On the exam</li><li>power theory</li><li>transmission and distribution</li><li>transformers</li><li>motors and generators</li></ul>
+
+  <div class="callout picture"><span class="tag">The picture</span>
+    <p>Pull a sled with a rope held at an angle. Only the forward part of your pull moves the sled; the upward part does nothing useful, yet your arms and the rope still carry the whole pull. In AC power, the forward part is <b>real power</b> <var>P</var> (watts, it does work), the useless sideways part is <b>reactive power</b> <var>Q</var> (vars), and the full pull is <b>apparent power</b> <var>S</var> (volt-amperes), which the wires must carry. The <b>power factor</b> is the cosine of the rope's angle.</p>
+  </div>
+
+  <div class="prose">
+    <h3>From scratch</h3>
+    <p><b>The power triangle.</b> With RMS voltage <var>V</var> and current <var>I</var>, and the current lagging the voltage by an angle <var>θ</var>:</p>
+    <div class="eq"><span class="u"><var>S</var> = <var>VI</var> (VA)</span> <span class="u"><var>P</var> = <var>VI</var> cos <var>θ</var> (W)</span> <span class="u"><var>Q</var> = <var>VI</var> sin <var>θ</var> (var)</span> <span class="u"><b>S</b> = <var>P</var> + <var>jQ</var> = <b>V</b><b>I</b>*</span></div>
+    <p>Reactive power is energy sloshing into a motor's magnetic field and back out, twice every cycle. It does no net work, but it still loads every wire and transformer along the way. Motors and other inductive loads draw <b>lagging</b> current (<var>Q</var> &gt; 0); capacitive loads draw <b>leading</b> current.</p>
+    <p><b>Power factor correction.</b> Put capacitors in parallel with the load and they trade reactive power with the motor locally, so the utility no longer has to send it down the line. Real power doesn't change, but apparent power and current drop:</p>
+    <div class="eq"><var>Q</var><sub><var>C</var></sub> = <var>P</var>(tan <var>θ</var><sub>1</sub> − tan <var>θ</var><sub>2</sub>)</div>
+    <p><b>Three-phase power</b> is three sine waves 120° apart. Their combined power is perfectly steady, and they need less copper than three separate circuits. In a <b>wye</b> connection, line voltage is √3 times phase voltage and the currents are equal; in a <b>delta</b>, line current is √3 times phase current and the voltages are equal. Either way, total <var>P</var> = √3<var>V</var><sub><var>L</var></sub><var>I</var><sub><var>L</var></sub> cos <var>θ</var>. The reliable method is <b>per phase</b>: solve one phase as a single-phase circuit, then multiply the power by three.</p>
+    <p><b>Transformers</b> are two coils sharing an iron core. The voltage ratio is the turns ratio, the currents go the other way (power in equals power out, ideally), and an impedance seen through a transformer scales by the turns ratio <b>squared</b>:</p>
+    <div class="eq"><span class="u"><var>a</var> = <span class="fr"><span><var>N</var><sub>1</sub></span><span><var>N</var><sub>2</sub></span></span> = <span class="fr"><span><var>V</var><sub>1</sub></span><span><var>V</var><sub>2</sub></span></span> = <span class="fr"><span><var>I</var><sub>2</sub></span><span><var>I</var><sub>1</sub></span></span></span> <span class="u"><var>Z</var><sub>1</sub> = <var>a</var>²<var>Z</var><sub>2</sub></span></div>
+    <p><b>Per-unit</b> is a bookkeeping trick: pick a base power and base voltage, divide every quantity by its base (<var>Z</var><sub>base</sub> = <var>V</var><sub>base</sub>²/<var>S</var><sub>base</sub>), and transformers stop changing the numbers. To move an impedance to a new base: <var>Z</var><sub>new</sub> = <var>Z</var><sub>old</sub> (<var>S</var><sub>new</sub>/<var>S</var><sub>old</sub>)(<var>V</var><sub>old</sub>/<var>V</var><sub>new</sub>)².</p>
+    <p><b>Transmission.</b> Line losses are <var>I</var>²<var>R</var>, so power travels at high voltage and low current: double the voltage and the current halves, so the loss drops to a quarter. Voltage regulation measures how much the voltage sags under load: (<var>V</var><sub>no load</sub> − <var>V</var><sub>full load</sub>)/<var>V</var><sub>full load</sub>.</p>
+    <p><b>Motors and generators.</b> Three-phase currents in a motor's windings create a magnetic field that spins at the synchronous speed. A synchronous machine turns at exactly that speed; an induction motor runs slightly slower (that lag, the slip, is what induces current in its rotor). A DC motor's back EMF and torque are both proportional to its machine constant: <var>E</var> = <var>Kω</var>, <var>T</var> = <var>KI</var>.</p>
+    <div class="eq"><span class="u"><var>n</var><sub><var>s</var></sub> = <span class="fr"><span>120<var>f</var></span><span><var>P</var></span></span> rpm</span> <span class="u">slip <var>s</var> = <span class="fr"><span><var>n</var><sub><var>s</var></sub> − <var>n</var></span><span><var>n</var><sub><var>s</var></sub></span></span></span><span class="eq-note">here <var>P</var> is the number of poles</span></div>
+  </div>
+
+  <section class="sim" aria-labelledby="pf-h">
+    <div class="sim-head"><h3 id="pf-h">Power factor correction</h3><p>Choose the load and a target. The capacitors make up the difference in reactive power.</p></div>
+    <div class="sim-grid fe-1"><div class="pane fe-wide"><canvas id="pf-tri" class="scrolls" role="img" aria-label="Power triangle before and after correction, with the capacitors' share marked."></canvas></div></div>
+    <ul class="key"><li><i style="color:var(--lab-s1)"></i>before</li><li><i class="dash" style="color:var(--lab-s3)"></i>after</li><li><i style="color:var(--lab-s2)"></i>supplied by the capacitors</li></ul>
+    <div class="ctrls">
+      <div class="ctrl"><label for="pf-p"><span>Real power <var>P</var></span><output for="pf-p"></output></label><input type="range" id="pf-p" min="10" max="500" step="10" value="100"></div>
+      <div class="ctrl"><label for="pf-a"><span>Power factor now, lagging</span><output for="pf-a"></output></label><input type="range" id="pf-a" min="0.5" max="1" step="0.01" value="0.8"></div>
+      <div class="ctrl"><label for="pf-b"><span>Target power factor</span><output for="pf-b"></output></label><input type="range" id="pf-b" min="0.5" max="1" step="0.01" value="0.95"></div>
+    </div>
+    <dl class="readout">
+      <div><dt>Reactive power now</dt><dd id="pf-q1">–</dd></div>
+      <div><dt>Reactive power after</dt><dd id="pf-q2">–</dd></div>
+      <div><dt>Capacitors supply</dt><dd id="pf-qc">–</dd></div>
+      <div><dt>Line current</dt><dd id="pf-i">–</dd></div>
+    </dl>
+    <p class="verdict" id="pf-verdict" aria-live="polite"></p>
+  </section>
+
+  <div class="callout trick"><span class="tag">Shortcuts</span>
+    <ul>
+      <li><b>The 3-4-5 triangle.</b> A power factor of 0.8 means <var>Q</var> = 0.75<var>P</var> and <var>S</var> = 1.25<var>P</var>. It shows up constantly.</li>
+      <li><b>√3 appears whenever you cross between line and phase.</b> If a √3 isn't in your work for a three-phase problem, look for where it should be.</li>
+      <li><b>Synchronous speeds at 60 Hz:</b> 2 poles 3600 rpm, 4 poles 1800, 6 poles 1200, 8 poles 900. A motor nameplate speed just under one of these tells you the pole count.</li>
+      <li><b>Impedance through a transformer</b> grows by the turns ratio squared toward the side with more turns.</li>
+    </ul>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try one</span>
+    <p>A plant draws 100 kW at 0.8 power factor, lagging. How much capacitive reactive power raises the power factor to 0.95 lagging?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">42.1 kvar</button></li>
+      <li><button type="button" data-l="B" data-why="That cancels all the reactive power, for a power factor of exactly 1. The target is 0.95.">75 kvar</button></li>
+      <li><button type="button" data-l="C" data-why="That's the reactive power left over after correction, not what the capacitors supply.">32.9 kvar</button></li>
+      <li><button type="button" data-l="D" data-why="Power factors can't be subtracted directly. Work with Q = P tan θ.">15 kvar</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>Now: <var>θ</var><sub>1</sub> = cos<sup>−1</sup> 0.8 = 36.87°, so <var>Q</var><sub>1</sub> = 100 tan 36.87° = 75 kvar (the 3-4-5 triangle).</li>
+        <li>Target: <var>θ</var><sub>2</sub> = cos<sup>−1</sup> 0.95 = 18.19°, so <var>Q</var><sub>2</sub> = 100 tan 18.19° = 32.9 kvar.</li>
+        <li>The capacitors supply the difference: 75 − 32.9 = <b>42.1 kvar. Answer A.</b> Apparent power falls from 125 kVA to 105 kVA, so the line current drops about 16% for the same real work. The tool above starts on this case.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try another</span>
+    <p>A 4-pole, 60 Hz induction motor runs at 1746 rpm. What is its slip?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">3.0%</button></li>
+      <li><button type="button" data-l="B" data-why="That used the 2-pole speed, 3600 rpm. With 4 poles it's 120 × 60/4 = 1800 rpm.">51.5%</button></li>
+      <li><button type="button" data-l="C" data-why="That divided by the motor's speed (54/1746). Slip divides by the synchronous speed.">3.1%</button></li>
+      <li><button type="button" data-l="D" data-why="That's how fast it runs compared with synchronous speed. Slip is the shortfall.">97%</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>Synchronous speed: <var>n</var><sub><var>s</var></sub> = 120 × 60 / 4 = 1800 rpm.</li>
+        <li>Slip: (1800 − 1746)/1800 = 54/1800 = <b>0.03, or 3%. Answer A.</b> A typical value for a loaded induction motor.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="prose">
+    <h3>The recipe for any version</h3>
+    <p>For power factor correction:</p>
+    <ol class="recipe">
+      <li><b>Before:</b> <var>Q</var><sub>1</sub> = <var>P</var> tan(cos<sup>−1</sup> PF<sub>1</sub>).</li>
+      <li><b>After:</b> <var>Q</var><sub>2</sub> = <var>P</var> tan(cos<sup>−1</sup> PF<sub>2</sub>).</li>
+      <li><b>Capacitors:</b> <var>Q</var><sub><var>C</var></sub> = <var>Q</var><sub>1</sub> − <var>Q</var><sub>2</sub>. For three-phase, that's the total; each phase gets a third.</li>
+      <li><b>If they want the capacitance,</b> use <var>C</var> = <var>Q</var><sub><var>C</var></sub>/(<var>ωV</var>²) per capacitor, with <var>V</var> the RMS voltage across that capacitor.</li>
+      <li><b>Check:</b> <var>P</var> is unchanged; <var>S</var> and the current went down.</li>
+    </ol>
+  </div>
+
+  <div class="callout trap"><span class="tag">Traps</span>
+    <ul>
+      <li><b>kVA versus kW.</b> Transformers and generators are rated in kVA because their wires carry the full apparent power.</li>
+      <li><b>Line versus phase.</b> Read every voltage and current in a three-phase problem twice.</li>
+      <li><b>Poles versus pole pairs.</b> 120<var>f</var>/<var>P</var> counts poles. A "2-pole-pair" motor has 4 poles.</li>
+      <li><b>Peak values in power formulas.</b> <var>P</var> = <var>VI</var> cos <var>θ</var> uses RMS. With peaks, divide by 2.</li>
+    </ul>
+  </div>
+
+  <p class="fe-search"><span>Search the handbook for</span><kbd>complex power</kbd><kbd>power factor</kbd><kbd>three-phase</kbd><kbd>transformer</kbd><kbd>per-unit</kbd><kbd>synchronous speed</kbd><kbd>slip</kbd><kbd>induction motor</kbd></p>
+</section>

@@ -1,0 +1,14 @@
+{% assign p = include.p %}
+<article class="proj" id="{{ p.id }}">
+  <a class="proj-img" href="{{ p.links[0].url }}" tabindex="-1" aria-hidden="true"><img src="{{ p.image }}" alt="" width="1200" height="750" loading="lazy" decoding="async"></a>
+  <div class="proj-body">
+    <h3>{{ p.title }}</h3>
+    <dl class="facts">
+      <div><dt>Made</dt><dd>{{ p.year }}</dd></div>
+      <div><dt>Built with</dt><dd>{{ p.built_with }}</dd></div>
+    </dl>
+    <p>{{ p.summary }}</p>
+    {% if include.full %}<div class="proj-more">{{ p.details }}</div>{% endif %}
+    <p class="links">{% for l in p.links %}<a class="btn{% if forloop.first %} btn-primary{% endif %}" href="{{ l.url }}">{{ l.label }}</a>{% endfor %}</p>
+  </div>
+</article>

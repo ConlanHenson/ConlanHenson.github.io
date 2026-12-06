@@ -1,0 +1,101 @@
+<section id="t-electronics" class="fe-topic" aria-labelledby="t-electronics-h">
+  <div class="fe-topic-head"><canvas class="medallion" data-seed="463" data-fold="10" aria-hidden="true"></canvas><div><p class="fe-topic-meta">Topic 9 of 17 · 7 to 11 questions</p><h2 class="poster-h2" id="t-electronics-h">Electronics</h2></div></div>
+  <ul class="fe-scope"><li>On the exam</li><li>diodes and transistors</li><li>amplifiers</li><li>op amps</li><li>instrumentation</li><li>power electronics</li></ul>
+
+  <div class="callout picture"><span class="tag">The picture</span>
+    <p>Transistors are valves. A small twist of a faucet handle controls a big flow of water, and a small base current (or gate voltage) controls a big current. An amplifier is a valve set up so the big flow copies the small hand's motion, only bigger. An op amp is a valve so touchy it's only useful with a string from the output back to the handle (<b>feedback</b>), so it constantly corrects itself.</p>
+  </div>
+
+  <div class="prose">
+    <h3>From scratch</h3>
+    <p><b>Diodes are one-way valves.</b> A silicon diode conducts forward once about 0.7 V is across it and blocks current the other way. A Zener diode is built to conduct backwards at a set voltage, which makes it a simple voltage regulator; LEDs drop more (around 2 V, and about 3 V for blue). For any diode circuit, <b>assume</b> each diode is on or off, solve, then <b>check</b>: an "on" diode must carry forward current, and an "off" diode must have less than 0.7 V forward across it. If the check fails, flip the guess.</p>
+    <p><b>Bipolar transistors (BJTs)</b> multiply current. In the active region a base current <var>I</var><sub><var>B</var></sub> lets through a collector current <var>β</var> times bigger, with <var>V</var><sub><var>BE</var></sub> ≈ 0.7 V:</p>
+    <div class="eq"><span class="u"><var>I</var><sub><var>C</var></sub> = <var>β</var><var>I</var><sub><var>B</var></sub></span> <span class="u"><var>I</var><sub><var>E</var></sub> = <var>I</var><sub><var>B</var></sub> + <var>I</var><sub><var>C</var></sub> = (<var>β</var> + 1)<var>I</var><sub><var>B</var></sub></span></div>
+    <p>Turned fully on (saturation) it's a closed switch with <var>V</var><sub><var>CE</var></sub> ≈ 0.2 V; fully off (cutoff) it's an open one.</p>
+    <p><b>MOSFETs</b> are controlled by gate voltage, with no gate current at all. Below the threshold <var>V</var><sub><var>t</var></sub> they're off. Above it, in saturation, the drain current follows a square law in (<var>V</var><sub><var>GS</var></sub> − <var>V</var><sub><var>t</var></sub>) (the handbook gives the exact form); used as a switch, a fully-on MOSFET is a small resistance.</p>
+    <p><b>Amplifier basics.</b> A good voltage amplifier has a high input resistance (so it doesn't load down what it's listening to) and a low output resistance (so it can drive whatever it's connected to). Gains of stages in a chain multiply, which means their decibels add.</p>
+    <p><b>Op amps: two golden rules.</b> With negative feedback, an ideal op amp obeys:</p>
+    <ol>
+      <li>No current flows into either input.</li>
+      <li>The output does whatever it takes to make <var>V</var><sub>+</sub> = <var>V</var><sub>−</sub>.</li>
+    </ol>
+    <p>Those two sentences derive every op-amp circuit:</p>
+    <ul>
+      <li><b>Inverting:</b> <var>V</var><sub>o</sub> = −(<var>R</var><sub><var>f</var></sub>/<var>R</var><sub>in</sub>)<var>V</var><sub>in</sub>.</li>
+      <li><b>Noninverting:</b> <var>V</var><sub>o</sub> = (1 + <var>R</var><sub><var>f</var></sub>/<var>R</var><sub><var>g</var></sub>)<var>V</var><sub>in</sub>. With <var>R</var><sub><var>f</var></sub> = 0 it's a <b>follower</b> (gain 1), the classic buffer.</li>
+      <li><b>Summing:</b> <var>V</var><sub>o</sub> = −<var>R</var><sub><var>f</var></sub>(<var>V</var><sub>1</sub>/<var>R</var><sub>1</sub> + <var>V</var><sub>2</sub>/<var>R</var><sub>2</sub> + …).</li>
+      <li><b>Integrator</b> (a capacitor in the feedback path): <var>V</var><sub>o</sub> = −(1/<var>RC</var>)∫<var>V</var><sub>in</sub> d<var>t</var>.</li>
+      <li><b>No feedback at all:</b> it's a comparator, and the output slams to a supply rail.</li>
+    </ul>
+    <p>A real op amp can't swing its output past its supply rails.</p>
+    <p><b>Instrumentation.</b> Measuring something changes it a little, so a voltmeter needs a very high resistance and an ammeter a very low one. A Wheatstone bridge is balanced (zero output) when the ratios of its two sides match, <var>R</var><sub>1</sub>/<var>R</var><sub>2</sub> = <var>R</var><sub>3</sub>/<var>R</var><sub>4</sub>, which makes it great at spotting tiny resistance changes like a strain gauge stretching. An <var>N</var>-bit converter splits its range into 2<sup><var>N</var></sup> steps, so its resolution is range/2<sup><var>N</var></sup>.</p>
+    <p><b>Power electronics</b> switches instead of wasting. A half-wave rectifier's output averages <var>V</var><sub>peak</sub>/π, a full-wave one 2<var>V</var><sub>peak</sub>/π. Switching converters flick a transistor on and off thousands of times a second, and the fraction of time it's on, the duty cycle <var>D</var>, sets the output:</p>
+    <div class="eq"><span class="u">buck: <var>V</var><sub>o</sub> = <var>D</var><var>V</var><sub>in</sub></span> <span class="u">boost: <var>V</var><sub>o</sub> = <span class="fr"><span><var>V</var><sub>in</sub></span><span>1 − <var>D</var></span></span></span> <span class="u">buck-boost: |<var>V</var><sub>o</sub>| = <span class="fr"><span><var>D</var></span><span>1 − <var>D</var></span></span><var>V</var><sub>in</sub></span></div>
+  </div>
+
+  <div class="callout trick"><span class="tag">Shortcuts</span>
+    <ul>
+      <li><b>Op amps: write <var>V</var><sub>−</sub> = <var>V</var><sub>+</sub> first,</b> then KCL at the minus input. Every op-amp question falls to that.</li>
+      <li><b>The two gains to know cold:</b> −<var>R</var><sub><var>f</var></sub>/<var>R</var><sub>in</sub> and 1 + <var>R</var><sub><var>f</var></sub>/<var>R</var><sub><var>g</var></sub>.</li>
+      <li><b>Converters by intuition:</b> a buck can only go down, so <var>D</var> = <var>V</var><sub>o</sub>/<var>V</var><sub>in</sub>; a boost can only go up, and as <var>D</var> approaches 1 the output soars.</li>
+      <li><b>Resolution:</b> a 10-bit analog-to-digital converter spanning 5 V has steps of 5/1024 = 4.9 mV.</li>
+    </ul>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try one</span>
+    <p>An inverting amplifier has <var>R</var><sub>in</sub> = 10 kΩ and <var>R</var><sub><var>f</var></sub> = 47 kΩ and runs on ±12 V supplies. What is the output when the input is 0.2 V?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">−0.94 V</button></li>
+      <li><button type="button" data-l="B" data-why="An inverting amplifier flips the sign.">+0.94 V</button></li>
+      <li><button type="button" data-l="C" data-why="That's the noninverting gain (1 + 47/10) with a minus sign. Inverting gain is −Rf/Rin.">−1.14 V</button></li>
+      <li><button type="button" data-l="D" data-why="The output only hits a rail when the ideal answer is past it. −0.94 V is well inside ±12 V.">−12 V</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>The + input is grounded, so by rule 2 the − input sits at 0 V too (a "virtual ground").</li>
+        <li>Current through <var>R</var><sub>in</sub>: 0.2 V / 10 kΩ = 20 µA. By rule 1 none goes into the op amp, so all 20 µA flows through <var>R</var><sub><var>f</var></sub>.</li>
+        <li><var>V</var><sub>o</sub> = 0 − (20 µA)(47 kΩ) = <b>−0.94 V. Answer A.</b> Comfortably inside the rails.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try another</span>
+    <p>An ideal buck converter steps 12 V down to 5 V. What duty cycle does it need?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">41.7%</button></li>
+      <li><button type="button" data-l="B" data-why="That's 1 − D, the fraction of time the switch is off.">58.3%</button></li>
+      <li><button type="button" data-l="C" data-why="That's the buck-boost formula. A buck converter is simply Vo = D·Vin.">29.4%</button></li>
+      <li><button type="button" data-l="D" data-why="That's 12/5, the ratio upside down. A duty cycle can't pass 100%.">240%</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <p><var>V</var><sub>o</sub> = <var>D</var><var>V</var><sub>in</sub>, so <var>D</var> = 5/12 = 0.417 = <b>41.7%. Answer A.</b> The switch is on a bit less than half the time, and the inductor and capacitor smooth the chopped 12 V into a steady 5 V average.</p>
+    </details>
+  </div>
+
+  <div class="prose">
+    <h3>The recipe for any version</h3>
+    <p>For any op-amp circuit, however many resistors it has:</p>
+    <ol class="recipe">
+      <li><b>Look for negative feedback,</b> a path from the output back to the − input. None? It's a comparator, and the output sits at a rail.</li>
+      <li><b>Set <var>V</var><sub>−</sub> = <var>V</var><sub>+</sub>.</b> Find <var>V</var><sub>+</sub> first (often a divider, or ground).</li>
+      <li><b>Write KCL at the − input.</b> The currents arriving through the input parts equal the current leaving through the feedback part, because none enters the op amp.</li>
+      <li><b>Solve for <var>V</var><sub>o</sub>.</b></li>
+      <li><b>Clip to the rails.</b> If the answer is past a supply voltage, the real output stops at the rail.</li>
+    </ol>
+  </div>
+
+  <div class="callout trap"><span class="tag">Traps</span>
+    <ul>
+      <li><b>The minus sign</b> of an inverting amplifier, and the "1 +" of a noninverting one.</li>
+      <li><b><var>I</var><sub><var>E</var></sub> is (<var>β</var> + 1)<var>I</var><sub><var>B</var></sub>,</b> not <var>β</var><var>I</var><sub><var>B</var></sub>.</li>
+      <li><b>Rectifier averages:</b> <var>V</var><sub>peak</sub>/π for half-wave, 2<var>V</var><sub>peak</sub>/π for full-wave, and neither is the RMS value.</li>
+      <li><b>The diode drop.</b> A conducting silicon diode takes about 0.7 V off whatever is after it.</li>
+    </ul>
+  </div>
+
+  <p class="fe-search"><span>Search the handbook for</span><kbd>diode</kbd><kbd>bipolar junction transistor</kbd><kbd>MOSFET</kbd><kbd>operational amplifier</kbd><kbd>Wheatstone</kbd><kbd>rectifier</kbd><kbd>buck</kbd><kbd>boost</kbd></p>
+</section>

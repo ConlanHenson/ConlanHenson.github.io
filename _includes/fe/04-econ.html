@@ -1,0 +1,102 @@
+<section id="t-econ" class="fe-topic" aria-labelledby="t-econ-h">
+  <div class="fe-topic-head"><canvas class="medallion" data-seed="428" data-fold="7" aria-hidden="true"></canvas><div><p class="fe-topic-meta">Topic 4 of 17 · 5 to 8 questions</p><h2 class="poster-h2" id="t-econ-h">Engineering economics</h2></div></div>
+  <ul class="fe-scope"><li>On the exam</li><li>time value of money</li><li>cost estimation</li><li>risk</li><li>cost-benefit and break-even</li></ul>
+
+  <div class="callout picture"><span class="tag">The picture</span>
+    <p>Money has a time stamp. A dollar today beats a dollar next year, because today's dollar can sit in an account and grow. So you can't compare money at different dates any more than you can compare a price in euros with one in yen. Engineering economics is a <b>currency converter between dates</b>: convert every cash flow to the same moment, then compare.</p>
+  </div>
+
+  <div class="prose">
+    <h3>From scratch</h3>
+    <p><b>Compound interest</b> is the whole engine. Put <var>P</var> in at interest rate <var>i</var> per period, and after <var>n</var> periods you have</p>
+    <div class="eq"><span class="u"><var>F</var> = <var>P</var>(1 + <var>i</var>)<sup><var>n</var></sup></span> <span class="u">and backwards</span> <span class="u"><var>P</var> = <span class="fr"><span><var>F</var></span><span>(1 + <var>i</var>)<sup><var>n</var></sup></span></span></span><span class="eq-note">going backwards is called discounting</span></div>
+    <p><b>The factors</b> are pre-packaged conversions, and their names read like fractions. (<var>P</var>/<var>F</var>, <var>i</var>, <var>n</var>) means "find <var>P</var> given <var>F</var>." Multiply what you know by the factor and the letters cancel: <var>F</var> × (<var>P</var>/<var>F</var>) = <var>P</var>. There are three families:</p>
+    <ul>
+      <li><b>One amount:</b> (<var>F</var>/<var>P</var>) = (1 + <var>i</var>)<sup><var>n</var></sup> and (<var>P</var>/<var>F</var>) = 1/(1 + <var>i</var>)<sup><var>n</var></sup>.</li>
+      <li><b>A steady series</b> <var>A</var> at the end of every period, like a loan payment or a yearly saving: (<var>P</var>/<var>A</var>), (<var>A</var>/<var>P</var>), (<var>F</var>/<var>A</var>), (<var>A</var>/<var>F</var>).</li>
+      <li><b>A growing series</b> that rises by <var>G</var> each period, like maintenance that costs more every year: (<var>P</var>/<var>G</var>), (<var>A</var>/<var>G</var>).</li>
+    </ul>
+    <p>The handbook has the formulas and tables of values for common interest rates. The tool below shows each one as a picture.</p>
+    <p><b>Ways to decide.</b></p>
+    <ul>
+      <li><b>Present worth (PW):</b> bring everything to today and add it up. Positive means the project earns more than the interest rate used.</li>
+      <li><b>Annual worth (AW):</b> spread everything into equal yearly amounts. Best when options last different numbers of years.</li>
+      <li><b>Rate of return:</b> the interest rate that makes PW exactly zero. Do it if it beats your minimum attractive rate (MARR).</li>
+      <li><b>Benefit-cost ratio:</b> PW of benefits divided by PW of costs. Above 1 is worth doing.</li>
+      <li><b>Payback period:</b> how long until savings repay the cost. Quick, but it ignores the time value of money and everything after payback.</li>
+    </ul>
+    <p><b>The supporting cast.</b> Straight-line depreciation writes an asset down evenly: <var>D</var> = (cost − salvage)/<var>n</var> per year, and book value is cost minus the depreciation so far. MACRS depreciation uses a table of percentages instead. A nominal rate <var>r</var> compounded <var>m</var> times a year has an effective annual rate (1 + <var>r</var>/<var>m</var>)<sup><var>m</var></sup> − 1, so 12% compounded monthly is really 12.68% a year. Break-even is where revenue equals cost: quantity = fixed cost / (price − variable cost per unit). Risk questions are usually expected value from Topic 2: weight each outcome's cost by its probability.</p>
+  </div>
+
+  <section class="sim" aria-labelledby="ec-h">
+    <div class="sim-head"><h3 id="ec-h">The factor machine</h3><p>Pick a conversion. The diagram shows what it moves, and to when.</p></div>
+    <div class="sim-grid fe-1"><div class="pane fe-wide"><canvas id="ec-cf" class="scrolls" role="img" aria-label="Cash-flow diagram for the chosen factor."></canvas></div></div>
+    <div class="fe-form">
+      <label for="ec-f" class="wide"><span>Factor</span><select id="ec-f">
+        <option value="PF">P/F: one future amount, valued today</option>
+        <option value="FP">F/P: an amount today, grown to later</option>
+        <option value="PA" selected>P/A: a yearly series, valued today</option>
+        <option value="AP">A/P: today's amount as a yearly payment</option>
+        <option value="FA">F/A: a yearly series, saved up</option>
+        <option value="AF">A/F: yearly saving to reach a goal</option>
+        <option value="PG">P/G: a growing series, valued today</option>
+        <option value="AG">A/G: a growing series as equal payments</option>
+      </select></label>
+      <label for="ec-i"><span>Interest rate <var>i</var> (%)</span><input id="ec-i" type="number" value="8" min="0" max="50" step="0.5" inputmode="decimal"></label>
+      <label for="ec-n"><span>Periods <var>n</var></span><input id="ec-n" type="number" value="6" min="1" max="40" step="1" inputmode="numeric"></label>
+      <label for="ec-x"><span>Known amount ($)</span><input id="ec-x" type="number" value="5000" min="0" step="any" inputmode="decimal"></label>
+    </div>
+    <p class="fe-out" id="ec-out" aria-live="polite"></p>
+  </section>
+
+  <div class="callout trick"><span class="tag">Shortcuts</span>
+    <ul>
+      <li><b>Draw the cash-flow diagram first.</b> A timeline with arrows up for money in and down for money out. Most mistakes are timing mistakes, and the picture prevents them.</li>
+      <li><b>Look factors up</b> in the handbook's tables instead of computing them, when the rate is listed.</li>
+      <li><b>Different lives? Use annual worth.</b> It compares a 5-year option with an 8-year one fairly without repeating cycles.</li>
+      <li><b>Rule of 72:</b> money doubles in about 72/<var>i</var> periods (<var>i</var> in percent). At 8%, about 9 years. Great for sanity checks.</li>
+    </ul>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try one</span>
+    <p>A $20,000 machine saves $5,000 a year for 6 years and sells for $2,000 at the end. At 8% interest, what is its present worth?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">+$4,375</button></li>
+      <li><button type="button" data-l="B" data-why="That ignores the time value of money (−20,000 + 6 × 5,000 + 2,000). Later money is worth less today.">+$12,000</button></li>
+      <li><button type="button" data-l="C" data-why="That leaves out the $2,000 salvage at the end.">+$3,114</button></li>
+      <li><button type="button" data-l="D" data-why="That subtracts the salvage. Selling the machine is money coming in.">+$1,854</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>Diagram: −$20,000 at year 0, +$5,000 at the end of years 1 to 6, +$2,000 at year 6.</li>
+        <li>PW = −20,000 + 5,000(<var>P</var>/<var>A</var>, 8%, 6) + 2,000(<var>P</var>/<var>F</var>, 8%, 6).</li>
+        <li>From the table (or the tool above): (<var>P</var>/<var>A</var>, 8%, 6) = 4.6229 and (<var>P</var>/<var>F</var>, 8%, 6) = 0.6302.</li>
+        <li>PW = −20,000 + 23,114 + 1,260 = <b>+$4,375. Answer A.</b> Positive, so buying the machine beats investing the $20,000 at 8%.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="prose">
+    <h3>The recipe for any version</h3>
+    <ol class="recipe">
+      <li><b>Draw the cash-flow diagram.</b> Mark every amount at the period it happens.</li>
+      <li><b>Pick one moment</b> to compare at, usually today (period 0).</li>
+      <li><b>Move each cash flow there</b> with the matching factor: single amounts with <var>P</var>/<var>F</var>, steady series with <var>P</var>/<var>A</var>, growing series with <var>P</var>/<var>G</var>.</li>
+      <li><b>Add them with signs:</b> money in is plus, money out is minus.</li>
+      <li><b>Decide.</b> PW above zero is worth doing. Between options, take the highest PW (or the lowest PW of cost). If their lives differ, compare annual worths instead.</li>
+    </ol>
+  </div>
+
+  <div class="callout trap"><span class="tag">Traps</span>
+    <ul>
+      <li><b>End of period.</b> The series factors assume the first payment comes one period from now, not today. A payment today is just a plain amount at period 0.</li>
+      <li><b>Match the rate to the period.</b> Monthly payments need the monthly rate and the number of months.</li>
+      <li><b>Nominal isn't effective.</b> Convert before comparing rates that compound differently.</li>
+      <li><b>Salvage is money in,</b> at the end of the asset's life.</li>
+    </ul>
+  </div>
+
+  <p class="fe-search"><span>Search the handbook for</span><kbd>economics</kbd><kbd>present worth</kbd><kbd>annual worth</kbd><kbd>interest rate tables</kbd><kbd>depreciation</kbd><kbd>MACRS</kbd><kbd>break-even</kbd><kbd>effective interest</kbd></p>
+</section>

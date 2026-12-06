@@ -1,0 +1,76 @@
+<section id="t-controls" class="fe-topic" aria-labelledby="t-controls-h">
+  <div class="fe-topic-head"><canvas class="medallion" data-seed="484" data-fold="8" aria-hidden="true"></canvas><div><p class="fe-topic-meta">Topic 12 of 17 · 6 to 9 questions</p><h2 class="poster-h2" id="t-controls-h">Control systems</h2></div></div>
+  <ul class="fe-scope"><li>On the exam</li><li>block diagrams</li><li>Bode plots</li><li>open- and closed-loop response</li><li>stability</li><li>controller performance</li></ul>
+
+  <div class="callout picture"><span class="tag">The picture</span>
+    <p>Cruise control. You set 65 mph, a sensor measures the actual speed, and the controller compares the two and eases the throttle up or down. That's <b>feedback</b>: measure, compare, correct, repeat. Too timid and the car is slow to reach 65 and sags on every hill. Too aggressive and it overshoots and surges back and forth. Control theory is the craft of tuning that aggressiveness without ever tipping into instability.</p>
+  </div>
+
+  <div class="prose">
+    <h3>From scratch</h3>
+    <p><b>Block diagrams</b> are signal flowcharts. Blocks in series multiply, blocks in parallel add, and a negative feedback loop collapses to one block:</p>
+    <div class="eq"><var>T</var>(<var>s</var>) = <span class="fr"><span><var>G</var>(<var>s</var>)</span><span>1 + <var>G</var>(<var>s</var>)<var>H</var>(<var>s</var>)</span></span><span class="eq-note"><var>G</var> is the forward path, <var>H</var> the feedback path, and <var>GH</var> the loop gain</span></div>
+    <p>The closed-loop poles are the roots of 1 + <var>GH</var> = 0, the characteristic equation. Turning up the controller's gain moves them around (that path is the root locus), which is how feedback reshapes a system's behavior.</p>
+    <p><b>Steady-state error</b> is how far off the output ends up. It depends on how many pure integrators (poles at <var>s</var> = 0) the loop has, called the system <b>type</b>. An integrator is a stubborn accountant: as long as any error remains it keeps adding it up and pushing, so it can't rest until the error is zero.</p>
+    <ul>
+      <li><b>Type 0</b> (no integrator): a step leaves an error of 1/(1 + <var>K</var><sub><var>p</var></sub>), with <var>K</var><sub><var>p</var></sub> = lim<sub><var>s</var>→0</sub> <var>G</var>(<var>s</var>).</li>
+      <li><b>Type 1</b>: no error for a step; a ramp leaves 1/<var>K</var><sub><var>v</var></sub>, with <var>K</var><sub><var>v</var></sub> = lim<sub><var>s</var>→0</sub> <var>sG</var>(<var>s</var>).</li>
+      <li><b>Type 2</b>: no error for a ramp; a parabola leaves 1/<var>K</var><sub><var>a</var></sub>, with <var>K</var><sub><var>a</var></sub> = lim<sub><var>s</var>→0</sub> <var>s</var>²<var>G</var>(<var>s</var>).</li>
+    </ul>
+    <p><b>Stability tests.</b> Routh-Hurwitz builds a table from the characteristic polynomial; the number of sign changes down its first column is the number of unstable poles. For small cases you rarely need the table: <var>s</var>² + <var>as</var> + <var>b</var> is stable when <var>a</var> and <var>b</var> are both positive, and <var>s</var>³ + <var>as</var>² + <var>bs</var> + <var>c</var> is stable when all three are positive and <var>ab</var> &gt; <var>c</var>.</p>
+    <p><b>Bode plots and margins.</b> On a Bode plot of the loop gain, each pole bends the magnitude down 20 dB per decade (and the phase down 90°) past its corner, each zero bends it up, and an integrator 1/<var>s</var> is a straight −20 dB per decade line. The margins say how close the loop is to instability: <b>phase margin</b> is how much extra phase lag it could take where the gain crosses 0 dB, and <b>gain margin</b> is how much extra gain it could take where the phase crosses −180°.</p>
+    <p><b>Controllers.</b> Proportional (P) control reacts to the error now: faster and more accurate, but with more overshoot. Integral (I) reacts to the error's history: it removes steady-state error. Derivative (D) reacts to the error's trend: it adds damping, like a shock absorber. PID is all three. A lead compensator adds phase (D-like); a lag compensator improves steady-state accuracy (I-like).</p>
+    <p>For interactive lessons on feedback and stability, see <a href="/controls/">Controls, Demystified</a>. For a body-sized example (your arm reaching for something, with nerve delays and reflexes), see <a href="/fe/connections/#body">You are a control system</a>.</p>
+  </div>
+
+  <div class="callout trick"><span class="tag">Shortcuts</span>
+    <ul>
+      <li><b>Closed loop = forward ÷ (1 + loop).</b> For unity feedback with <var>G</var> = <var>N</var>/<var>D</var>, that's <var>N</var>/(<var>D</var> + <var>N</var>): just add the numerator to the denominator.</li>
+      <li><b>Count the bare <var>s</var> factors</b> in the open-loop denominator to get the system type, and the error answer follows.</li>
+      <li><b>Phase margin ≈ 100<var>ζ</var></b> (degrees, for phase margins up to about 60°). It links a Bode plot to overshoot.</li>
+      <li><b>Second order? Use the quick stability rule</b> instead of building a Routh table.</li>
+    </ul>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try one</span>
+    <p>A unity-feedback loop has <var>G</var>(<var>s</var>) = 10 / [<var>s</var>(<var>s</var> + 2)]. Find the closed-loop damping ratio, the percent overshoot and the steady-state error to a unit step.</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">ζ = 0.316, 35%, zero error</button></li>
+      <li><button type="button" data-l="B" data-why="That's the type 0 formula. The bare s in the denominator is an integrator, so this is type 1 and tracks a step exactly.">ζ = 0.316, 35%, error 0.09</button></li>
+      <li><button type="button" data-l="C" data-why="That reads the open-loop poles (0 and −2). Close the loop first: s² + 2s + 10.">ζ = 1, 0%, zero error</button></li>
+      <li><button type="button" data-l="D" data-why="That used ωn = 10. The constant term is ωn², so ωn = √10 = 3.16.">ζ = 0.1, 73%, zero error</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>Close the loop by adding the numerator to the denominator: <var>T</var> = 10/(<var>s</var>² + 2<var>s</var> + 10).</li>
+        <li>Match: <var>ω</var><sub><var>n</var></sub> = √10 = 3.16 rad/s, and 2<var>ζω</var><sub><var>n</var></sub> = 2 gives <var>ζ</var> = 0.316.</li>
+        <li>%OS = 100<var>e</var><sup>−π(0.316)/√<span class="rt">1 − 0.1</span></sup> = 100<var>e</var><sup>−1.047</sup> = 35%.</li>
+        <li>One bare <var>s</var> in <var>G</var>: type 1, so zero error to a step. <b>Answer A.</b> (For a ramp, <var>K</var><sub><var>v</var></sub> = lim <var>sG</var> = 10/2 = 5, an error of 0.2.)</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="prose">
+    <h3>The recipe for any version</h3>
+    <ol class="recipe">
+      <li><b>Close the loop:</b> <var>T</var> = <var>G</var>/(1 + <var>GH</var>), and multiply out the characteristic polynomial.</li>
+      <li><b>Check stability:</b> quick rules for second and third order, Routh for anything bigger.</li>
+      <li><b>Transient:</b> match to the standard second-order form for <var>ζ</var> and <var>ω</var><sub><var>n</var></sub>, then overshoot, peak time and settling time.</li>
+      <li><b>Steady state:</b> count integrators in <var>GH</var> for the type, find <var>K</var><sub><var>p</var></sub>, <var>K</var><sub><var>v</var></sub> or <var>K</var><sub><var>a</var></sub>, and use the matching error formula.</li>
+      <li><b>From a Bode plot:</b> phase margin at the 0 dB crossing, gain margin at the −180° crossing.</li>
+    </ol>
+  </div>
+
+  <div class="callout trap"><span class="tag">Traps</span>
+    <ul>
+      <li><b>Open-loop poles aren't closed-loop poles.</b> Overshoot and settling come from the closed loop.</li>
+      <li><b>System type counts integrators in the open loop</b> <var>GH</var>, not in the closed-loop <var>T</var>.</li>
+      <li><b>The error formulas assume unity feedback.</b> With <var>H</var> ≠ 1, rearrange to an equivalent unity loop first.</li>
+      <li><b>Positive feedback</b> puts 1 − <var>GH</var> in the denominator.</li>
+    </ul>
+  </div>
+
+  <p class="fe-search"><span>Search the handbook for</span><kbd>block diagram</kbd><kbd>closed-loop</kbd><kbd>steady-state error</kbd><kbd>Routh</kbd><kbd>gain margin</kbd><kbd>phase margin</kbd><kbd>PID</kbd><kbd>root locus</kbd></p>
+</section>

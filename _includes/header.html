@@ -1,0 +1,8 @@
+<header class="site-head">
+  <div class="wrap head-row">
+    <a class="mark" href="/">{{ site.title }}</a>
+    <nav class="nav" aria-label="Main">
+      {% for item in site.data.navigation %}{% assign here = '' %}{% if page.url == item.url %}{% assign here = 'page' %}{% elsif item.section and page.url contains item.section %}{% assign here = 'true' %}{% endif %}<a href="{{ item.url }}"{% if here != '' %} aria-current="{{ here }}"{% endif %}{% if item.app or item.short %} class="{% if item.app %}nav-app{% endif %}{% if item.short %} has-short{% endif %}"{% endif %}>{% if item.short %}<span class="nav-long">{{ item.name }}</span><span class="nav-short" hidden>{{ item.short }}</span>{% else %}{{ item.name }}{% endif %}</a>{% endfor %}
+    </nav>
+  </div>
+</header>

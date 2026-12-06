@@ -1,0 +1,70 @@
+<section id="t-em" class="fe-topic" aria-labelledby="t-em-h">
+  <div class="fe-topic-head"><canvas class="medallion" data-seed="477" data-fold="9" aria-hidden="true"></canvas><div><p class="fe-topic-meta">Topic 11 of 17 · 4 to 6 questions</p><h2 class="poster-h2" id="t-em-h">Electromagnetics</h2></div></div>
+  <ul class="fe-scope"><li>On the exam</li><li>electrostatics</li><li>magnetostatics</li><li>electrodynamics</li><li>transmission lines</li></ul>
+
+  <div class="callout picture"><span class="tag">The picture</span>
+    <p>Charges and currents are the sources, and fields are the invisible weather they make around themselves. A charge sets up an electric slope that other charges slide down; a current sets up magnetic whirlpools around itself. And on a long cable, a signal behaves like a pulse on a rope tied to a wall: if the far end doesn't match the rope, part of the pulse bounces back.</p>
+  </div>
+
+  <div class="prose">
+    <h3>From scratch</h3>
+    <p><b>Electrostatics: charges at rest.</b> Like charges push apart and opposites pull together, with a force that falls off as the distance squared (Coulomb's law). The electric field is that force per unit of charge, so it's a map of the push a test charge would feel. Voltage is energy per unit charge, and the field points downhill in voltage; between two parallel plates it's simply <var>E</var> = <var>V</var>/<var>d</var>. Gauss's law says the total field poking out of any closed surface is set by the charge inside it.</p>
+    <div class="eq"><span class="u"><var>F</var> = <span class="fr"><span><var>q</var><sub>1</sub><var>q</var><sub>2</sub></span><span>4π<var>ε</var><var>r</var>²</span></span></span> <span class="u"><var>E</var> = <span class="fr"><span><var>Q</var></span><span>4π<var>ε</var><var>r</var>²</span></span></span> <span class="u"><var>C</var> = <span class="fr"><span><var>εA</var></span><span><var>d</var></span></span></span></div>
+    <p><b>Magnetostatics: steady currents.</b> A current makes a magnetic field that circles it: point your right thumb along the current and your fingers curl the way the field goes. Around a long straight wire it's <var>B</var> = <var>μ</var><sub>0</sub><var>I</var>/(2π<var>r</var>); inside a long coil it's <var>B</var> = <var>μ</var><sub>0</sub><var>nI</var>, with <var>n</var> turns per meter. Magnetic forces push sideways: <b>F</b> = <var>q</var><b>v</b> × <b>B</b> on a moving charge and <b>F</b> = <var>I</var><b>L</b> × <b>B</b> on a wire, which is how every motor turns.</p>
+    <p><b>Electrodynamics: fields that change.</b> Faraday's law: change the magnetic flux through a loop and a voltage appears around it, emf = −<var>N</var> dΦ/d<var>t</var>. That's how generators and transformers work, and the minus sign (Lenz's law) says the induced current fights the change. Maxwell's equations tie it all together and predict waves that travel at</p>
+    <div class="eq"><span class="u"><var>v</var> = <span class="fr"><span>1</span><span>√<span class="rt"><var>με</var></span></span></span> = <span class="fr"><span><var>c</var></span><span>√<span class="rt"><var>ε</var><sub><var>r</var></sub></span></span></span>,</span> <span class="u"><var>c</var> = 3 × 10<sup>8</sup> m/s,</span> <span class="u"><var>λ</var> = <var>v</var>/<var>f</var></span></div>
+    <p><b>Transmission lines.</b> Once a cable is longer than about a tenth of a wavelength, it stops acting like a plain wire. It has a characteristic impedance <var>Z</var><sub>0</sub> = √<span class="rt"><var>L</var>/<var>C</var></span> (from its inductance and capacitance per meter; 50 Ω is common for coax), and a wave reaching a load <var>Z</var><sub><var>L</var></sub> partly reflects:</p>
+    <div class="eq"><span class="u">Γ = <span class="fr"><span><var>Z</var><sub><var>L</var></sub> − <var>Z</var><sub>0</sub></span><span><var>Z</var><sub><var>L</var></sub> + <var>Z</var><sub>0</sub></span></span></span> <span class="u">VSWR = <span class="fr"><span>1 + |Γ|</span><span>1 − |Γ|</span></span></span> <span class="u">return loss = −20 log<sub>10</sub>|Γ| dB</span></div>
+    <p>A matched load (<var>Z</var><sub><var>L</var></sub> = <var>Z</var><sub>0</sub>) reflects nothing. A short reflects everything upside down (Γ = −1) and an open reflects everything right side up (Γ = +1). The fraction of power bounced back is |Γ|². To match two different impedances, a quarter-wavelength piece of line with impedance √<span class="rt"><var>Z</var><sub>0</sub><var>Z</var><sub><var>L</var></sub></span> does the job.</p>
+  </div>
+
+  <div class="callout trick"><span class="tag">Shortcuts</span>
+    <ul>
+      <li><b>Γ is (load − line) over (load + line).</b> Bigger load: positive. Smaller load: negative.</li>
+      <li><b>A quarter-wave line flips an impedance:</b> <var>Z</var><sub>in</sub> = <var>Z</var><sub>0</sub>²/<var>Z</var><sub><var>L</var></sub>. A half-wave line just repeats the load.</li>
+      <li><b>Wavelength in free space:</b> 300 divided by the frequency in MHz gives meters. 100 MHz is 3 m. In a cable, multiply by the velocity factor (1/√<span class="rt"><var>ε</var><sub><var>r</var></sub></span>).</li>
+      <li><b>How fields fall off:</b> a point charge's field as 1/<var>r</var>², a long wire's magnetic field as 1/<var>r</var>.</li>
+    </ul>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try one</span>
+    <p>A 50 Ω transmission line feeds a 75 Ω antenna. What are the reflection coefficient and the VSWR?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">Γ = 0.2, VSWR = 1.5</button></li>
+      <li><button type="button" data-l="B" data-why="The load is bigger than the line, so Γ is positive: (75 − 50)/(75 + 50).">Γ = −0.2, VSWR = 1.5</button></li>
+      <li><button type="button" data-l="C" data-why="That divided by 50. The denominator is the sum, 125.">Γ = 0.5, VSWR = 3.0</button></li>
+      <li><button type="button" data-l="D" data-why="VSWR is (1 + |Γ|)/(1 − |Γ|), which can never be below 1.">Γ = 0.2, VSWR = 0.67</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>Γ = (75 − 50)/(75 + 50) = 25/125 = 0.2.</li>
+        <li>VSWR = (1 + 0.2)/(1 − 0.2) = 1.2/0.8 = 1.5. <b>Answer A.</b></li>
+        <li>What it means: 0.2² = 4% of the power reflects (a return loss of 14 dB). A quarter-wave section of √<span class="rt">50 × 75</span> = 61.2 Ω would match it.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="prose">
+    <h3>The recipe for any version</h3>
+    <ol class="recipe">
+      <li><b>Reflection:</b> Γ = (<var>Z</var><sub><var>L</var></sub> − <var>Z</var><sub>0</sub>)/(<var>Z</var><sub><var>L</var></sub> + <var>Z</var><sub>0</sub>). If <var>Z</var><sub><var>L</var></sub> is complex, so is Γ; use its magnitude next.</li>
+      <li><b>Standing waves:</b> VSWR = (1 + |Γ|)/(1 − |Γ|).</li>
+      <li><b>Power:</b> |Γ|² reflects and 1 − |Γ|² reaches the load.</li>
+      <li><b>Return loss:</b> −20 log<sub>10</sub>|Γ| dB.</li>
+      <li><b>Lengths:</b> find the wavelength in the line, <var>λ</var> = <var>c</var>/(<var>f</var>√<span class="rt"><var>ε</var><sub><var>r</var></sub></span>), before cutting a quarter-wave section.</li>
+    </ol>
+  </div>
+
+  <div class="callout trap"><span class="tag">Traps</span>
+    <ul>
+      <li><b>Wavelength in the cable, not in air.</b> A dielectric slows the wave and shortens the wavelength by √<span class="rt"><var>ε</var><sub><var>r</var></sub></span>.</li>
+      <li><b>Γ can be negative or complex;</b> VSWR uses its magnitude.</li>
+      <li><b>Return loss is a positive number of dB,</b> and bigger means a better match.</li>
+      <li><b><var>ε</var><sub>0</sub> versus <var>ε</var><sub><var>r</var></sub><var>ε</var><sub>0</sub>.</b> In a material, use the full permittivity.</li>
+    </ul>
+  </div>
+
+  <p class="fe-search"><span>Search the handbook for</span><kbd>Coulomb</kbd><kbd>electric field</kbd><kbd>Gauss</kbd><kbd>Biot-Savart</kbd><kbd>Ampere</kbd><kbd>Faraday</kbd><kbd>transmission line</kbd><kbd>reflection coefficient</kbd><kbd>VSWR</kbd></p>
+</section>

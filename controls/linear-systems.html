@@ -1,0 +1,202 @@
+---
+layout: lesson
+title: Linear Systems, Demystified
+permalink: /controls/linear-systems/
+lesson: linear-systems
+description: How one matrix decides a system's future. Poles, the trace–determinant shortcut, overshoot and settling time from two numbers, with a live mass–spring–damper simulation.
+lab: true
+---
+<div class="wrap lesson-body">
+<div class="prose">
+  <h2 id="picture">The picture</h2>
+  <div class="callout picture">
+    <span class="tag">Keep this in your head</span>
+    <p>Drive over a pothole. The car dips, springs back up, maybe bobs once or twice, and settles. How that goes depends on three things: how heavy the car is, how stiff its springs are, and how hard its shock absorbers resist motion.</p>
+    <p>Every question an engineer asks about that ride (will it bounce, how far past level, how long until it's calm) has a two-number answer. Those two numbers are the system's <b>eigenvalues</b>, which control engineers call its <b>poles</b>. This lesson teaches you to read them like a map.</p>
+    <p>Thinking in circuits? This car is the same system as a series RLC circuit, part for part: the mass is the inductor, the shock absorber is the resistor and the spring is the capacitor. <a href="/fe/connections/#analogy">See F = ma as a circuit</a>.</p>
+  </div>
+</div>
+
+<section id="play" class="sim" aria-labelledby="lin-h">
+  <div class="sim-head">
+    <h3 id="lin-h">A mass, a spring and a damper</h3>
+    <p>Drag a pole or the dot on the map, or use the sliders.</p>
+  </div>
+  <div class="sim-grid lin-grid">
+    <div class="pane lin-machine">
+      <canvas id="lin-machine" role="img" aria-label="Animation of a block attached to a wall by a spring and a damper, pulled one unit right and released."></canvas>
+      <p class="pane-label"><b>The machine.</b> Pulled 1 unit right, then let go.</p>
+    </div>
+    <div class="pane lin-plot">
+      <canvas id="lin-plot" class="scrolls" role="img" aria-label="Plot of the block's position over ten seconds."></canvas>
+      <p class="pane-label"><b>Position over time</b></p>
+    </div>
+    <div class="pane lin-splane">
+      <canvas id="lin-splane" role="img" aria-label="The s-plane, showing the two poles. Left half is stable, right half unstable."></canvas>
+      <p class="pane-label"><b>The poles</b> on the s-plane. Drag one.</p>
+    </div>
+    <div class="pane lin-td">
+      <canvas id="lin-td" role="img" aria-label="The trace–determinant map with regions for every kind of two-state linear system, and a dot for this one."></canvas>
+      <p class="pane-label"><b>The map</b> of every 2-state system. Drag the dot.</p>
+    </div>
+  </div>
+  <div class="ctrls">
+    <div class="ctrl"><label for="lin-m"><span>Mass <var>m</var></span><output for="lin-m"></output></label><input type="range" id="lin-m" min="0.25" max="4" step="0.05" value="1"></div>
+    <div class="ctrl"><label for="lin-c"><span>Damper <var>c</var></span><output for="lin-c"></output></label><input type="range" id="lin-c" min="-3" max="14" step="0.1" value="1.2"></div>
+    <div class="ctrl"><label for="lin-k"><span>Spring <var>k</var></span><output for="lin-k"></output></label><input type="range" id="lin-k" min="-15" max="60" step="0.5" value="16"></div>
+  </div>
+  <div class="btn-row"><button class="btn btn-sm" id="lin-release" type="button">Pull and release again</button></div>
+  <dl class="readout">
+    <div><dt>Matrix <var>A</var></dt><dd id="lin-A">–</dd></div>
+    <div><dt>Trace and determinant of <var>A</var></dt><dd id="lin-trdet">–</dd></div>
+    <div><dt>Poles (eigenvalues of <var>A</var>)</dt><dd id="lin-poles">–</dd></div>
+    <div><dt><var>ω</var><sub>n</sub> and <var>ζ</var></dt><dd id="lin-wz">–</dd></div>
+    <div><dt>Swings past center</dt><dd id="lin-os">–</dd></div>
+    <div><dt>Settles within 2% in</dt><dd id="lin-ts">–</dd></div>
+  </dl>
+  <p class="verdict" id="lin-verdict" aria-live="polite"></p>
+  <div class="walk" id="lin-walk">
+    <div class="walk-top">
+      <button class="btn btn-sm walk-play" type="button" aria-pressed="false"> Play the walkthrough</button>
+      <ol class="walk-steps">
+        <li data-step="spring"><button type="button">Spring only</button><p><b>Spring only, no damper.</b> The poles sit right on the vertical axis, so nothing shrinks the swing: it rings forever. Engineers call this <i>marginally stable</i>.</p></li>
+        <li data-step="damper"><button type="button">Add a damper</button><p><b>Add a little damper.</b> The poles slide left by <var>c</var>/2<var>m</var> = 0.6, and the ringing now dies inside the dashed envelope. A pole's height is how fast it wiggles; its distance left is how fast the wiggle dies.</p></li>
+        <li data-step="critical"><button type="button">Critical damping</button><p><b>Critical damping</b>, <var>c</var> = 2√<span class="rt"><var>km</var></span> = 8. The two poles meet on the real axis. This is the fastest return with no overshoot, the target for door closers and good suspensions.</p></li>
+        <li data-step="over"><button type="button">Too much damper</button><p><b>Too much damper.</b> The poles split along the axis and one creeps toward zero. That slow pole runs the show, so <i>more</i> damping made the return <i>slower</i>.</p></li>
+        <li data-step="pump"><button type="button">Negative damping</button><p><b>Negative damping</b>, like pumping a swing: energy goes in instead of out. The poles cross into the right half, and the wiggle grows every cycle until it hits the stops.</p></li>
+        <li data-step="broom"><button type="button">A spring that pushes</button><p><b>A spring that pushes away</b>, like a broom balanced upright on your palm. The determinant goes negative, one pole lands on the positive real axis, and the block runs off without ever swinging back. That shape is called a <i>saddle</i>.</p></li>
+      </ol>
+    </div>
+    <div class="walk-prog"><i></i></div>
+    <p class="walk-cap"></p>
+  </div>
+</section>
+
+<div class="prose">
+  <h2 id="scratch">From scratch</h2>
+  <h3>Step 1. The save file</h3>
+  <p>A video game save file stores exactly enough to pick up where you left off. A system's <b>state</b> is the same idea: the smallest set of numbers that, together with whatever you do to the system from now on, fixes its future.</p>
+  <p>For the block on a spring, that's two numbers: position <var>y</var> and velocity <var>v</var>. Position alone isn't enough. A block passing through center at full speed and a block resting at center are in the same place with very different futures.</p>
+
+  <h3>Step 2. The rulebook</h3>
+  <p>Newton's law says force equals mass times acceleration. The spring pulls back in proportion to how far it's stretched (−<var>k y</var>), the damper pushes against the motion in proportion to speed (−<var>c v</var>), and <var>u</var> is any outside push:</p>
+  <div class="eq"><var>m v̇</var> = −<var>k y</var> − <var>c v</var> + <var>u</var></div>
+  <p>The dot means "rate of change". Now write each state's rate of change as a blend of the current states:</p>
+  <div class="eq"><var>ẏ</var> = <var>v</var> &nbsp;&nbsp;&nbsp; <var>v̇</var> = −<span class="fr"><span><var>k</var></span><span><var>m</var></span></span><var>y</var> − <span class="fr"><span><var>c</var></span><span><var>m</var></span></span><var>v</var> + <span class="fr"><span>1</span><span><var>m</var></span></span><var>u</var></div>
+  <p>Stack the two lines and you have the form every control textbook uses:</p>
+  <div class="eq"><var>ẋ</var> = <var>A x</var> + <var>B u</var>, &nbsp;&nbsp; <var>x</var> = <span class="mx" style="--c:1"><span><var>y</var></span><span><var>v</var></span></span>, &nbsp; <var>A</var> = <span class="mx"><span>0</span><span>1</span><span>−<var>k</var>/<var>m</var></span><span>−<var>c</var>/<var>m</var></span></span>, &nbsp; <var>B</var> = <span class="mx" style="--c:1"><span>0</span><span>1/<var>m</var></span></span></div>
+  <p><var>A</var> is the rulebook. Row <var>i</var> says how fast state <var>i</var> changes, as a weighted sum of all the states. That is exactly what <b>linear</b> means: every rate is a weighted sum, with no squares, no sines and no states multiplied together.</p>
+
+  <h3>Step 3. Why linear is a superpower</h3>
+  <p>Linear systems obey two rules. <b>Scale:</b> push twice as hard and the response is twice as big. <b>Add:</b> push with A and B at once and the response is the response to A plus the response to B.</p>
+  <p>Think of echoes in a canyon. Shout twice as loud and the echo is twice as loud; two people shout and you hear both echoes, added. This is why engineers can chop any messy input into simple pieces (steps, kicks, sine waves), solve each piece once, and add the answers. Together the two rules are called <b>superposition</b>.</p>
+
+  <h3>Step 4. The special directions</h3>
+  <p>Start the state at a random point and it usually follows a curvy, complicated path. But a few starting directions are boring in the best way: start there and the state stays on that same line, just shrinking or growing. Those directions are the <b>eigenvectors</b> of <var>A</var>, and their growth rates are the <b>eigenvalues</b> <var>λ</var>. Along an eigenvector, the whole matrix acts like a single number:</p>
+  <div class="eq"><var>A v</var> = <var>λ v</var> &nbsp; ⟹ &nbsp; <var>x</var>(<var>t</var>) = <var>e</var><sup><var>λt</var></sup> <var>v</var></div>
+  <p>Every other motion is a blend of these simple ones, so the eigenvalues set the pace for everything:</p>
+  <ul>
+    <li><var>λ</var> real and negative: that part dies out, like <var>e</var><sup>−2<var>t</var></sup>.</li>
+    <li><var>λ</var> real and positive: that part grows, like <var>e</var><sup>3<var>t</var></sup>. Runaway.</li>
+    <li><var>λ</var> complex, <var>σ</var> ± <var>iω</var>: it wiggles at <var>ω</var> radians per second inside an envelope <var>e</var><sup><var>σt</var></sup>. If <var>σ</var> is negative the wiggle dies; if it's positive the wiggle grows.</li>
+  </ul>
+  <p>So the <b>real part</b> answers "does it settle, and how fast?" and the <b>imaginary part</b> answers "does it wiggle, and how fast?" Plot the eigenvalues on a plane and you have a map of the future: the left half is stable, the right half is unstable, further left settles faster, higher up wiggles faster. That plane is the <b>s-plane</b> in the simulation.</p>
+
+  <h2 id="shortcuts">Shortcuts</h2>
+  <div class="callout trick">
+    <span class="tag">Shortcut 1</span>
+    <h3>Classify any 2-state system without finding eigenvalues</h3>
+    <p>For any 2 × 2 matrix, the eigenvalues solve a quadratic built from two numbers you can compute in your head: the <b>trace</b> (the sum of the diagonal) and the <b>determinant</b> (<var>ad</var> − <var>bc</var>).</p>
+    <div class="eq"><var>λ</var><sup>2</sup> − (tr <var>A</var>) <var>λ</var> + det <var>A</var> = 0</div>
+    <ul>
+      <li><b>Stable</b> exactly when tr <var>A</var> &lt; 0 and det <var>A</var> &gt; 0.</li>
+      <li>det <var>A</var> &lt; 0 means a <b>saddle</b>: it runs away.</li>
+      <li>It <b>wiggles</b> exactly when (tr <var>A</var>)<sup>2</sup> &lt; 4 det <var>A</var>.</li>
+    </ul>
+    <p>Why it works: the two eigenvalues <i>add up</i> to the trace and <i>multiply</i> to the determinant. Two negative numbers add to a negative and multiply to a positive. Any other sign pattern means at least one eigenvalue is on the wrong side. Those rules carve out the <b>trace–determinant map</b> in the simulation, and every 2-state linear system in the universe lives somewhere on it.</p>
+  </div>
+  <div class="callout trick">
+    <span class="tag">Shortcut 2</span>
+    <h3>Read the whole response off two numbers</h3>
+    <p>For a mass, spring and damper, or anything with the same shape, name two numbers:</p>
+    <div class="eq"><var>ω</var><sub>n</sub> = √<span class="rt">det <var>A</var></span> = √<span class="rt"><var>k</var>/<var>m</var></span> &nbsp;&nbsp;&nbsp; <var>ζ</var> = <span class="fr"><span>−tr <var>A</var></span><span>2√<span class="rt">det <var>A</var></span></span></span> = <span class="fr"><span><var>c</var></span><span>2√<span class="rt"><var>km</var></span></span></span></div>
+    <p><var>ω</var><sub>n</sub> is how fast it would ring with no damping. <var>ζ</var> (zeta, the <b>damping ratio</b>) says how much of the ringing the damper kills: 0 rings forever, 1 is critically damped, above 1 is sluggish. Then:</p>
+    <ul>
+      <li><b>Overshoot</b> = <var>e</var><sup>−<var>πζ</var>/√(1−<var>ζ</var>²)</sup>. Memorize three anchors instead of the formula:</li>
+    </ul>
+    <ul class="anchors"><li><var>ζ</var> = 0.3 → 37%</li><li><var>ζ</var> = 0.5 → 16%</li><li><var>ζ</var> = 0.7 → 5%</li></ul>
+    <ul>
+      <li><b>Settling time</b> (within 2%) ≈ 4 / |<var>σ</var>| = 4 / (<var>ζω</var><sub>n</sub>) = 8<var>m</var>/<var>c</var>. "Four time constants."</li>
+      <li><b>Ring period</b> = 2<var>π</var>/<var>ω</var>, where <var>ω</var> = <var>ω</var><sub>n</sub>√(1 − <var>ζ</var>²) is the pole's height.</li>
+    </ul>
+    <p>In pictures: a pole's distance left of the axis is the settling speed, its height is the ring frequency, and its angle from the negative real axis sets the overshoot (cos <var>θ</var> = <var>ζ</var>). Every pole on the same ray from the origin has the same overshoot.</p>
+  </div>
+
+  <h2 id="example">Worked example</h2>
+  <div class="callout worked">
+    <span class="tag">A quarter of a car</span>
+    <p>One wheel of a car carries about <var>m</var> = 400 kg. Its spring is <var>k</var> = 20,000 N/m and its shock absorber is <var>c</var> = 2,000 N·s/m. Will it bounce, how far, and for how long?</p>
+    <ol>
+      <li><b>Place it on the map.</b> tr <var>A</var> = −<var>c</var>/<var>m</var> = −5 and det <var>A</var> = <var>k</var>/<var>m</var> = 50. The trace is negative and the determinant positive, so it's stable. (tr)² = 25 is less than 4·det = 200, so it wiggles.</li>
+      <li><b>Two numbers.</b> <var>ω</var><sub>n</sub> = √50 ≈ 7.07 rad/s and <var>ζ</var> = 5 / (2 × 7.07) ≈ 0.35.</li>
+      <li><b>Overshoot.</b> 0.35 sits between the 0.3 and 0.5 anchors, near 0.3, so expect about 30%. The formula gives 30.5%.</li>
+      <li><b>Settling.</b> 8<var>m</var>/<var>c</var> = 8 × 400 / 2,000 = <b>1.6 seconds</b>.</li>
+      <li><b>Bounce rate.</b> <var>ω</var> = 7.07 × √(1 − 0.125) ≈ 6.6 rad/s, a period of about 0.95 s. So the car bobs about one and a half times before it's calm.</li>
+    </ol>
+    <p>Check it yourself: set the sliders to <var>m</var> = 1, <var>c</var> = 5, <var>k</var> = 50. Only the ratios matter, so it behaves exactly like the car.</p>
+  </div>
+
+  <h2 id="recipe">The recipe for any linear system</h2>
+  <ol class="recipe">
+    <li><b>Find the save file.</b> List the states. A good rule: one state per place energy is stored. Each moving mass has a position and a velocity, and each spring, capacitor, inductor or tank stores one more.</li>
+    <li><b>Write the rulebook.</b> Write each state's rate of change as a weighted sum of the states and inputs. The weights on the states fill <var>A</var>; the weights on the inputs fill <var>B</var>.</li>
+    <li><b>Find the poles.</b> With two states, compute tr <var>A</var> and det <var>A</var> and place the system on the map. With more, get the eigenvalues from any tool (<code>numpy.linalg.eig</code>, MATLAB's <code>eig</code>, a calculator).</li>
+    <li><b>Read the verdict.</b> All real parts negative means stable. The slowest pole, the one nearest the axis, sets the settling time, about 4 / |real part|. The imaginary part is the wiggle frequency.</li>
+    <li><b>If it's shaped like a mass and spring</b>, translate to <var>ω</var><sub>n</sub> and <var>ζ</var>, and use the overshoot anchors and settling rule.</li>
+  </ol>
+  <h3>Same recipe, different costume: an RLC circuit</h3>
+  <p>A resistor, inductor and capacitor in series obey <var>L</var> d<var>i</var>/d<var>t</var> + <var>R i</var> + <var>q</var>/<var>C</var> = <var>v</var>. Take charge <var>q</var> and current <var>i</var> as the states:</p>
+  <div class="eq"><var>A</var> = <span class="mx"><span>0</span><span>1</span><span>−1/<var>LC</var></span><span>−<var>R</var>/<var>L</var></span></span></div>
+  <p>That's the mass–spring–damper matrix with <var>m</var> → <var>L</var>, <var>c</var> → <var>R</var> and <var>k</var> → 1/<var>C</var>. So every shortcut carries over: <var>ω</var><sub>n</sub> = 1/√<span class="rt"><var>LC</var></span>, <var>ζ</var> = (<var>R</var>/2)√<span class="rt"><var>C</var>/<var>L</var></span>, and settling ≈ 8<var>L</var>/<var>R</var>.</p>
+  <p>With <var>L</var> = 10 mH, <var>C</var> = 1 µF and <var>R</var> = 50 Ω: <var>ω</var><sub>n</sub> = 10,000 rad/s (about 1.6 kHz), <var>ζ</var> = 0.25, so it overshoots about 44%. It settles in 8<var>L</var>/<var>R</var> = 1.6 <i>milliseconds</i>. The car settled in 1.6 <i>seconds</i>. Same equation, different units.</p>
+  <div class="costume">
+    <div><b>Mass on a spring</b><p>mass <var>m</var>, damper <var>c</var>, spring <var>k</var></p></div>
+    <div><b>RLC circuit</b><p>inductor <var>L</var>, resistor <var>R</var>, 1/capacitor 1/<var>C</var></p></div>
+    <div><b>Digital controller</b><p>Steps instead of flowing: <var>x</var><sub><var>k</var>+1</sub> = <var>A x</var><sub><var>k</var></sub>. Stable when every |<var>λ</var>| &lt; 1. Lesson 4 uses this.</p></div>
+  </div>
+
+  <h2 id="traps">Traps</h2>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b>"Doesn't blow up" is not "stable".</b> A frictionless spring, with its poles on the imaginary axis, never blows up and never settles either. That's <i>marginal</i> stability, and engineers treat it as a warning, because any tiny loss or gain tips it one way or the other.</p>
+  </div>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b>The slowest pole rules.</b> In an overdamped system the pole nearest the axis sets the settling time, so adding damping can make the response <i>slower</i>. Watch chapter 4 of the walkthrough.</p>
+  </div>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b>The shortcuts have fine print.</b> The overshoot formula is only for pure second-order shapes; extra poles or zeros change it. The 4/|<var>σ</var>| settling rule is built for underdamped systems, and near critical damping it runs about a third short (chapter 3 settles in 1.5 s, not 1.0). Use both as quick estimates, then check with a simulation.</p>
+  </div>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b>Linear is a local truth.</b> Real springs stiffen, real dampers saturate, and a pendulum's restoring force follows sin <var>θ</var>, not <var>θ</var>. Linear models work near an operating point. Finding the best linear model near a point is the next lesson.</p>
+  </div>
+
+  <h2 id="watch">Watch</h2>
+</div>
+<div class="vids">
+  <figure class="vid">
+    <div class="vid-frame"><button type="button" data-yt="O85OWBJ2ayo" aria-label="Play How (and why) to raise e to the power of a matrix, by 3Blue1Brown"><img src="https://i.ytimg.com/vi/O85OWBJ2ayo/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"></button></div>
+    <figcaption><b>How (and why) to raise e to the power of a matrix</b><span>3Blue1Brown. Why the solution of <var>ẋ</var> = <var>Ax</var> is <var>e</var><sup><var>At</var></sup>, with gorgeous pictures.</span></figcaption>
+  </figure>
+  <figure class="vid">
+    <div class="vid-frame"><button type="button" data-yt="nyqJJdhReiA" aria-label="Play Linear Systems, Control Bootcamp, by Steve Brunton"><img src="https://i.ytimg.com/vi/nyqJJdhReiA/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"></button></div>
+    <figcaption><b>Linear Systems [Control Bootcamp]</b><span>Steve Brunton. The same ideas from a University of Washington controls professor, with eigenvalues front and center.</span></figcaption>
+  </figure>
+  <figure class="vid">
+    <div class="vid-frame"><button type="button" data-yt="PFDu9oVAE-g" aria-label="Play Eigenvectors and eigenvalues, by 3Blue1Brown"><img src="https://i.ytimg.com/vi/PFDu9oVAE-g/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"></button></div>
+    <figcaption><b>Eigenvectors and eigenvalues</b><span>3Blue1Brown. The picture behind "directions that only stretch".</span></figcaption>
+  </figure>
+</div>
+</div>

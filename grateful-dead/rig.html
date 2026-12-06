@@ -1,0 +1,218 @@
+---
+title: The Rig and the Wall of Sound
+permalink: /grateful-dead/rig/
+description: The electrical engineering behind the Grateful Dead's sound, from Jerry Garcia's buffered guitars and in-guitar effects loop to the Wall of Sound, with simulations you can see and hear.
+lab: true
+poster: true
+image: /assets/img/og-rig.jpg
+---
+{% include dead-subnav.html %}
+<article class="lesson rig">
+<header class="poster-hero">
+  <canvas data-seed="3.7" data-crystal="1" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <p class="poster-kicker">Electrical engineering, Grateful Dead style</p>
+    <h1 class="poster-title">The Rig and the Wall of Sound</h1>
+    <p class="poster-lede">Behind the music was some of the most inventive audio engineering of the 1970s. Here's how it worked, from first principles, with simulations you can see and hear: Jerry Garcia's buffered guitars, the effects loop he had built into them, and the Wall of Sound.</p>
+  </div>
+</header>
+
+<div class="wrap lesson-body">
+  <nav class="jump" aria-label="On this page">
+    <a href="#pickup">The pickup</a><a href="#loop">The effects loop</a><a href="#amp">The amp chain</a><a href="#wall">One PA per instrument</a><a href="#columns">Speaker columns</a><a href="#mics">Cancelling mics</a><a href="#sources">Sources</a>
+  </nav>
+
+  <section id="pickup" class="poster-sec">
+    <div class="poster-h2-row"><canvas class="medallion" data-seed="11" data-fold="10" aria-hidden="true"></canvas><h2 class="poster-h2">A pickup is a mass-spring-damper made of electrons</h2></div>
+    <div class="prose">
+      <p>A magnetic pickup is a coil of very fine wire, thousands of turns, wrapped around magnets. A vibrating steel string disturbs the magnetic field, and the coil turns that wiggle into a voltage. Electrically, the coil is an inductor with a lot of resistance in its wire, and the cable to the amp is a long, skinny capacitor. Put them together with the amp's input and you get a series RLC circuit, the same second-order system as the <a href="/controls/linear-systems/">mass, spring and damper</a>:</p>
+      <ul>
+        <li>The coil's <b>inductance</b> (a few henries) is the <b>mass</b>: current resists changing, the way a heavy object resists speeding up.</li>
+        <li>The <b>capacitance</b> of the coil plus the cable is the <b>spring</b>: it stores charge and pushes back.</li>
+        <li>The <b>resistance</b> of the volume and tone controls and the amp's input is the <b>damper</b>: it burns energy off.</li>
+      </ul>
+      <p>So a pickup has a resonance, a frequency where it rings, f = 1/(2π√<span class="rt">LC</span>). Just below where the treble rolls off, the response bumps up into a peak, and where that peak sits is a big part of why one pickup sounds bright and another warm.</p>
+      <p>Here's the catch. Every foot of guitar cable adds roughly 20 to 40 picofarads, so a long cable run on a big stage adds thousands. That's a softer spring: the resonance slides down and the highs die away. Every guitarist has heard it as the dull "tone suck" of a long cable.</p>
+      <p>Garcia's guitar Tiger, built by Doug Irwin, carried the fix inside it: an op-amp <b>unity-gain buffer</b>, "designed to prevent signal loss due to capacitance when long cables are used." A buffer doesn't make the signal louder. Its input impedance is very high, so the pickup barely knows it's there, and its output impedance is very low, so it can push the signal down any length of cable without the cable's capacitance mattering. The pickup only ever sees a few inches of wire.</p>
+    </div>
+    <section id="pickup-sim" class="sim" aria-labelledby="pk-h">
+      <div class="sim-head"><h3 id="pk-h">Hear the cable</h3><p>Lengthen the cable, then flip the buffer on and listen again.</p></div>
+      <div class="sim-grid rig-one">
+        <div class="pane rig-bode"><canvas id="pk-bode" class="scrolls" role="img" aria-label="Frequency response of the pickup and cable, with its resonant peak."></canvas><p class="pane-label"><b>What reaches the amp</b>, by frequency</p></div>
+      </div>
+      <div class="ctrls">
+        <div class="ctrl"><label for="pk-len"><span>Cable length</span><output for="pk-len"></output></label><input type="range" id="pk-len" min="3" max="100" step="1" value="60"></div>
+      </div>
+      <div class="btn-row">
+        <div class="seg" id="pk-type" role="group" aria-label="Pickup"><button type="button" data-v="single" aria-pressed="true">Single coil</button><button type="button" data-v="hum" aria-pressed="false">Humbucker</button></div>
+        <label class="chk"><input type="checkbox" id="pk-buf"> Buffer in the guitar (like Tiger)</label>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-sm btn-listen" type="button" id="pk-play">Listen to this setup</button>
+        <button class="btn btn-sm btn-listen" type="button" id="pk-ab">A/B: 60 ft passive, then buffered</button>
+      </div>
+      <dl class="readout">
+        <div><dt>Resonance</dt><dd id="pk-f0">–</dd></div>
+        <div><dt>Peak height</dt><dd id="pk-pk">–</dd></div>
+        <div><dt>Damping ratio <var>ζ</var></dt><dd id="pk-z">–</dd></div>
+        <div><dt>Total capacitance on the pickup</dt><dd id="pk-c">–</dd></div>
+      </dl>
+      <p class="verdict" id="pk-verdict" aria-live="polite"></p>
+      <p class="src">Model: a typical pickup (a few henries, several kilohms), 30 pF per foot of cable, 500 kΩ controls and a 1 MΩ amp input. Sound plays only when you press a button.</p>
+    </section>
+    <div class="prose">
+      <p>Recording at home shows the same physics. Plug a guitar straight into a line input (often 10 to 50 kΩ) instead of an instrument input (around 1 MΩ) and it sounds thin and dull, because the heavy load damps the resonance flat. That's why DI boxes and "Hi-Z" inputs exist: they're buffers too.</p>
+    </div>
+  </section>
+
+  <div class="op-band" aria-hidden="true"></div>
+
+  <section id="loop" class="poster-sec">
+    <div class="poster-h2-row"><canvas class="medallion" data-seed="23" data-fold="8" aria-hidden="true"></canvas><h2 class="poster-h2">The effects loop inside the guitar</h2></div>
+    <div class="prose">
+      <p>Tiger's signal path ran from the pickups through the tone controls into that buffer. Then a mini-toggle could send the signal out of the guitar to Garcia's effects and back in again, and only <i>after</i> that came the volume knob:</p>
+    </div>
+    <ol class="chain" aria-label="Tiger's signal path">
+      <li>Pickups</li><li>Tone controls</li><li class="hot">Buffer<small>op-amp, unity gain</small></li><li class="hot">Out to the effects<small>and back in</small></li><li class="hot">Volume knob</li><li>Cable</li><li>Amp</li>
+    </ol>
+    <div class="prose">
+      <p>Wikipedia describes the loop as sending the full output of Tiger's pickups to the effects, with the guitar's volume control setting the final output. Premier Guitar describes the on-board loop as an innovation Garcia developed "to control how much signal reached his effects," dialed in by about 1978. His effects of that era included MXR's Distortion+, Analog Delay and Phase 100, and Musitronics' Mu-Tron envelope filter and Octave Divider.</p>
+      <p>Why it's clever: an overdrive and an envelope filter both react to how hard you hit them. On a normal guitar the volume knob comes first, so turning down also changes what the effects do: less grit, a lazier filter sweep, a different sound. With the knob after the loop, the effects always get the pickups' full, unchanging signal, and the knob becomes a true master volume. Quieter, same tone.</p>
+    </div>
+    <section id="loop-sim" class="sim" aria-labelledby="lp-h">
+      <div class="sim-head"><h3 id="lp-h">Turn the volume down two ways</h3><p>Same guitar, same pedals. Only the order changes.</p></div>
+      <div class="sim-grid rig-two">
+        <div class="pane rig-chainpane"><canvas id="lp-a" class="scrolls" role="img" aria-label="A normal guitar: volume knob before the overdrive and envelope filter, with the clipped waveform and the filter sweep."></canvas><p class="pane-label"><b>A normal guitar:</b> volume, then pedals</p></div>
+        <div class="pane rig-chainpane"><canvas id="lp-b" class="scrolls" role="img" aria-label="Tiger: pedals first, volume knob last, with the clipped waveform and the filter sweep."></canvas><p class="pane-label"><b>Tiger:</b> pedals, then volume</p></div>
+      </div>
+      <div class="ctrls">
+        <div class="ctrl"><label for="lp-vol"><span>Guitar volume knob</span><output for="lp-vol"></output></label><input type="range" id="lp-vol" min="1" max="10" step="0.5" value="4"></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-sm btn-listen" type="button" id="lp-play-a">Listen: normal guitar</button>
+        <button class="btn btn-sm btn-listen" type="button" id="lp-play-b">Listen: Tiger</button>
+      </div>
+      <p class="verdict" id="lp-verdict" aria-live="polite"></p>
+      <p class="src">Model: a strummed chord into a soft-clipping overdrive, then an envelope-following resonant filter in the spirit of a Mu-Tron. Turn the knob all the way up and both guitars sound identical.</p>
+    </section>
+  </section>
+
+  <div class="op-band" aria-hidden="true"></div>
+
+  <section id="amp" class="poster-sec">
+    <div class="poster-h2-row"><canvas class="medallion" data-seed="31" data-fold="12" aria-hidden="true"></canvas><h2 class="poster-h2">A Twin for tone, a McIntosh for muscle</h2></div>
+    <div class="prose">
+      <p>A guitar amp is really two amplifiers in one box. The <b>preamp</b> raises the tiny guitar signal and shapes its tone. The <b>power amp</b> turns that into enough current to move speaker cones. Garcia split them up: he used a heavily modified <b>Fender Twin Reverb</b> for its preamp and tone, and fed it into a <b>McIntosh</b> solid-state power amplifier (an MC-2300 in the Tiger era), driving <b>JBL</b> speakers.</p>
+      <p>The reason is <b>headroom</b>. A power amp that runs out of voltage clips the tops off the waves, which is lovely distortion when you want it and mush when you don't. A big solid-state McIntosh has so much headroom that it reproduces the Twin's tone cleanly at concert volume, and efficient JBL speakers turn more of each watt into sound. Garcia chose his distortion with a pedal; the amp's job was to stay clean and loud. It's the same split a mixing desk makes between its channel preamps and the power amps that drive the PA.</p>
+    </div>
+    <ol class="chain" aria-label="Garcia's amp chain">
+      <li>Guitar and effects</li><li class="hot">Fender Twin Reverb<small>used as the preamp</small></li><li class="hot">McIntosh power amp<small>clean, huge headroom</small></li><li>JBL speakers<small>efficient, punchy</small></li>
+    </ol>
+  </section>
+
+  <div class="op-band" aria-hidden="true"></div>
+
+  <section id="wall" class="poster-sec">
+    <div class="poster-h2-row"><canvas class="medallion" data-seed="47" data-fold="10" aria-hidden="true"></canvas><h2 class="poster-h2">The Wall of Sound: one PA per instrument</h2></div>
+    <ul class="facts-row">
+      <li><b>1974</b> on tour, March to October</li><li><b>75</b> tons</li><li><b>586</b> JBL speakers + <b>54</b> tweeters</li><li><b>48</b> McIntosh MC-2300 amps</li><li><b>28,800</b> watts RMS</li><li><b>6</b> systems, <b>11</b> channels</li>
+    </ul>
+    <p class="src">Figures from one of the two accounts Wikipedia reports; the other gives 604 speakers and 26,400 watts.</p>
+    <div class="prose">
+      <p>The Wall of Sound was designed by Owsley "Bear" Stanley with the band's sound crew, Dan Healy and Mark Raizene, and Alembic's Ron Wickersham, Rick Turner and John Curl. It stood <i>behind</i> the band, so it was the PA and the monitors at once: the players heard exactly what the audience heard.</p>
+      <p>Its deepest idea was to stop mixing. A normal PA adds every instrument into one signal and plays it through shared amplifiers and speakers. The Wall gave each voice its own system: vocals, lead guitar, rhythm guitar and piano each had their own channel and speakers, the drums had three channels, and Phil Lesh's bass went through a quadraphonic encoder that sent <b>each of its four strings to its own channel and speakers</b>.</p>
+      <p>Why go to that trouble? Every amplifier and speaker is slightly nonlinear: push it and the output isn't exactly a scaled copy of the input. Feed it one note and the error shows up as harmonics, which blend in musically. Feed it two notes and you also get <b>intermodulation</b>: new tones at the sums and differences of the notes, which aren't in tune with anything. Give every instrument its own amp and there's nothing for its note to intermodulate with. Wikipedia sums up the result: the sound was "free of intermodulation distortion."</p>
+    </div>
+    <section id="wall-sim" class="sim" aria-labelledby="im-h">
+      <div class="sim-head"><h3 id="im-h">One shared amp, or one amp each</h3><p>Two notes, the same amount of drive. Watch for tones that nobody played.</p></div>
+      <div class="sim-grid rig-one">
+        <div class="pane rig-spec"><canvas id="im-spec" class="scrolls" role="img" aria-label="Spectrum of two notes through a shared amplifier versus separate amplifiers, with intermodulation products marked."></canvas><p class="pane-label" id="im-label"><b>Spectrum</b></p></div>
+      </div>
+      <div class="btn-row">
+        <div class="seg" id="im-pair" role="group" aria-label="Notes"><button type="button" data-v="bassvox" aria-pressed="true">Bass and voice</button><button type="button" data-v="phil" aria-pressed="false">Two bass strings</button><button type="button" data-v="guitars" aria-pressed="false">Two guitars</button></div>
+        <div class="seg" id="im-mode" role="group" aria-label="Amplifiers"><button type="button" data-v="shared" aria-pressed="true">One shared amp</button><button type="button" data-v="separate" aria-pressed="false">One amp each (the Wall)</button></div>
+      </div>
+      <div class="ctrls">
+        <div class="ctrl"><label for="im-drive"><span>How hard the amp is pushed</span><output for="im-drive"></output></label><input type="range" id="im-drive" min="0.2" max="3" step="0.05" value="1.6"></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-sm btn-listen" type="button" id="im-play">Listen</button><button class="btn btn-sm btn-listen" type="button" id="im-ab">A/B: shared, then separate</button></div>
+      <p class="verdict" id="im-verdict" aria-live="polite"></p>
+    </section>
+  </section>
+
+  <div class="op-band" aria-hidden="true"></div>
+
+  <section id="columns" class="poster-sec">
+    <div class="poster-h2-row"><canvas class="medallion" data-seed="59" data-fold="8" aria-hidden="true"></canvas><h2 class="poster-h2">Columns of speakers: the first big line array</h2></div>
+    <div class="prose">
+      <p>The Wall's speakers were stacked into tall columns, and Wikipedia calls it "the first large-scale line array used in modern sound reinforcement systems." Here's why stacking matters.</p>
+      <p>One speaker on its own is a <b>point source</b>. Its sound spreads out as a growing sphere, so each time you double your distance the same energy covers four times the area: the level drops <b>6 dB</b>. A tall column of speakers all playing the same signal behaves like a <b>line</b>. Close to it, the sound spreads as a growing cylinder instead, so doubling the distance only doubles the area: <b>3 dB</b> per doubling. The waves from the stacked speakers also cancel each other above and below, which squeezes the sound into a flatter beam aimed at the crowd instead of the sky.</p>
+      <p>"Close" goes further than you'd think. A rough rule puts the edge of the cylinder zone at L²f/(2c). For a 10-meter column at 1 kHz that's about 145 meters, nearly 500 feet. Wikipedia reports the Wall delivered high-quality sound out to 600 feet.</p>
+    </div>
+    <section id="columns-sim" class="sim" aria-labelledby="la-h">
+      <div class="sim-head"><h3 id="la-h">Stack the speakers</h3><p>Colors are the wave's phase; brightness is its loudness.</p></div>
+      <div class="sim-grid rig-la">
+        <div class="pane rig-field"><canvas id="la-field" class="scrolls" role="img" aria-label="Animated sound field from a column of speakers, drawn as rippling tie-dye colors."></canvas><p class="pane-label"><b>Side view</b>, speakers on the left</p></div>
+        <div class="pane rig-falloff"><canvas id="la-fall" class="scrolls" role="img" aria-label="Level versus distance compared with point-source and line-source falloff."></canvas><p class="pane-label"><b>Level vs. distance</b>, straight ahead</p></div>
+      </div>
+      <div class="ctrls">
+        <div class="ctrl"><label for="la-n"><span>Speakers in the column</span><output for="la-n"></output></label><input type="range" id="la-n" min="1" max="24" step="1" value="16"></div>
+        <div class="ctrl"><label for="la-f"><span>Frequency</span><output for="la-f"></output></label><input type="range" id="la-f" min="100" max="1000" step="10" value="400"></div>
+      </div>
+      <p class="verdict" id="la-verdict" aria-live="polite"></p>
+    </section>
+  </section>
+
+  <div class="op-band" aria-hidden="true"></div>
+
+  <section id="mics" class="poster-sec">
+    <div class="poster-h2-row"><canvas class="medallion" data-seed="71" data-fold="12" aria-hidden="true"></canvas><h2 class="poster-h2">Microphones that cancel the PA</h2></div>
+    <div class="prose">
+      <p>Point a microphone at a loudspeaker that's playing that same microphone and you get feedback, the howl. With the Wall standing right behind the band, every vocal mic had the whole PA at its back. The fix: <b>matched pairs of condenser mics, 60 mm apart, wired in reverse polarity</b>. The singer sang into the top mic. The PA's sound reached both mics almost equally, and a differential amplifier, which passes only the <i>difference</i> between its two inputs, cancelled what they had in common.</p>
+      <p>It's the trick behind a balanced audio cable and an op-amp's differential input: <b>common-mode rejection</b>. The voice is an inch from one mic and several inches from the other, so it arrives at very different levels and survives the subtraction. The PA is meters away from both, so it arrives nearly the same at each and cancels.</p>
+    </div>
+    <section id="mics-sim" class="sim" aria-labelledby="dm-h">
+      <div class="sim-head"><h3 id="dm-h">Subtract the PA, keep the voice</h3><p>Move the singer and the PA, and watch what survives the subtraction.</p></div>
+      <div class="sim-grid rig-two">
+        <div class="pane rig-geo"><canvas id="dm-geo" class="scrolls" role="img" aria-label="Side view: the singer's voice spreading in rings toward the top mic, and the PA's sound arriving as flat waves from behind."></canvas><p class="pane-label"><b>Side view</b></p></div>
+        <div class="pane rig-scopes"><canvas id="dm-scope" class="scrolls" role="img" aria-label="Signals at the top mic, the bottom mic, and their difference."></canvas><p class="pane-label"><b>The signals</b></p></div>
+      </div>
+      <div class="ctrls">
+        <div class="ctrl"><label for="dm-d"><span>Singer to top mic</span><output for="dm-d"></output></label><input type="range" id="dm-d" min="1" max="15" step="0.5" value="2.5"></div>
+        <div class="ctrl"><label for="dm-a"><span>PA arrives from above by</span><output for="dm-a"></output></label><input type="range" id="dm-a" min="0" max="60" step="1" value="10"></div>
+        <div class="ctrl"><label for="dm-f"><span>PA frequency</span><output for="dm-f"></output></label><input type="range" id="dm-f" min="100" max="5000" step="50" value="1000"></div>
+      </div>
+      <dl class="readout">
+        <div><dt>Voice kept</dt><dd id="dm-v">–</dd></div>
+        <div><dt>PA rejected</dt><dd id="dm-p">–</dd></div>
+        <div><dt>Extra room before feedback</dt><dd id="dm-g">–</dd></div>
+      </dl>
+      <p class="verdict" id="dm-verdict" aria-live="polite"></p>
+      <p class="src">A simplified model: two ideal, matched mics; the voice as a point source; the PA as a flat wave. It shows the principle, not the exact performance of the original rig.</p>
+    </section>
+  </section>
+
+  <div class="op-band" aria-hidden="true"></div>
+
+  <section id="legacy" class="poster-sec">
+    <div class="poster-h2-row"><canvas class="medallion" data-seed="83" data-fold="10" aria-hidden="true"></canvas><h2 class="poster-h2">What stuck</h2></div>
+    <div class="prose">
+      <p>The Wall only toured from March to October 1974; rising fuel and crew costs helped end it, and when the band returned in 1976 it was with a more practical system. But its ideas became normal. Line arrays hang over nearly every big concert now. Buffered guitars, buffered pedals and active pickups are everywhere. And the habit of thinking about a rig as one connected circuit, pickup to speaker, with each stage chosen for a reason, is just good engineering.</p>
+      <p>Every simulation on this page is the same handful of ideas you'd meet in an EE degree: a resonant RLC circuit, impedance and loading, nonlinearity, wave interference and a differential amplifier. They just happened to be aimed at a stage.</p>
+    </div>
+  </section>
+
+  <section id="sources" class="poster-sec">
+    <h2 class="poster-h2">Sources</h2>
+    <ul class="sources">
+      <li><a href="https://en.wikipedia.org/wiki/Tiger_(guitar)">Tiger (guitar)</a>, Wikipedia: the buffer, signal path, effects loop and amp chain.</li>
+      <li><a href="https://en.wikipedia.org/wiki/Wall_of_Sound_(Grateful_Dead)">Wall of Sound (Grateful Dead)</a>, Wikipedia: designers, dates, channels, speaker and amplifier counts, the differential microphones, the line-array claim and coverage.</li>
+      <li><a href="https://www.premierguitar.com/features/gear-features/the-songs-that-we-hear-capturing-jerry-garcias-tone">The Songs That We Hear: Capturing Jerry Garcia's Tone</a>, Premier Guitar: the on-board effects loop and his effects and amp choices.</li>
+      <li><a href="https://www.mcintoshlabs.com/about/news/mcintosh-and-the-grateful-deads-wall-of-sound">McIntosh and the Grateful Dead's Wall of Sound</a>, McIntosh Laboratory.</li>
+    </ul>
+  </section>
+</div>
+</article>
+<script src="/assets/js/lab/lab.js?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>
+<script src="/assets/js/poster.js?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>
+<script src="/assets/js/rig.js?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>

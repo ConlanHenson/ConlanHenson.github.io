@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"{% if page.poster %} class="poster"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  {% seo %}
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0c0b10" media="(prefers-color-scheme: dark)">
+  <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Unbounded:wght@600;700&display=swap">
+  <link rel="stylesheet" href="/assets/css/site.css?v={{ site.time | date: '%Y%m%d%H%M%S' }}">
+  {% if page.lab %}<link rel="stylesheet" href="/assets/css/lab.css?v={{ site.time | date: '%Y%m%d%H%M%S' }}">{% endif %}
+  {% if page.poster %}<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shrikhand&display=swap">
+  <link rel="stylesheet" href="/assets/css/poster.css?v={{ site.time | date: '%Y%m%d%H%M%S' }}">{% endif %}
+  {% if page.css %}<link rel="stylesheet" href="/assets/css/{{ page.css }}.css?v={{ site.time | date: '%Y%m%d%H%M%S' }}">{% endif %}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  {% include header.html %}
+  <main id="main">
+{{ content }}
+  </main>
+  {% include footer.html %}
+</body>
+</html>

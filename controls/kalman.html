@@ -1,0 +1,204 @@
+---
+layout: lesson
+title: Kalman Filters, Demystified
+permalink: /controls/kalman/
+lesson: kalman
+description: The Kalman filter from first principles. Blending a prediction with a noisy measurement by trust, the Kalman gain as a trust dial, steady-state shortcuts, and a live boat-in-fog GPS tracking simulation.
+lab: true
+---
+<div class="wrap lesson-body">
+<div class="prose">
+  <h2 id="picture">The picture</h2>
+  <div class="callout picture">
+    <span class="tag">Keep this in your head</span>
+    <p>You're running a boat home in thick fog. You know your heading and speed, so you can work out where you ought to be. That's <b>dead reckoning</b>. But current and wind nudge you off course every minute, so the longer you go, the less sure you are. Your GPS gives a fix every second, but it jitters by a dozen meters.</p>
+    <p>A good navigator doesn't jump to every fix, and doesn't ignore them either. They move <b>part of the way</b> toward each one: more after a long stretch of guessing, less when the GPS is having a bad day. That "part of the way" is the <b>Kalman gain</b>, and a Kalman filter is that navigator, written down exactly.</p>
+  </div>
+</div>
+
+<section id="play" class="sim" aria-labelledby="bells-h">
+  <div class="sim-head">
+    <h3 id="bells-h">One update: two bell curves make a sharper one</h3>
+    <p>Drag either peak. Change how unsure each one is with the sliders.</p>
+  </div>
+  <div class="sim-grid kal-bells-grid">
+    <div class="pane kal-bells"><canvas id="kal-bells" role="img" aria-label="Three bell curves: your guess, the GPS reading, and their blend, which is narrower than either."></canvas><p class="pane-label"><b>Position along the channel</b> (meters)</p></div>
+  </div>
+  <ul class="key">
+    <li style="color: var(--lab-s1)"><i class="area"></i><span style="color: var(--mute)">your guess (the prediction)</span></li>
+    <li style="color: var(--lab-s2)"><i class="area"></i><span style="color: var(--mute)">what the GPS says</span></li>
+    <li style="color: var(--lab-s3)"><i class="area"></i><span style="color: var(--mute)">the blend (the new guess)</span></li>
+  </ul>
+  <div class="ctrls">
+    <div class="ctrl"><label for="kal-sp"><span>Your guess is good to ±</span><output for="kal-sp"></output></label><input type="range" id="kal-sp" min="1" max="25" step="0.5" value="10"></div>
+    <div class="ctrl"><label for="kal-sz"><span>The GPS is good to ±</span><output for="kal-sz"></output></label><input type="range" id="kal-sz" min="1" max="25" step="0.5" value="5"></div>
+  </div>
+  <dl class="readout">
+    <div><dt>Kalman gain <var>K</var> = <var>P</var> / (<var>P</var> + <var>R</var>)</dt><dd id="kal-K">–</dd></div>
+    <div><dt>New guess = guess + <var>K</var> × surprise</dt><dd id="kal-mu">–</dd></div>
+    <div><dt>New spread, √((1 − <var>K</var>) <var>P</var>)</dt><dd id="kal-s">–</dd></div>
+  </dl>
+</section>
+
+<section id="play-2" class="sim" aria-labelledby="sea-h">
+  <div class="sim-head">
+    <h3 id="sea-h">A boat in fog, a jittery GPS, and a Kalman filter</h3>
+    <p>The filter only ever sees the orange GPS fixes. It never sees the boat.</p>
+  </div>
+  <div class="sim-grid kal-grid">
+    <div class="pane kal-sea"><canvas id="kal-sea" class="scrolls" role="img" aria-label="A boat's true path, scattered GPS fixes, and the Kalman filter's smooth estimate with its 95% uncertainty circle."></canvas><p class="pane-label" id="kal-sea-label"><b>From above</b></p></div>
+    <div class="pane kal-err"><canvas id="kal-err" class="scrolls" role="img" aria-label="Strip chart of position error over time for raw GPS fixes and the Kalman estimate, with the filter's own 95% bound."></canvas><p class="pane-label"><b>How far off</b>, meters, last 40 seconds</p></div>
+  </div>
+  <ul class="key">
+    <li style="color: var(--ink)"><i></i><span style="color: var(--mute)">the boat (truth)</span></li>
+    <li style="color: var(--lab-s2)"><i class="dot"></i><span style="color: var(--mute)">GPS fixes</span></li>
+    <li style="color: var(--lab-s3)"><i></i><span style="color: var(--mute)">Kalman estimate</span></li>
+    <li style="color: var(--lab-s3)"><i class="dash"></i><span style="color: var(--mute)">the filter's own 95% bound</span></li>
+  </ul>
+  <div class="ctrls">
+    <div class="ctrl"><label for="kal-gps"><span>GPS jitter, ±</span><output for="kal-gps"></output></label><input type="range" id="kal-gps" min="2" max="40" step="1" value="12"></div>
+    <div class="ctrl"><label for="kal-hz"><span>GPS fixes per second</span><output for="kal-hz"></output></label><input type="range" id="kal-hz" min="0.25" max="4" step="0.25" value="1"></div>
+    <div class="ctrl"><label for="kal-qt"><span>How much the boat wanders</span><output for="kal-qt"></output></label><input type="range" id="kal-qt" min="0" max="1" step="0.01" value="0.5"></div>
+    <div class="ctrl"><label for="kal-qf"><span>Filter's allowance for wandering, <var>Q</var></span><output for="kal-qf"></output></label><input type="range" id="kal-qf" min="0" max="1" step="0.01" value="0.5"></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-sm" id="kal-fog" type="button" aria-pressed="false">Fog: cut the GPS</button>
+    <button class="btn btn-sm" id="kal-match" type="button">Match <var>Q</var> to the boat</button>
+    <button class="btn btn-sm" id="kal-pause" type="button">Pause</button>
+    <button class="btn btn-sm" id="kal-reset" type="button">Start over</button>
+  </div>
+  <dl class="readout">
+    <div><dt>Typical error, raw GPS</dt><dd id="kal-rg">–</dd></div>
+    <div><dt>Typical error, Kalman</dt><dd id="kal-rk">–</dd></div>
+    <div><dt>Position gain <var>K</var> right now</dt><dd id="kal-kk">–</dd></div>
+    <div><dt>Filter thinks it's within (95%)</dt><dd id="kal-r95">–</dd></div>
+  </dl>
+  <p class="verdict" id="kal-verdict" aria-live="polite"></p>
+  <div class="walk" id="kal-walk">
+    <div class="walk-top">
+      <button class="btn btn-sm walk-play" type="button" aria-pressed="false"> Play the walkthrough</button>
+      <ol class="walk-steps">
+        <li data-step="gps"><button type="button">GPS alone</button><p><b>Just the GPS.</b> Each orange fix is within a dozen meters or so of the boat, but joining them up gives a drunken zigzag. Raw, the readings are no better than their jitter.</p></li>
+        <li data-step="blend"><button type="button">The blend</button><p><b>Turn on the filter.</b> It predicts with "keep going the way you were going", then moves part of the way toward each fix. The aqua track is smooth, hugs the true path, and its typical error is well under the GPS's.</p></li>
+        <li data-step="fog" data-ms="10000"><button type="button">Fog</button><p><b>The GPS cuts out.</b> The filter coasts on dead reckoning and its circle of doubt grows every second. When the fixes return, the gain jumps and it snaps back onto the boat in a couple of seconds.</p></li>
+        <li data-step="stubborn" data-ms="10000"><button type="button">Too stubborn</button><p><b>Tell the filter the boat never wanders</b> (tiny <var>Q</var>). It trusts its straight-line prediction too much, lags behind every turn, and its error pokes far above its own dashed bound: overconfident.</p></li>
+        <li data-step="jumpy"><button type="button">Too jumpy</button><p><b>Now tell it the boat could do anything</b> (huge <var>Q</var>). It barely trusts its prediction, so it chases every fix and inherits the GPS's jitter.</p></li>
+        <li data-step="matched"><button type="button">Just right</button><p><b>Match <var>Q</var> to how the boat really moves.</b> Smooth but quick to turn, with errors that stay under its own bound about 95% of the time. An honest filter knows how unsure it is.</p></li>
+      </ol>
+    </div>
+    <div class="walk-prog"><i></i></div>
+    <p class="walk-cap"></p>
+  </div>
+</section>
+
+<div class="prose">
+  <h2 id="scratch">From scratch</h2>
+  <h3>Step 1. A belief is a bell curve</h3>
+  <p>Keep two numbers: your best guess (the <b>mean</b>) and how unsure you are (the <b>variance</b>, the spread squared). A narrow bell means confident; a wide one means "somewhere around here".</p>
+
+  <h3>Step 2. Two friends guessing the time</h3>
+  <p>One friend's watch is usually off by about 2 minutes, the other's by about 1. Whose do you trust? Both, weighted by how good each is. The right weights go as 1/variance: the 1-minute friend gets 1/1, the 2-minute friend 1/4, so 80% and 20% after scaling to add up to 1.</p>
+  <p>The blend is surer than either friend. Its variance is 1/(1/4 + 1/1) = 0.8, a spread of about 0.89 minutes. <b>Two unsure sources, combined properly, beat the better one alone.</b> That's the whole engine of a Kalman filter.</p>
+
+  <h3>Step 3. The update, in Kalman's words</h3>
+  <p>Call your guess's variance <var>P</var> and the sensor's <var>R</var>. The <b>Kalman gain</b> is your guess's share of the total uncertainty:</p>
+  <div class="eq"><var>K</var> = <span class="fr"><span><var>P</var></span><span><var>P</var> + <var>R</var></span></span></div>
+  <div class="eq">new guess = guess + <var>K</var> × (measurement − guess) &nbsp;&nbsp;&nbsp; new <var>P</var> = (1 − <var>K</var>) <var>P</var></div>
+  <p>The bracket is the <b>surprise</b>: how far the measurement landed from what you expected. Move a fraction <var>K</var> of the way toward it. It's exactly the two-friends weighting, rearranged into "old guess plus a correction", and it's the first simulation above.</p>
+
+  <h3>Step 4. The predict step</h3>
+  <p>Between measurements, push the guess forward with your model (Lesson 1's <var>x</var><sub>next</sub> = <var>A x</var>) and widen the bell, because the world never follows a model perfectly:</p>
+  <div class="eq">guess ← <var>A</var> · guess &nbsp;&nbsp;&nbsp; <var>P</var> ← <var>A P A</var><sup>T</sup> + <var>Q</var></div>
+  <p><var>Q</var> is how much the world can surprise your model in one step: currents, gusts, a hand on the wheel. <var>APA</var><sup>T</sup> is how your old uncertainty gets carried along and stretched by the motion.</p>
+
+  <h3>Step 5. Repeat forever</h3>
+  <p>Predict, update, predict, update. Only the current guess and its <var>P</var> are carried forward, never the history. That's the Markov property from <a href="/controls/markov/">Lesson 4</a>, and it's why the filter is cheap enough to have flown to the Moon: NASA's Apollo navigation used one, within a decade of Rudolf Kálmán's 1960 paper.</p>
+
+  <h2 id="shortcuts">Shortcuts</h2>
+  <div class="callout trick">
+    <span class="tag">Shortcut 1</span>
+    <h3><var>K</var> is a trust dial. Check it at the extremes.</h3>
+    <ul>
+      <li>Perfect sensor, <var>R</var> → 0: <var>K</var> → 1. Jump straight to the measurement.</li>
+      <li>Useless sensor, <var>R</var> → ∞: <var>K</var> → 0. Ignore it.</li>
+      <li>Perfect model, <var>Q</var> = 0: <var>P</var> keeps shrinking, so <var>K</var> → 0 and the filter eventually stops listening.</li>
+    </ul>
+    <p>Any filter that doesn't behave like this at the extremes has a bug. It takes ten seconds to check.</p>
+  </div>
+  <div class="callout trick">
+    <span class="tag">Shortcut 2</span>
+    <h3>A steady filter is a moving average you can compute</h3>
+    <p>Track something that drifts randomly, and the gain settles to a constant that depends only on the ratio <var>r</var> = <var>Q</var>/<var>R</var>:</p>
+    <div class="eq"><var>K</var><sub>∞</sub> = <span class="fr"><span>√<span class="rt"><var>r</var>² + 4<var>r</var></span> − <var>r</var></span><span>2</span></span> &nbsp;≈&nbsp; √<span class="rt"><var>r</var></span> &nbsp;when <var>r</var> is small</div>
+    <p>A constant-gain filter, guess += <var>K</var>(measurement − guess), is exactly an <b>exponential moving average</b> with <var>α</var> = <var>K</var>. So the Kalman math tells you the right <var>α</var> for your EMA. With <var>Q</var>/<var>R</var> = 0.01, <var>K</var> ≈ 0.095. On a microcontroller you compute <var>K</var><sub>∞</sub> once, offline, and each step costs one multiply and two adds.</p>
+  </div>
+  <div class="callout trick">
+    <span class="tag">Shortcut 3</span>
+    <h3>Measuring something that doesn't move? It's the average.</h3>
+    <p>Start with no prior guess, set <var>Q</var> = 0 because nothing changes, and the gain on the <var>k</var>-th reading comes out to exactly 1/<var>k</var>, so the filter computes the plain running average and the spread shrinks like 1/√<span class="rt"><var>k</var></span>. Weigh a package on a scale that's good to ±0.2 kg: one reading, ±0.2; four readings, ±0.1; a hundred, ±0.02. The Kalman filter rediscovers the average when nothing moves, and the moving average when things drift.</p>
+  </div>
+  <div class="callout trick">
+    <span class="tag">Shortcut 4</span>
+    <h3>Tune by checking the surprises</h3>
+    <p>The surprises (measurement minus prediction) should look like pure noise with a spread of about √<span class="rt"><var>P</var> + <var>R</var></span>. If they drift, or run bigger than that, your <var>Q</var> or <var>R</var> is wrong. In the simulation, that's the aqua error line poking above its dashed bound.</p>
+  </div>
+
+  <h2 id="example">Worked example</h2>
+  <div class="callout worked">
+    <span class="tag">Two GPS fixes, by hand</span>
+    <p>Your guess of the boat's position along the channel is 100 m, give or take 10 m, so <var>P</var> = 100. The GPS says 112 m, give or take 5 m, so <var>R</var> = 25.</p>
+    <ol>
+      <li><b>Gain.</b> <var>K</var> = 100 / (100 + 25) = <b>0.8</b>. Your guess holds 80% of the total doubt, so the GPS gets 80% of the say.</li>
+      <li><b>Update.</b> The surprise is 112 − 100 = 12 m. New guess: 100 + 0.8 × 12 = <b>109.6 m</b>.</li>
+      <li><b>New doubt.</b> <var>P</var> = (1 − 0.8) × 100 = 20, a spread of ±4.5 m: better than your guess (±10) <i>and</i> better than the GPS (±5).</li>
+      <li><b>Predict one second ahead</b> at 3 m/s, allowing <var>Q</var> = 4 for the current: guess 112.6 m, <var>P</var> = 20 + 4 = 24 (±4.9 m).</li>
+      <li><b>Next fix</b> reads 115 m. <var>K</var> = 24 / (24 + 25) ≈ 0.49, so the new guess is 112.6 + 0.49 × 2.4 ≈ <b>113.8 m</b>, and <var>P</var> = 0.51 × 24 ≈ 12.2 (±3.5 m).</li>
+    </ol>
+    <p>Notice the gain fell from 0.8 to 0.49: as the filter gets surer of itself, it leans less on each new fix. Run it longer and the gain settles to a steady value, Shortcut 2's <var>K</var><sub>∞</sub>. The bell curves at the top start on steps 1 to 3.</p>
+  </div>
+
+  <h2 id="recipe">The recipe for any Kalman filter</h2>
+  <ol class="recipe">
+    <li><b>Choose the state:</b> what you want to know, plus anything you need to predict it (velocities, sensor biases).</li>
+    <li><b>Model the motion:</b> <var>x</var><sub>next</sub> = <var>A x</var> + <var>B u</var>, with <var>Q</var> for what the model can't predict. That's Lesson 1.</li>
+    <li><b>Model the sensor:</b> <var>z</var> = <var>H x</var> + noise with variance <var>R</var>. <var>H</var> picks out what the sensor actually sees; a GPS sees position, not velocity.</li>
+    <li><b>Loop.</b> Predict, then update:
+      <div class="eq"><var>x̂</var> ← <var>A x̂</var> + <var>B u</var>, &nbsp; <var>P</var> ← <var>A P A</var><sup>T</sup> + <var>Q</var><br><var>K</var> = <var>P H</var><sup>T</sup>(<var>H P H</var><sup>T</sup> + <var>R</var>)<sup>−1</sup>, &nbsp; <var>x̂</var> ← <var>x̂</var> + <var>K</var>(<var>z</var> − <var>H x̂</var>), &nbsp; <var>P</var> ← (<var>I</var> − <var>K H</var>)<var>P</var></div>
+      With one state and <var>H</var> = 1, this collapses to exactly the formulas in Step 3.</li>
+    <li><b>Tune.</b> Get <var>R</var> from the sensor: sit it still and measure the spread. Set <var>Q</var> from how wrong the model can be. Then check the surprises (Shortcut 4).</li>
+    <li><b>Curved model or sensor?</b> Replace <var>A</var> and <var>H</var> with their Jacobians at the current guess. That's the <b>extended Kalman filter</b>, and it's <a href="/controls/jacobian/">Lesson 2</a> applied at every step.</li>
+  </ol>
+  <h3>Same recipe, different costume: a phone's battery gauge</h3>
+  <p>Your phone estimates its charge two ways. Counting the current flowing in and out is smooth but drifts, like dead reckoning. Reading the battery's voltage is noisy and shifts with load, but it doesn't drift, like the GPS. State: the charge. Model: charge next = charge − current × time, with a small <var>Q</var> for counting error. Sensor: voltage, with a large <var>R</var>. The filter leans on counting moment to moment and lets the voltage slowly pull out the drift. Same five steps, different labels.</p>
+
+  <h2 id="traps">Traps</h2>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b><var>Q</var> = 0 builds a stubborn filter.</b> Its doubt shrinks to nothing, its gain goes to zero, and it stops listening, even after the world changes. Always leave some <var>Q</var>.</p>
+  </div>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b>Variances, not spreads.</b> <var>Q</var> and <var>R</var> are spreads <i>squared</i>. A GPS good to ±5 m has <var>R</var> = 25 m², not 5.</p>
+  </div>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b>Overconfidence is silent.</b> A <var>P</var> that's too small makes the filter ignore good data, and nothing crashes to warn you. You only find out by checking the surprises, as in the "too stubborn" chapter.</p>
+  </div>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b>Straight lines only.</b> Ranges and bearings, angles that wrap around, anything curved: the plain filter's math assumes linear models. Use the extended (Jacobian) or unscented versions.</p>
+  </div>
+
+  <h2 id="watch">Watch</h2>
+</div>
+<div class="vids">
+  <figure class="vid">
+    <div class="vid-frame"><button type="button" data-yt="mwn8xhgNpFY" aria-label="Play Why Use Kalman Filters?, Understanding Kalman Filters Part 1, by MATLAB"><img src="https://i.ytimg.com/vi/mwn8xhgNpFY/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"></button></div>
+    <figcaption><b>Why Use Kalman Filters? (Understanding Kalman Filters, Part 1)</b><span>MATLAB, presented by Melda Ulusoy. The intuition first, in about seven minutes, starting a short series.</span></figcaption>
+  </figure>
+  <figure class="vid">
+    <div class="vid-frame"><button type="button" data-yt="s_9InuQAx-g" aria-label="Play The Kalman Filter, Control Bootcamp, by Steve Brunton"><img src="https://i.ytimg.com/vi/s_9InuQAx-g/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"></button></div>
+    <figcaption><b>The Kalman Filter [Control Bootcamp]</b><span>Steve Brunton. The filter as the best possible estimator for a linear system, from the controls point of view.</span></figcaption>
+  </figure>
+</div>
+</div>

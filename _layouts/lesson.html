@@ -1,0 +1,23 @@
+---
+layout: default
+---
+{% assign lessons = site.data.lessons %}
+{% assign cur = site.data.lessons | where: "id", page.lesson | first %}
+<article class="lesson">
+  <header class="lesson-head wrap">
+    <p class="crumb"><a href="/controls/">Controls, Demystified</a> <span aria-hidden="true">/</span> Lesson {{ cur.num }} of {{ lessons.size }}</p>
+    <h1>{{ cur.title }}</h1>
+    <p class="big-idea">{{ cur.idea }}</p>
+    <p class="lesson-meta">About {{ cur.minutes }} minutes{% if cur.needs.size > 0 %} <span class="sep"></span>Builds on {% for n in cur.needs %}{% assign l = site.data.lessons | where: "id", n | first %}<a href="/controls/{{ l.id }}/">{{ l.title }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}{% else %} <span class="sep"></span>Starts from zero{% endif %}</p>
+    <nav class="jump" aria-label="On this page">
+      <a href="#picture">The picture</a><a href="#play">Play with it</a><a href="#scratch">From scratch</a><a href="#shortcuts">Shortcuts</a><a href="#example">Worked example</a><a href="#recipe">Recipe for any problem</a><a href="#traps">Traps</a><a href="#watch">Watch</a>
+    </nav>
+  </header>
+{{ content }}
+  <nav class="pager wrap" aria-label="Lessons">
+    {% if cur.num > 1 %}{% assign pi = cur.num | minus: 2 %}{% assign prev = lessons[pi] %}<a class="prev" href="/controls/{{ prev.id }}/"><small>Previous lesson</small><b>{{ prev.num }}. {{ prev.title }}</b></a>{% else %}<a class="prev" href="/controls/"><small>Back to</small><b>All lessons</b></a>{% endif %}
+    {% if cur.num < lessons.size %}{% assign nx = lessons[cur.num] %}<a class="next" href="/controls/{{ nx.id }}/"><small>Next lesson</small><b>{{ nx.num }}. {{ nx.title }}</b></a>{% else %}<a class="next" href="/controls/"><small>You finished all {{ lessons.size }}</small><b>Back to the map</b></a>{% endif %}
+  </nav>
+</article>
+<script src="/assets/js/lab/lab.js?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>
+<script src="/assets/js/lab/{{ page.lesson }}.js?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>

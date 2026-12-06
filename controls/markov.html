@@ -1,0 +1,191 @@
+---
+layout: lesson
+title: Markov Chains, Demystified
+permalink: /controls/markov/
+lesson: markov
+description: Markov chains from first principles. Memoryless hopping, the transition matrix, the long-run share of time in each state in one line, and how fast a chain forgets its start, with a live crowd simulation.
+lab: true
+---
+<div class="wrap lesson-body">
+<div class="prose">
+  <h2 id="picture">The picture</h2>
+  <div class="callout picture">
+    <span class="tag">Keep this in your head</span>
+    <p>In a simple weather model, tomorrow depends only on today. A sunny day is usually followed by another; a rainy day often brings more rain. Whether last week was sunny doesn't matter: <b>today screens off the past</b>.</p>
+    <p>That single assumption, that the future depends only on the present, is what makes a process <b>Markovian</b>. It's what lets you answer long-run questions ("what fraction of days are rainy?") in one line, without simulating a thing.</p>
+  </div>
+</div>
+
+<section id="play" class="sim" aria-labelledby="mkv-h">
+  <div class="sim-head">
+    <h3 id="mkv-h">240 walkers and the weather</h3>
+    <p>Everyone starts on a sunny day. Each day, each walker rolls the dice for the state it's in.</p>
+  </div>
+  <div class="sim-grid mkv-grid">
+    <div class="pane mkv-diagram"><canvas id="mkv-diagram" role="img" aria-label="Three weather states joined by arrows whose thickness shows the probability of each move, with a crowd of dots hopping between them."></canvas><p class="pane-label" id="mkv-day"><b>Day 0</b></p></div>
+    <div class="pane mkv-bars"><canvas id="mkv-bars" class="scrolls" role="img" aria-label="Bars showing the share of the crowd in each state today, with ticks at the long-run shares."></canvas><p class="pane-label"><b>Where the crowd is today</b></p></div>
+    <div class="pane mkv-conv"><canvas id="mkv-conv" class="scrolls" role="img" aria-label="Plot of the probability of each state day by day, starting from sunny, converging to the long-run shares."></canvas><p class="pane-label"><b>The exact odds, day by day</b> (<var>π</var><sub><var>k</var></sub> = <var>π</var><sub>0</sub><var>P</var><sup><var>k</var></sup>)</p></div>
+  </div>
+  <ul class="key">
+    <li style="color: var(--lab-s2)"><i class="dot"></i><span style="color: var(--mute)">Sunny</span></li>
+    <li style="color: var(--lab-s3)"><i class="dot"></i><span style="color: var(--mute)">Cloudy</span></li>
+    <li style="color: var(--lab-s1)"><i class="dot"></i><span style="color: var(--mute)">Rainy</span></li>
+    <li style="color: var(--ink)"><i class="dot" style="box-shadow: 0 0 0 2px var(--soft), 0 0 0 4px var(--acc)"></i><span style="color: var(--mute)">the walker we follow</span></li>
+    <li style="color: var(--ink)"><i style="width: 3px; height: 12px"></i><span style="color: var(--mute)">long-run share</span></li>
+  </ul>
+  <div class="btn-row">
+    <div class="seg" id="mkv-speed" role="group" aria-label="Speed">
+      <button type="button" data-v="1" aria-pressed="true">1 day a second</button>
+      <button type="button" data-v="4" aria-pressed="false">4 a second</button>
+      <button type="button" data-v="60" aria-pressed="false">Fast-forward</button>
+    </div>
+    <button class="btn btn-sm" id="mkv-pause" type="button">Pause</button>
+    <button class="btn btn-sm" id="mkv-restart" type="button">Restart, everyone sunny</button>
+  </div>
+  <div class="mkv-rows">
+    <fieldset class="mkv-row"><legend>From <b>Sunny</b> <span id="mkv-stay-0"></span></legend>
+      <div class="ctrl"><label for="mkv-0-1"><span>to Cloudy</span><output for="mkv-0-1"></output></label><input type="range" id="mkv-0-1" min="0" max="1" step="0.01" value="0.2"></div>
+      <div class="ctrl"><label for="mkv-0-2"><span>to Rainy</span><output for="mkv-0-2"></output></label><input type="range" id="mkv-0-2" min="0" max="1" step="0.01" value="0.1"></div>
+    </fieldset>
+    <fieldset class="mkv-row"><legend>From <b>Cloudy</b> <span id="mkv-stay-1"></span></legend>
+      <div class="ctrl"><label for="mkv-1-0"><span>to Sunny</span><output for="mkv-1-0"></output></label><input type="range" id="mkv-1-0" min="0" max="1" step="0.01" value="0.3"></div>
+      <div class="ctrl"><label for="mkv-1-2"><span>to Rainy</span><output for="mkv-1-2"></output></label><input type="range" id="mkv-1-2" min="0" max="1" step="0.01" value="0.3"></div>
+    </fieldset>
+    <fieldset class="mkv-row"><legend>From <b>Rainy</b> <span id="mkv-stay-2"></span></legend>
+      <div class="ctrl"><label for="mkv-2-0"><span>to Sunny</span><output for="mkv-2-0"></output></label><input type="range" id="mkv-2-0" min="0" max="1" step="0.01" value="0.2"></div>
+      <div class="ctrl"><label for="mkv-2-1"><span>to Cloudy</span><output for="mkv-2-1"></output></label><input type="range" id="mkv-2-1" min="0" max="1" step="0.01" value="0.4"></div>
+    </fieldset>
+  </div>
+  <dl class="readout">
+    <div><dt>Transition matrix <var>P</var> (row = from)</dt><dd id="mkv-P">–</dd></div>
+    <div><dt>Long run, by "all roads lead here"</dt><dd id="mkv-pi">–</dd></div>
+    <div><dt>Our walker's diary so far</dt><dd id="mkv-diary">–</dd></div>
+    <div><dt>Forgets the start</dt><dd id="mkv-speedread">–</dd></div>
+  </dl>
+  <p class="verdict" id="mkv-verdict" aria-live="polite"></p>
+  <div class="walk" id="mkv-walk">
+    <div class="walk-top">
+      <button class="btn btn-sm walk-play" type="button" aria-pressed="false"> Play the walkthrough</button>
+      <ol class="walk-steps">
+        <li data-step="one"><button type="button">One walker</button><p><b>Follow the dot with the purple ring.</b> Each day it rolls the dice for the state it's in, and the dice never change with its history. That's the Markov property: no memory beyond the present.</p></li>
+        <li data-step="crowd"><button type="button">A crowd</button><p><b>Now watch everyone.</b> All 240 started sunny. Each day the crowd splits along the arrows in proportion to their thickness, so the bars on the right drift from all-orange toward a fixed mix.</p></li>
+        <li data-step="longrun" data-ms="9000"><button type="button">The long run</button><p><b>Fast-forward.</b> The bars settle onto the black ticks: 46% sunny, 31% cloudy, 23% rainy. That's the stationary distribution, and our one walker's diary converges to the very same numbers.</p></li>
+        <li data-step="sticky" data-ms="9000"><button type="button">Sticky weather</button><p><b>Make every state sticky.</b> The long run is a similar mix, but the crowd takes far longer to forget its sunny start: the exact odds (bottom right) creep instead of snapping into place, because |<var>λ</var><sub>2</sub>| is near 1.</p></li>
+        <li data-step="cycle"><button type="button">A forced rhythm</button><p><b>Sunny, then cloudy, then rainy, then sunny, always.</b> The crowd marches around forever and the odds never settle, even though every walker spends exactly a third of its days in each state.</p></li>
+        <li data-step="trap" data-ms="9000"><button type="button">A trap</button><p><b>Make rain permanent.</b> Once in, never out: an <i>absorbing</i> state. However the dice fall, in the long run everyone ends up in it.</p></li>
+      </ol>
+    </div>
+    <div class="walk-prog"><i></i></div>
+    <p class="walk-cap"></p>
+  </div>
+</section>
+
+<div class="prose">
+  <h2 id="scratch">From scratch</h2>
+  <h3>Step 1. States and dice</h3>
+  <p>List the states. For each one, write down the odds of where you go next. Put those odds in a table with one row per "from" state and one column per "to" state. That table is the <b>transition matrix</b> <var>P</var>. Each row adds up to 1, because you have to go somewhere, even if it's back where you are.</p>
+  <div class="eq"><var>P</var> = <span class="mx" style="--c:3"><span>0.7</span><span>0.2</span><span>0.1</span><span>0.3</span><span>0.4</span><span>0.3</span><span>0.2</span><span>0.4</span><span>0.4</span></span><span class="eq-note">rows and columns in the order sunny, cloudy, rainy. A sunny day stays sunny 70% of the time.</span></div>
+
+  <h3>Step 2. Markovian means memoryless</h3>
+  <p>The odds of the next hop depend only on the current state, not on how you got there:</p>
+  <div class="eq">Pr(next | now, yesterday, the day before, …) = Pr(next | now)</div>
+  <p>If your process isn't memoryless, make it so by putting whatever history matters into the state. If tomorrow depends on today <i>and</i> yesterday, use pairs of days, like (sunny, rainy), as the states. It's Markovian again, just with more states. That's the "save file" idea from <a href="/controls/linear-systems/">Lesson 1</a>: a state holds everything the future needs.</p>
+
+  <h3>Step 3. Track the odds, not the walker</h3>
+  <p>Instead of following one walker, track the probability of being in each state, a row of numbers <var>π</var> = (<var>π</var><sub>sunny</sub>, <var>π</var><sub>cloudy</sub>, <var>π</var><sub>rainy</sub>). One day later, each state collects the probability flowing into it from every state:</p>
+  <div class="eq"><var>π</var><sub>next</sub> = <var>π P</var></div>
+  <p>Start sunny, <var>π</var><sub>0</sub> = (1, 0, 0). After one day, <var>π</var><sub>1</sub> = (0.7, 0.2, 0.1), the first row. After two, <var>π</var><sub>2</sub> = (0.57, 0.26, 0.17). Look familiar? It's <var>x</var><sub>next</sub> = <var>A x</var> from the hub page. <b>A Markov chain is a linear system whose state is a probability.</b></p>
+
+  <h3>Step 4. The long run</h3>
+  <p>Keep multiplying and <var>π</var> stops changing. It reaches a mix that reproduces itself, <var>π</var>*<var>P</var> = <var>π</var>*, called the <b>stationary distribution</b>. In Lesson 1's language, it's the eigenvector of <var>P</var> with eigenvalue 1. The same numbers come out two ways: as the crowd's share in each state after a long time, and as the fraction of days a single walker spends in each state over a long time. That second fact is called <b>ergodicity</b>, and it's why the walker's diary in the simulation lands on the black ticks.</p>
+
+  <h3>Step 5. How fast it forgets</h3>
+  <p>The biggest eigenvalue of <var>P</var> is always 1, the long run itself. The next-biggest in size, |<var>λ</var><sub>2</sub>|, sets how fast the start is forgotten: every day, the gap between today's odds and the long run shrinks by that factor. At |<var>λ</var><sub>2</sub>| = 0.5 a chain forgets in a few steps; at 0.95 it takes dozens.</p>
+
+  <h2 id="shortcuts">Shortcuts</h2>
+  <div class="callout trick">
+    <span class="tag">Shortcut 1</span>
+    <h3>Two states: one line</h3>
+    <p>A two-state chain that switches 1 → 2 with probability <var>a</var> and 2 → 1 with probability <var>b</var> spends this share of its time in each:</p>
+    <div class="eq"><var>π</var>* = <span class="m">(</span><span class="fr"><span><var>b</var></span><span><var>a</var> + <var>b</var></span></span>, &nbsp;<span class="fr"><span><var>a</var></span><span><var>a</var> + <var>b</var></span></span><span class="m">)</span>, &nbsp;&nbsp; <var>λ</var><sub>2</sub> = 1 − <var>a</var> − <var>b</var></div>
+    <p>Each state's share is proportional to the chance of switching <i>into</i> it. Sanity check: if leaving state 1 is rare (small <var>a</var>), state 1 dominates. And it forgets its start at the rate |1 − <var>a</var> − <var>b</var>| per step.</p>
+  </div>
+  <div class="callout trick">
+    <span class="tag">Shortcut 2</span>
+    <h3>Flow balance: the cut trick</h3>
+    <p>In the long run, probability can't pile up anywhere, so the flow across any line you draw between groups of states must balance. For states in a row, like the length of a queue, cut between neighbors:</p>
+    <div class="eq"><var>π</var><sub><var>i</var></sub> · Pr(<var>i</var> → <var>i</var>+1) = <var>π</var><sub><var>i</var>+1</sub> · Pr(<var>i</var>+1 → <var>i</var>)</div>
+    <p>Each share then follows from the one before, and you scale them all to add up to 1 at the end.</p>
+  </div>
+  <div class="callout trick">
+    <span class="tag">Shortcut 3</span>
+    <h3>Three states: "all roads lead here"</h3>
+    <p>A state's long-run weight is the sum, over every way the <i>other</i> states can each pick one outgoing arrow so that all roads lead to it without going in circles, of the product of those arrows. For sunny, with three states, there are exactly three road maps:</p>
+    <div class="eq"><var>w</var><sub>S</sub> = <var>P</var><sub>CS</sub><var>P</var><sub>RS</sub> + <var>P</var><sub>CS</sub><var>P</var><sub>RC</sub> + <var>P</var><sub>CR</sub><var>P</var><sub>RS</sub></div>
+    <p>Do the same for each state, then divide each weight by the total. No matrix inversion at all. (This is the Markov chain tree theorem. It works for any number of states, though the number of road maps grows fast.)</p>
+  </div>
+
+  <h2 id="example">Worked example</h2>
+  <div class="callout worked">
+    <span class="tag">The weather, by hand</span>
+    <p>Use the matrix above. Write <var>P</var><sub>CS</sub> for "cloudy to sunny", and so on.</p>
+    <ol>
+      <li><b>Sunny's roads:</b> 0.3 × 0.2 + 0.3 × 0.4 + 0.3 × 0.2 = 0.24</li>
+      <li><b>Cloudy's roads</b> (<var>P</var><sub>SC</sub><var>P</var><sub>RC</sub> + <var>P</var><sub>SC</sub><var>P</var><sub>RS</sub> + <var>P</var><sub>SR</sub><var>P</var><sub>RC</sub>): 0.2 × 0.4 + 0.2 × 0.2 + 0.1 × 0.4 = 0.16</li>
+      <li><b>Rainy's roads</b> (<var>P</var><sub>SR</sub><var>P</var><sub>CR</sub> + <var>P</var><sub>SR</sub><var>P</var><sub>CS</sub> + <var>P</var><sub>SC</sub><var>P</var><sub>CR</sub>): 0.1 × 0.3 + 0.1 × 0.3 + 0.2 × 0.3 = 0.12</li>
+      <li><b>Normalize.</b> The total is 0.52, so <var>π</var>* = (0.24, 0.16, 0.12) / 0.52 = (6/13, 4/13, 3/13) ≈ <b>46% sunny, 31% cloudy, 23% rainy</b>.</li>
+      <li><b>Check.</b> Sunny tomorrow = 6/13 × 0.7 + 4/13 × 0.3 + 3/13 × 0.2 = 6/13. It reproduces itself.</li>
+      <li><b>Speed.</b> The other two eigenvalues solve <var>λ</var>² − (tr <var>P</var> − 1)<var>λ</var> + det <var>P</var> = 0, which is Lesson 1's trace trick again. Here tr <var>P</var> = 1.5 and det <var>P</var> = 0.02, so |<var>λ</var><sub>2</sub>| ≈ 0.46. To shrink the gap to 1%, solve 0.46<sup><var>k</var></sup> = 0.01: about 6 days. The weather forgets today in about a week.</li>
+    </ol>
+  </div>
+
+  <h2 id="recipe">The recipe for any Markov chain</h2>
+  <ol class="recipe">
+    <li><b>List the states.</b> If the future depends on more than the present, enlarge the state until it doesn't.</li>
+    <li><b>Fill in <var>P</var>.</b> Rows are "from", columns are "to", and every row sums to 1.</li>
+    <li><b>Short term:</b> <var>π</var><sub><var>k</var></sub> = <var>π</var><sub>0</sub><var>P</var><sup><var>k</var></sup>. Multiply <var>k</var> times, or let a computer do it.</li>
+    <li><b>Long run:</b> two states, use <var>b</var>/(<var>a</var> + <var>b</var>); three, all roads lead here; states in a row, the cut trick; anything bigger, solve <var>πP</var> = <var>π</var> with the shares adding to 1 (the eigenvector for eigenvalue 1 in any linear algebra tool).</li>
+    <li><b>Read the fine print.</b> Can every state reach every other? If not, there may be traps, or more than one possible long run. Is there a forced rhythm? Then the odds never settle, though the time spent in each state still does.</li>
+    <li><b>Ask how fast.</b> Steps to forget the start ≈ ln(0.01) / ln |<var>λ</var><sub>2</sub>|.</li>
+  </ol>
+  <h3>Same recipe, different costume: is the machine up?</h3>
+  <p>A machine is either up or down. Each day an up machine breaks with probability <var>a</var> = 0.05, and a down machine gets fixed with probability <var>b</var> = 0.5. Its long-run availability is one line: <var>b</var>/(<var>a</var> + <var>b</var>) = 0.5/0.55 ≈ <b>91%</b>.</p>
+  <p>Now the budget question: what does 99% take? You need <var>b</var>/(<var>a</var> + <var>b</var>) ≥ 0.99, which means <var>b</var> ≥ 99<var>a</var>. Even perfect next-day repair (<var>b</var> = 1) only allows <var>a</var> ≈ 1%. So faster repairs can't get you there; the machine itself has to break five times less often. One line just settled a maintenance budget argument.</p>
+  <div class="costume">
+    <div><b>Google's first ranking</b><p>PageRank is the long-run share of a random web surfer clicking links: a Markov chain on web pages.</p></div>
+    <div><b>Board games</b><p>The squares of Monopoly are states, and the long run says which properties get landed on most.</p></div>
+    <div><b>A Grateful Dead set list</b><p>Given the song playing now, some next songs are far likelier than others. Scarlet Begonias into Fire on the Mountain is the famous fat arrow.</p></div>
+  </div>
+  <p>And when you can't see the state at all, only noisy clues about it, you get a <b>hidden Markov model</b>: predict with <var>P</var>, then correct with each clue. With continuous states and bell curves instead of a table, that predict-and-correct loop is the <a href="/controls/kalman/">Kalman filter</a>.</p>
+
+  <h2 id="traps">Traps</h2>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b>Rows versus columns.</b> Here rows are "from" and sum to 1, and the odds multiply from the left (<var>πP</var>). Some books put "from" in the columns and multiply from the right. Mixing the two conventions gives nonsense, so check which one a source uses before you borrow a formula.</p>
+  </div>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b>Memoryless is about your state, not the world.</b> If your states leave out something that matters, like momentum or a trend, the model will be confidently wrong. Enlarge the state.</p>
+  </div>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b>Not every chain settles.</b> Forced rhythms cycle forever, traps swallow everything, and disconnected pieces have more than one long run. Check the fine print before quoting a stationary distribution.</p>
+  </div>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b>The long run says nothing about tomorrow.</b> For short-term questions, use <var>π</var><sub>0</sub><var>P</var><sup><var>k</var></sup>, not <var>π</var>*.</p>
+  </div>
+
+  <h2 id="watch">Watch</h2>
+</div>
+<div class="vids">
+  <figure class="vid">
+    <div class="vid-frame"><button type="button" data-yt="i3AkTO9HLXo" aria-label="Play Markov Chains Clearly Explained, Part 1, by Normalized Nerd"><img src="https://i.ytimg.com/vi/i3AkTO9HLXo/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"></button></div>
+    <figcaption><b>Markov Chains Clearly Explained! Part 1</b><span>Normalized Nerd. States, transition matrices and the stationary distribution, step by step.</span></figcaption>
+  </figure>
+  <figure class="vid">
+    <div class="vid-frame"><button type="button" data-yt="KZeIEiBrT_w" aria-label="Play The Strange Math That Predicts (Almost) Anything, by Veritasium"><img src="https://i.ytimg.com/vi/KZeIEiBrT_w/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"></button></div>
+    <figcaption><b>The Strange Math That Predicts (Almost) Anything</b><span>Veritasium. Where Markov chains came from, and how they ended up in nuclear physics, Google and language models.</span></figcaption>
+  </figure>
+</div>
+</div>

@@ -1,0 +1,20 @@
+# Tabs in the site header, left to right.
+# "app: true" marks a standalone app and gives the tab a small color dot.
+# "short" is an optional shorter label used on narrow screens.
+# "section" keeps the tab highlighted on every page whose address starts with it.
+- name: Projects
+  url: /projects/
+- name: Fractals
+  url: /fractals/
+  app: true
+- name: Controls
+  url: /controls/
+  section: /controls/
+- name: FE Exam
+  url: /fe/
+  section: /fe/
+- name: Grateful Dead
+  url: /grateful-dead/
+  section: /grateful-dead/
+- name: About
+  url: /about/

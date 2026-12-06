@@ -1,0 +1,88 @@
+# The 17 topics of the FE Electrical and Computer exam, in the order of the NCEES specification
+# (effective July 2020). min and max are how many of the 110 questions each topic can have.
+# id matches the topic's section id (t-<id>) and its file in _includes/fe/.
+- id: math
+  num: 1
+  name: Mathematics
+  min: 11
+  max: 17
+- id: stats
+  num: 2
+  name: Probability and statistics
+  min: 4
+  max: 6
+- id: ethics
+  num: 3
+  name: Ethics and professional practice
+  min: 4
+  max: 6
+- id: econ
+  num: 4
+  name: Engineering economics
+  min: 5
+  max: 8
+- id: materials
+  num: 5
+  name: Electrical materials
+  min: 4
+  max: 6
+- id: circuits
+  num: 6
+  name: Circuit analysis
+  min: 11
+  max: 17
+- id: linear
+  num: 7
+  name: Linear systems
+  min: 5
+  max: 8
+- id: signals
+  num: 8
+  name: Signal processing
+  min: 5
+  max: 8
+- id: electronics
+  num: 9
+  name: Electronics
+  min: 7
+  max: 11
+- id: power
+  num: 10
+  name: Power systems
+  min: 8
+  max: 12
+- id: em
+  num: 11
+  name: Electromagnetics
+  min: 4
+  max: 6
+- id: controls
+  num: 12
+  name: Control systems
+  min: 6
+  max: 9
+- id: comms
+  num: 13
+  name: Communications
+  min: 5
+  max: 8
+- id: networks
+  num: 14
+  name: Computer networks
+  min: 4
+  max: 6
+- id: digital
+  num: 15
+  name: Digital systems
+  min: 8
+  max: 12
+- id: computers
+  num: 16
+  name: Computer systems
+  min: 5
+  max: 8
+- id: software
+  num: 17
+  name: Software engineering
+  min: 4
+  max: 6

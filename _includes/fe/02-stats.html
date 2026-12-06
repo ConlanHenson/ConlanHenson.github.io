@@ -1,0 +1,116 @@
+<section id="t-stats" class="fe-topic" aria-labelledby="t-stats-h">
+  <div class="fe-topic-head"><canvas class="medallion" data-seed="414" data-fold="10" aria-hidden="true"></canvas><div><p class="fe-topic-meta">Topic 2 of 17 · 4 to 6 questions</p><h2 class="poster-h2" id="t-stats-h">Probability and statistics</h2></div></div>
+  <ul class="fe-scope"><li>On the exam</li><li>mean, median, spread</li><li>probability distributions</li><li>expected value</li></ul>
+
+  <div class="callout picture"><span class="tag">The picture</span>
+    <p>Pull a hundred "1000 Ω" resistors off a reel and measure them. No two match. Pile the readings up and you get a hill: lots near 1000, fewer far away. The <b>mean</b> is where the hill balances, the <b>standard deviation</b> is how wide it is, and a <b>probability</b> is just the fraction of the hill's area sitting over the values you care about.</p>
+  </div>
+
+  <div class="prose">
+    <h3>From scratch</h3>
+    <p><b>Where the middle is.</b> The mean is the balance point (add them up, divide by how many). The median is the middle value once they're sorted, so one wild outlier can't drag it around, which is why house prices are reported as medians. The mode is the most common value.</p>
+    <p><b>How spread out.</b> Variance is the average of the squared distances from the mean; the standard deviation is its square root, which puts it back in the original units (ohms, volts, seconds). For a whole population divide by <var>N</var>; for a sample divide by <var>n</var> − 1. A sample tends to look a little less spread out than the population it came from, and the <var>n</var> − 1 nudges it back up.</p>
+    <div class="eq"><span class="u"><var>σ</var> = √<span class="rt"><span class="fr"><span>Σ(<var>x</var> − <var>μ</var>)²</span><span><var>N</var></span></span></span></span> <span class="u"><var>s</var> = √<span class="rt"><span class="fr"><span>Σ(<var>x</var> − <var>x̄</var>)²</span><span><var>n</var> − 1</span></span></span></span></div>
+    <p><b>The rules of chance.</b> A probability runs from 0 (never) to 1 (always).</p>
+    <ul>
+      <li><b>Not:</b> <var>P</var>(not <var>A</var>) = 1 − <var>P</var>(<var>A</var>).</li>
+      <li><b>Or:</b> <var>P</var>(<var>A</var> or <var>B</var>) = <var>P</var>(<var>A</var>) + <var>P</var>(<var>B</var>) − <var>P</var>(<var>A</var> and <var>B</var>). Subtract the overlap so you don't count it twice.</li>
+      <li><b>And, for independent events</b> (one doesn't affect the other): <var>P</var>(<var>A</var> and <var>B</var>) = <var>P</var>(<var>A</var>)·<var>P</var>(<var>B</var>).</li>
+      <li><b>Given:</b> <var>P</var>(<var>A</var> | <var>B</var>) = <var>P</var>(<var>A</var> and <var>B</var>) / <var>P</var>(<var>B</var>). Shrink the world down to the cases where <var>B</var> happened, then ask what fraction of those are <var>A</var>. Bayes' theorem is this rule used to flip <var>P</var>(<var>B</var> | <var>A</var>) into <var>P</var>(<var>A</var> | <var>B</var>).</li>
+      <li><b>Counting:</b> when order matters (a PIN), use permutations; when it doesn't (a hand of cards), combinations: <var>C</var>(<var>n</var>, <var>r</var>) = <var>n</var>! / (<var>r</var>!(<var>n</var> − <var>r</var>)!).</li>
+    </ul>
+    <p><b>The shapes chance takes.</b></p>
+    <ul>
+      <li><b>Binomial:</b> <var>n</var> independent yes-or-no tries, each with chance <var>p</var> (how many chips in a batch of 20 are bad). <var>P</var>(<var>k</var>) = <var>C</var>(<var>n</var>, <var>k</var>) <var>p</var><sup><var>k</var></sup>(1 − <var>p</var>)<sup><var>n</var>−<var>k</var></sup>, with mean <var>np</var> and variance <var>np</var>(1 − <var>p</var>).</li>
+      <li><b>Normal:</b> the bell curve, for anything that's the sum of many small random nudges (resistor values, measurement noise). Every normal question becomes the same lookup once you convert to <var>z</var> = (<var>x</var> − <var>μ</var>)/<var>σ</var>, "how many standard deviations from the mean." About 68% of values land within 1<var>σ</var>, 95% within 2<var>σ</var> and 99.7% within 3<var>σ</var>.</li>
+      <li><b>Also in the handbook:</b> Poisson (counts of random events per interval, like errors per hour), exponential (the waiting time between them), uniform, and the <var>t</var> distribution for small samples.</li>
+    </ul>
+    <p><b>Expected value is the long-run average.</b> <var>E</var>[<var>X</var>] = Σ <var>x</var>·<var>P</var>(<var>x</var>). A ticket that pays $10 one time in ten is worth $1 a play, on average, even though no single play ever pays $1.</p>
+  </div>
+
+  <section class="sim" aria-labelledby="nz-h">
+    <div class="sim-head"><h3 id="nz-h">Area under the bell</h3><p>Type the limits or drag them. The shaded area is the probability.</p></div>
+    <div class="sim-grid fe-1"><div class="pane fe-wide"><canvas id="nz-plot" class="scrolls" role="img" aria-label="A normal distribution with the area between two limits shaded."></canvas></div></div>
+    <div class="fe-form">
+      <label for="nz-mu"><span>Mean <var>μ</var></span><input id="nz-mu" type="number" value="1000" step="any" inputmode="decimal"></label>
+      <label for="nz-sd"><span>Standard deviation <var>σ</var></span><input id="nz-sd" type="number" value="20" min="0" step="any" inputmode="decimal"></label>
+      <label for="nz-a"><span>From <var>x</var></span><input id="nz-a" type="number" value="960" step="any" inputmode="decimal"></label>
+      <label for="nz-b"><span>To <var>x</var></span><input id="nz-b" type="number" value="1040" step="any" inputmode="decimal"></label>
+    </div>
+    <dl class="readout">
+      <div><dt>Limits as <var>z</var></dt><dd id="nz-z">–</dd></div>
+      <div><dt>Probability between</dt><dd id="nz-p">–</dd></div>
+      <div><dt>Below the lower limit</dt><dd id="nz-lo">–</dd></div>
+      <div><dt>Above the upper limit</dt><dd id="nz-hi">–</dd></div>
+    </dl>
+  </section>
+
+  <div class="callout trick"><span class="tag">Shortcuts</span>
+    <ul>
+      <li><b>"At least one" means 1 − <var>P</var>(none).</b> One subtraction instead of adding up every case.</li>
+      <li><b>68, 95, 99.7.</b> Within 1, 2 and 3 standard deviations. Many normal questions are just this, in disguise.</li>
+      <li><b>Reliability.</b> Parts in series (all must work): multiply their reliabilities. Parts in parallel (any one will do): 1 − (product of their failure chances).</li>
+      <li><b>Binomial mean and variance need no table:</b> <var>np</var> and <var>np</var>(1 − <var>p</var>).</li>
+    </ul>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try one</span>
+    <p>A circuit uses three independent parts, and each works with probability 0.9. The circuit fails if any part fails. What's the chance it fails?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">0.271</button></li>
+      <li><button type="button" data-l="B" data-why="Adding 0.1 three times counts the cases where two or three parts fail more than once.">0.300</button></li>
+      <li><button type="button" data-l="C" data-why="That's the chance it works. The question asks for failure.">0.729</button></li>
+      <li><button type="button" data-l="D" data-why="That's the chance all three fail at once, only one of the ways it can fail.">0.001</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>"Fails if any part fails" is an "at least one" question, so flip it: it works only if all three work.</li>
+        <li>Independent, so multiply: <var>P</var>(works) = 0.9 × 0.9 × 0.9 = 0.729.</li>
+        <li><var>P</var>(fails) = 1 − 0.729 = 0.271. <b>Answer A.</b></li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="B">
+    <span class="tag">Try another</span>
+    <p>Resistor values are normally distributed with mean 1000 Ω and standard deviation 20 Ω. What fraction lies between 960 Ω and 1040 Ω?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A" data-why="That's the area within one standard deviation. 40 Ω is two of them.">68.3%</button></li>
+      <li><button type="button" data-l="B">95.4%</button></li>
+      <li><button type="button" data-l="C" data-why="That's within three standard deviations, 940 to 1060 Ω.">99.7%</button></li>
+      <li><button type="button" data-l="D" data-why="That's only one side, from the mean up to 2σ. The range runs both ways.">47.7%</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>Convert the limits: <var>z</var> = (960 − 1000)/20 = −2 and <var>z</var> = (1040 − 1000)/20 = +2.</li>
+        <li>The area between −2 and +2 is 0.9545 (the table gives it, or remember 95%). <b>Answer B.</b> Set those numbers in the tool above to see it.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="prose">
+    <h3>The recipe for any version</h3>
+    <p>For any normal-distribution question:</p>
+    <ol class="recipe">
+      <li><b>Sketch the bell and shade the region</b> the question asks about. Ten seconds, and it prevents most mistakes.</li>
+      <li><b>Convert each limit to <var>z</var></b> = (<var>x</var> − <var>μ</var>)/<var>σ</var>.</li>
+      <li><b>Look up the areas</b> in the handbook's unit normal table. Check first which area its columns give (everything to the left of <var>z</var>, or the tail beyond it).</li>
+      <li><b>Combine.</b> Between two values: left area at the top minus left area at the bottom. A tail: 1 minus the left area. Symmetric ±<var>z</var>: 2 × (left area) − 1.</li>
+      <li><b>Check against 68, 95, 99.7.</b></li>
+    </ol>
+  </div>
+
+  <div class="callout trap"><span class="tag">Traps</span>
+    <ul>
+      <li><b>Sample or population.</b> <var>n</var> − 1 or <var>N</var>. Calculators show both (often labeled <var>s</var><sub>x</sub> and <var>σ</var><sub>x</sub>); the question's wording tells you which.</li>
+      <li><b>Independent isn't mutually exclusive.</b> Mutually exclusive events can't happen together. Independent events can; they just don't influence each other.</li>
+      <li><b><var>P</var>(<var>A</var> | <var>B</var>) isn't <var>P</var>(<var>B</var> | <var>A</var>).</b> The chance a test flags a fault given there is one isn't the chance there's a fault given the test flagged one.</li>
+      <li><b>The wrong column</b> of the normal table: left area versus tail area.</li>
+    </ul>
+  </div>
+
+  <p class="fe-search"><span>Search the handbook for</span><kbd>normal distribution</kbd><kbd>unit normal</kbd><kbd>binomial</kbd><kbd>standard deviation</kbd><kbd>variance</kbd><kbd>expected value</kbd><kbd>permutation</kbd><kbd>combination</kbd></p>
+</section>

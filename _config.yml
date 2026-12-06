@@ -1,0 +1,38 @@
+title: D. Conlan Henson
+description: Computer systems engineer. Embedded systems, model-based systems engineering and feedback control, plus a live fractal explorer.
+url: "https://conlanhenson.github.io"
+baseurl: ""
+lang: en_US
+author: D. Conlan Henson
+github_username: ConlanHenson
+
+# Used by jekyll-seo-tag for link previews
+twitter:
+  card: summary_large_image
+social:
+  name: D. Conlan Henson
+  links:
+    - https://github.com/ConlanHenson
+
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+# Files that should not be published
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor
+  - .bundle
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+      image: /assets/img/og-fractal.jpg
+  - scope:
+      path: "controls"
+    values:
+      image: /assets/img/controls/og-controls.jpg

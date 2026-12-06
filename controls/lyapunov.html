@@ -1,0 +1,188 @@
+---
+layout: lesson
+title: Lyapunov Stability, Demystified
+permalink: /controls/lyapunov/
+lesson: lyapunov
+description: Prove a system settles without solving it. Lyapunov functions as bowls the state rolls down, with energy, cross-term and Lyapunov-equation shortcuts and a live 3D bowl simulation.
+lab: true
+---
+<div class="wrap lesson-body">
+<div class="prose">
+  <h2 id="picture">The picture</h2>
+  <div class="callout picture">
+    <span class="tag">Keep this in your head</span>
+    <p>Drop a marble into a salad bowl. You don't need to work out its path to know where it ends up: friction means it can only lose height, and the only place it can stop losing height is the bottom.</p>
+    <p>Aleksandr Lyapunov's insight, in 1892, was that the bowl doesn't have to be real. Invent any bowl-shaped function of the state. If the system always moves downhill on it, the system has to end at the bottom, and you never had to solve a single equation.</p>
+  </div>
+</div>
+
+<section id="play" class="sim" aria-labelledby="lya-h">
+  <div class="sim-head">
+    <h3 id="lya-h">A marble on an invented bowl</h3>
+    <p>Pick a system. Click the flat map to drop marbles. Drag the 3D bowl to turn it.</p>
+  </div>
+  <div class="btn-row lya-pick">
+    <div class="seg" id="lya-sys" role="group" aria-label="System">
+      <button type="button" data-v="pend" aria-pressed="true">Pendulum</button>
+      <button type="button" data-v="calm" aria-pressed="false">Calm twin</button>
+      <button type="button" data-v="wild" aria-pressed="false">Wild twin</button>
+      <button type="button" data-v="lin" aria-pressed="false">Hunt for a bowl</button>
+    </div>
+  </div>
+  <div class="sim-grid lya-grid">
+    <div class="pane lya-map"><canvas id="lya-map" role="img" aria-label="The state plane with the bowl's contour rings, shaded blue where motion goes downhill on the bowl and red where it goes uphill, plus the certified region and marble paths."></canvas><p class="pane-label"><b>The bowl from above.</b> Rings are equal height.</p></div>
+    <div class="pane lya-bowl"><canvas id="lya-bowl" role="img" aria-label="The same bowl drawn in 3D with the marbles rolling on its surface."></canvas><p class="pane-label"><b>The bowl in 3D</b></p></div>
+    <div class="pane lya-vt"><canvas id="lya-vt" class="scrolls" role="img" aria-label="Plot of each marble's height on the bowl over time."></canvas><p class="pane-label"><b>Each marble's height <var>V</var></b> over time</p></div>
+  </div>
+  <ul class="key">
+    <li style="color: var(--lab-stable)"><i class="area"></i><span style="color: var(--mute)">downhill on this bowl (<var>V̇</var> &lt; 0)</span></li>
+    <li style="color: var(--lab-unstable)"><i class="area"></i><span style="color: var(--mute)">uphill (<var>V̇</var> &gt; 0)</span></li>
+    <li style="color: var(--acc)"><i></i><span style="color: var(--mute)">certified region: guaranteed to roll to the bottom</span></li>
+  </ul>
+  <div class="ctrls" id="lya-ctrl-pend">
+    <div class="ctrl"><label for="lya-b"><span>Friction <var>b</var></span><output for="lya-b"></output></label><input type="range" id="lya-b" min="0" max="1" step="0.05" value="0.4"></div>
+  </div>
+  <div class="ctrls" id="lya-ctrl-lin" hidden>
+    <div class="ctrl"><label for="lya-s"><span>Bowl stretch</span><output for="lya-s"></output></label><input type="range" id="lya-s" min="0" max="1" step="0.005" value="0.5"></div>
+    <div class="ctrl"><label for="lya-t"><span>Bowl tilt</span><output for="lya-t"></output></label><input type="range" id="lya-t" min="-90" max="90" step="1" value="0"></div>
+  </div>
+  <div class="btn-row">
+    <button class="btn btn-sm" id="lya-solve" type="button" hidden><span>Solve <var>A</var><sup>T</sup><var>P</var> + <var>PA</var> = −<var>I</var> for the bowl</span></button>
+    <button class="btn btn-sm" id="lya-clear" type="button">Clear marbles</button>
+  </div>
+  <dl class="readout">
+    <div><dt>System</dt><dd class="m" id="lya-f">–</dd></div>
+    <div><dt>The bowl <var>V</var></dt><dd class="m" id="lya-V">–</dd></div>
+    <div><dt>Rate of change <var>V̇</var> = ∇<var>V</var> · <var>f</var></dt><dd class="m" id="lya-dV">–</dd></div>
+    <div><dt>Certified region</dt><dd id="lya-cert">–</dd></div>
+  </dl>
+  <p class="verdict" id="lya-verdict" aria-live="polite"></p>
+  <div class="walk" id="lya-walk">
+    <div class="walk-top">
+      <button class="btn btn-sm walk-play" type="button" aria-pressed="false"> Play the walkthrough</button>
+      <ol class="walk-steps">
+        <li data-step="marble"><button type="button">A marble in a bowl</button><p><b>The pendulum's bowl is its energy.</b> Speed makes kinetic energy, height makes potential energy. Friction can only drain energy, so the marble's height (right) only ever goes down, and it ends at the bottom: hanging still.</p></li>
+        <li data-step="ring"><button type="button">The certified ring</button><p><b>The purple ring is the proof's reach.</b> It's the highest ring that closes around the bottom before the bowl's rim, the two passes at "upside down". Every start inside it is guaranteed to end hanging still, without solving anything.</p></li>
+        <li data-step="outside"><button type="button">Outside the ring</button><p><b>Start with too much energy</b> and the marble whirls over the top before friction catches it. The bowl still says energy falls, but outside the ring it can't promise <i>which</i> bottom the pendulum ends in.</p></li>
+        <li data-step="nofriction"><button type="button">No friction</button><p><b>Turn friction off.</b> Now <var>V̇</var> = 0: energy is conserved, so each marble rides its own ring forever. That's <i>stable</i> (it stays close) but not <i>asymptotically stable</i> (it never returns).</p></li>
+        <li data-step="calm"><button type="button">The calm twin</button><p><b>A system the Jacobian can't judge.</b> At the origin its Jacobian is a pure rotation, a tie. The plain bowl <var>x</var>² + <var>y</var>² settles it: the cross terms cancel and <var>V̇</var> = −2(<var>x</var>⁴ + <var>y</var>⁴), downhill everywhere. Proven stable, from any start.</p></li>
+        <li data-step="wild"><button type="button">The wild twin</button><p><b>Same Jacobian, opposite fate.</b> Flip two signs and <var>V̇</var> = +2(<var>x</var>⁴ + <var>y</var>⁴): every marble climbs and flies off. Only the bowl could tell these twins apart.</p></li>
+        <li data-step="fail"><button type="button">A bowl that fails</button><p><b>A stable system, the wrong bowl.</b> This linear system's eigenvalues are −1 ± 2<var>i</var>, so it certainly spirals in. But on the round bowl the motion climbs in the red wedges, and the heights on the right wobble up as well as down. A failed bowl proves <i>nothing</i>: not stable, not unstable. Try another bowl.</p></li>
+        <li data-step="solve"><button type="button">Solve for the bowl</button><p><b>For linear systems there's a formula.</b> Solving <var>A</var><sup>T</sup><var>P</var> + <var>PA</var> = −<var>I</var> gives a stretched, tilted bowl where every direction is downhill. The red is gone, the whole plane is certified, and the very same marble paths, measured on the new bowl, now only ever go down.</p></li>
+      </ol>
+    </div>
+    <div class="walk-prog"><i></i></div>
+    <p class="walk-cap"></p>
+  </div>
+</section>
+
+<div class="prose">
+  <h2 id="scratch">From scratch</h2>
+  <h3>Step 1. What "stable" actually means</h3>
+  <p>Picture three marbles. One sits in a bowl with friction: nudge it and it comes back. One sits in a frictionless bowl: nudge it and it rolls around forever, but never far. One balances on a hilltop: nudge it and it's gone. Control engineers give these names:</p>
+  <ul>
+    <li><b>Stable</b>: start close, stay close. (Frictionless bowl.)</li>
+    <li><b>Asymptotically stable</b>: start close, stay close, <i>and</i> come back. (Bowl with friction.)</li>
+    <li><b>Unstable</b>: some starts, however close, run away. (Hilltop.)</li>
+  </ul>
+
+  <h3>Step 2. Invent a bowl</h3>
+  <p>A bowl is any function <var>V</var>(<var>x</var>) of the state that is zero at the target and positive everywhere else. Its level curves, where <var>V</var> is constant, are the rings in the simulation, like contour lines on a hiking map. (Textbooks call such a function <i>positive definite</i>.)</p>
+
+  <h3>Step 3. Downhill, without solving anything</h3>
+  <p>How fast does <var>V</var> change as the state moves? The chain rule says: the slope of the bowl times the velocity.</p>
+  <div class="eq"><var>V̇</var> = ∇<var>V</var> · <var>f</var>(<var>x</var>) = <span class="fr"><span>∂<var>V</var></span><span>∂<var>x</var><sub>1</sub></span></span><var>f</var><sub>1</sub> + <span class="fr"><span>∂<var>V</var></span><span>∂<var>x</var><sub>2</sub></span></span><var>f</var><sub>2</sub></div>
+  <p>Look at what that needs: the right-hand side <var>f</var>, which you always have, and <i>not</i> the solution <var>x</var>(<var>t</var>), which you usually can't get. That's the entire trick. You check the slope everywhere instead of following the path anywhere.</p>
+
+  <h3>Step 4. Read the verdict</h3>
+  <ul>
+    <li><var>V̇</var> &lt; 0 everywhere except the target: <b>it comes back</b> (asymptotically stable).</li>
+    <li><var>V̇</var> ≤ 0: <b>it stays close</b> (stable). To upgrade to "comes back", check that the motion can't linger where <var>V̇</var> = 0. For the pendulum, <var>V̇</var> = 0 only when it's momentarily stopped, and it can't stay stopped anywhere but a balance point. That argument is <b>LaSalle's invariance principle</b>.</li>
+    <li>If the bowl's walls rise forever (<var>V</var> → ∞ in every direction), the verdict holds from <b>every</b> start. If not, it holds inside the highest ring that stays in the downhill zone: the <b>certified region</b> in purple.</li>
+  </ul>
+
+  <h3>Step 5. If the bowl fails, try another bowl</h3>
+  <p>A bowl with uphill patches proves nothing. It doesn't mean the system is unstable; it means this bowl is the wrong shape. Lyapunov's test is a one-way street: a working bowl proves stability, and a failing bowl tells you only to keep looking. (A function the motion climbs <i>everywhere</i>, as with the wild twin, does prove instability. That's a separate theorem.)</p>
+
+  <h2 id="shortcuts">Shortcuts</h2>
+  <div class="callout trick">
+    <span class="tag">Shortcut 1</span>
+    <h3>Try energy first</h3>
+    <p>For anything mechanical or electrical, the first bowl to try is the total stored energy: kinetic plus potential, or ½<var>Li</var>² + <var>q</var>²/2<var>C</var> for a circuit. Its <var>V̇</var> almost always comes out as "minus the power lost to friction" (or to resistance). For the pendulum:</p>
+    <div class="eq"><var>V</var> = ½<var>ω</var>² + <span class="fr"><span><var>g</var></span><span><var>L</var></span></span>(1 − cos <var>θ</var>) &nbsp;⟹&nbsp; <var>V̇</var> = −<var>bω</var>²</div>
+  </div>
+  <div class="callout trick">
+    <span class="tag">Shortcut 2</span>
+    <h3>Sum of squares, then cancel the cross terms</h3>
+    <p>No physics to lean on? Try <var>V</var> = <var>a</var><var>x</var>² + <var>c</var><var>y</var>², compute <var>V̇</var>, and choose <var>a</var> and <var>c</var> so the mixed terms (like <var>xy</var>) cancel, leaving only terms that are obviously negative. For the calm twin, <var>ẋ</var> = <var>y</var> − <var>x</var>³ and <var>ẏ</var> = −<var>x</var> − <var>y</var>³:</p>
+    <div class="eq"><var>V̇</var> = 2<var>x</var>(<var>y</var> − <var>x</var>³) + 2<var>y</var>(−<var>x</var> − <var>y</var>³) = −2<var>x</var>⁴ − 2<var>y</var>⁴</div>
+    <p>The +2<var>xy</var> and −2<var>xy</var> cancel with <var>a</var> = <var>c</var> = 1, and what's left is negative everywhere except the origin.</p>
+  </div>
+  <div class="callout trick">
+    <span class="tag">Shortcut 3</span>
+    <h3>Linear systems: a formula instead of a guess</h3>
+    <p>For <var>ẋ</var> = <var>Ax</var>, try a quadratic bowl <var>V</var> = <var>x</var><sup>T</sup><var>Px</var>. Then <var>V̇</var> = <var>x</var><sup>T</sup>(<var>A</var><sup>T</sup><var>P</var> + <var>PA</var>)<var>x</var>, so just demand the answer you want:</p>
+    <div class="eq"><var>A</var><sup>T</sup><var>P</var> + <var>PA</var> = −<var>I</var></div>
+    <p>For two states that's three linear equations in three unknowns (<var>P</var> is symmetric). If the <var>P</var> you get is a real bowl, which for a 2 × 2 means <var>p</var><sub>11</sub> &gt; 0 and det <var>P</var> &gt; 0, the system is stable. For a stable linear system this never fails, which is why it's called <b>the Lyapunov equation</b>, and why <code>scipy.linalg.solve_continuous_lyapunov</code> and MATLAB's <code>lyap</code> exist.</p>
+  </div>
+
+  <h2 id="example">Worked example</h2>
+  <div class="callout worked">
+    <span class="tag">The bowl hunt, by hand</span>
+    <p>Take <var>A</var> = <span class="mx"><span>−1</span><span>4</span><span>−1</span><span>−1</span></span>, the "Hunt for a bowl" system. Its trace is −2 and its determinant 5, so Lesson 1 already says it's stable: eigenvalues −1 ± 2<var>i</var>, a spiral. Can a bowl prove it?</p>
+    <ol>
+      <li><b>Round bowl first.</b> <var>V</var> = <var>x</var>² + <var>y</var>² gives <var>V̇</var> = 2<var>x</var>(−<var>x</var> + 4<var>y</var>) + 2<var>y</var>(−<var>x</var> − <var>y</var>) = −2<var>x</var>² + 6<var>xy</var> − 2<var>y</var>². At <var>x</var> = <var>y</var> = 1 that's +2: uphill. This bowl fails (the red wedges).</li>
+      <li><b>Solve for the right bowl.</b> Write <var>P</var> = <span class="mx"><span><var>p</var></span><span><var>q</var></span><span><var>q</var></span><span><var>r</var></span></span> and multiply out <var>A</var><sup>T</sup><var>P</var> + <var>PA</var> = −<var>I</var>, one entry at a time:
+        <ul>
+          <li>top-left: −2<var>p</var> − 2<var>q</var> = −1, so <var>p</var> + <var>q</var> = ½</li>
+          <li>bottom-right: 8<var>q</var> − 2<var>r</var> = −1, so <var>r</var> = 4<var>q</var> + ½</li>
+          <li>off-diagonal: 4<var>p</var> − 2<var>q</var> − <var>r</var> = 0</li>
+        </ul>
+        Substitute the first two into the third: 4(½ − <var>q</var>) − 2<var>q</var> − 4<var>q</var> − ½ = 0, so <var>q</var> = 0.15, then <var>p</var> = 0.35 and <var>r</var> = 1.1.
+      </li>
+      <li><b>Check it's a bowl.</b> <var>p</var> = 0.35 &gt; 0 and det <var>P</var> = 0.35 × 1.1 − 0.15² ≈ 0.36 &gt; 0. Yes.</li>
+      <li><b>Verdict.</b> <var>V</var> = 0.35<var>x</var>² + 0.3<var>xy</var> + 1.1<var>y</var>² has <var>V̇</var> = −(<var>x</var>² + <var>y</var>²), downhill everywhere. Proven stable, and the stretched, tilted ellipses are exactly what the Solve button draws.</li>
+    </ol>
+  </div>
+
+  <h2 id="recipe">The recipe for any stability proof</h2>
+  <ol class="recipe">
+    <li><b>Move the target to the origin.</b> Measure the state as an offset from the balance point you care about.</li>
+    <li><b>Pick a candidate bowl.</b> Energy if there's physics; a weighted sum of squares if not; the Lyapunov equation if the system is linear.</li>
+    <li><b>Check it's a bowl.</b> Zero at the target, positive everywhere else.</li>
+    <li><b>Compute <var>V̇</var> = ∇<var>V</var> · <var>f</var>.</b> Multiply and add. No solving.</li>
+    <li><b>Read the verdict.</b> <var>V̇</var> &lt; 0: it comes back. <var>V̇</var> ≤ 0: it stays close, then try LaSalle. Uphill anywhere: this bowl proves nothing, so go back to step 2.</li>
+    <li><b>Ask "how far?"</b> If the walls rise forever, the proof covers every start. Otherwise it covers the highest ring inside the downhill zone.</li>
+  </ol>
+  <h3>Same recipe, different costume: training a neural network</h3>
+  <p>Gradient descent moves the weights <var>x</var> straight downhill on the loss: <var>ẋ</var> = −∇<var>L</var>(<var>x</var>). Take the loss itself as the bowl, <var>V</var> = <var>L</var>(<var>x</var>) − <var>L</var><sub>min</sub>. Then</p>
+  <div class="eq"><var>V̇</var> = ∇<var>L</var> · (−∇<var>L</var>) = −|∇<var>L</var>|² ≤ 0</div>
+  <p>The loss can only fall, and it stops falling only where the gradient is zero. That's a Lyapunov proof, the same shape as the pendulum's, and it's why training settles. (Real training takes finite steps with noisy gradients, so the guarantee needs small enough steps.)</p>
+
+  <h2 id="traps">Traps</h2>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b>A failing bowl proves nothing.</b> Uphill patches don't mean unstable. Only a bowl that works proves anything.</p>
+  </div>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b>It has to be a real bowl.</b> If <var>V</var> dips below zero somewhere, "always decreasing" can mean "sliding off to minus infinity" while the state runs away.</p>
+  </div>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b><var>V̇</var> ≤ 0 is not "comes back".</b> The frictionless pendulum has <var>V̇</var> = 0 and swings forever. You need <var>V̇</var> &lt; 0 or a LaSalle argument.</p>
+  </div>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b>Local is not global.</b> A proof only reaches as far as the certified ring, unless the bowl's walls rise forever in every direction.</p>
+  </div>
+
+  <h2 id="watch">Watch</h2>
+</div>
+<div class="vids">
+  <figure class="vid">
+    <div class="vid-frame"><button type="button" data-yt="dpZnYiGWLT0" aria-label="Play A Visual Explanation of Lyapunov Functions, by Giordano Scarciotti"><img src="https://i.ytimg.com/vi/dpZnYiGWLT0/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"></button></div>
+    <figcaption><b>A Visual Explanation of Lyapunov Functions</b><span>Prof Gio (Giordano Scarciotti). 3D pictures of exactly this idea: proving a system settles without solving it.</span></figcaption>
+  </figure>
+</div>
+</div>

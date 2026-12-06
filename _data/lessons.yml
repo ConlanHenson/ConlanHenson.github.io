@@ -1,0 +1,48 @@
+# Lessons in the Controls, Demystified section (/controls/), in learning order.
+# Each lesson page lives at /controls/<id>/ and sets "lesson: <id>" in its front matter.
+# "needs" lists the lessons it builds on.
+- id: linear-systems
+  num: 1
+  title: Linear systems
+  idea: One matrix decides a linear system's future. Its eigenvalues tell you whether it settles, how fast, and whether it wiggles on the way, without solving anything.
+  picture: A car settling after a pothole
+  minutes: 15
+  needs: []
+  image: /assets/img/controls/card-linear.webp
+  image_alt: A ringing response curve that dies away inside a dashed envelope, swinging 62% past center before it settles.
+- id: jacobian
+  num: 2
+  title: Jacobians
+  idea: Zoom in far enough on any smooth, curved system and it looks straight. The Jacobian is that straight stand-in, a grid of how much each output moves when you nudge each input.
+  picture: The Earth looks flat from your backyard
+  minutes: 15
+  needs: [linear-systems]
+  image: /assets/img/controls/card-jacobian.webp
+  image_alt: The swirling flow of a pendulum's states, with a viewfinder on its upside-down balance point and marbles falling away from it.
+- id: lyapunov
+  num: 3
+  title: Lyapunov stability
+  idea: To prove a system settles without solving it, find a bowl it always rolls down. If every motion goes downhill, it has to end at the bottom.
+  picture: A marble in a bowl
+  minutes: 15
+  needs: [linear-systems, jacobian]
+  image: /assets/img/controls/card-lyapunov.webp
+  image_alt: A 3D bowl-shaped energy surface with marbles rolling down inside a purple ring toward the bottom.
+- id: markov
+  num: 4
+  title: Markov chains
+  idea: Hop between states where the odds of the next hop depend only on where you are now. Hop long enough and the share of time in each state settles to numbers you can find in one line.
+  picture: Tomorrow's weather depends only on today's
+  minutes: 15
+  needs: [linear-systems]
+  image: /assets/img/controls/card-markov.webp
+  image_alt: Three weather states joined by arrows, with a crowd of dots hopping between them.
+- id: kalman
+  num: 5
+  title: Kalman filters
+  idea: Keep a best guess and how unsure you are. Predict ahead, then move part of the way toward each new measurement, the part set by how much you trust each.
+  picture: Finding your boat in fog with a jittery GPS
+  minutes: 20
+  needs: [linear-systems, markov, jacobian]
+  image: /assets/img/controls/card-kalman.webp
+  image_alt: Three bell curves, a wide guess and a narrower GPS reading, with their even narrower blend between them.

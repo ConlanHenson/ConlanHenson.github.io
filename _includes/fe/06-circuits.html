@@ -1,0 +1,122 @@
+<section id="t-circuits" class="fe-topic" aria-labelledby="t-circuits-h">
+  <div class="fe-topic-head"><canvas class="medallion" data-seed="442" data-fold="10" aria-hidden="true"></canvas><div><p class="fe-topic-meta">Topic 6 of 17 · 11 to 17 questions</p><h2 class="poster-h2" id="t-circuits-h">Circuit analysis</h2></div></div>
+  <ul class="fe-scope"><li>On the exam</li><li>Kirchhoff's laws</li><li>equivalent circuits</li><li>Thévenin and Norton</li><li>node and loop analysis</li><li>waveforms</li><li>phasors</li><li>impedance</li></ul>
+
+  <div class="callout picture"><span class="tag">The picture</span>
+    <p>Voltage is water pressure, current is the flow, and a resistor is a narrow stretch of pipe. <b>Kirchhoff's current law</b>: water can't pile up at a junction, so whatever flows in flows out. <b>Kirchhoff's voltage law</b>: walk any closed loop through a hilly park and you finish at the height you started, so the climbs equal the descents. Every circuit technique on the exam is these two rules plus Ohm's law, organized.</p>
+  </div>
+
+  <div class="prose">
+    <h3>From scratch</h3>
+    <p><b>The three laws.</b> Ohm: <var>V</var> = <var>IR</var>. KCL: currents into a node add to zero. KVL: voltages around a loop add to zero. Power is <var>P</var> = <var>VI</var> = <var>I</var>²<var>R</var> = <var>V</var>²/<var>R</var>.</p>
+    <p><b>Series and parallel.</b> In series, the same current flows through everything, resistances add, and the voltage splits in proportion to resistance. In parallel, everything sees the same voltage and the current splits, favoring the easier path.</p>
+    <div class="eq"><span class="u"><var>V</var><sub><var>x</var></sub> = <var>V</var> <span class="fr"><span><var>R</var><sub><var>x</var></sub></span><span><var>R</var><sub>total</sub></span></span></span> <span class="u"><var>R</var><sub>1</sub> ∥ <var>R</var><sub>2</sub> = <span class="fr"><span><var>R</var><sub>1</sub><var>R</var><sub>2</sub></span><span><var>R</var><sub>1</sub> + <var>R</var><sub>2</sub></span></span></span> <span class="u"><var>I</var><sub>1</sub> = <var>I</var> <span class="fr"><span><var>R</var><sub>2</sub></span><span><var>R</var><sub>1</sub> + <var>R</var><sub>2</sub></span></span></span></div>
+    <p><b>Thévenin's idea</b> is the most useful trick in circuits. Any linear circuit, however tangled, looks from two terminals like <b>one voltage source in series with one resistor</b>, the way a phone charger looks to your phone like "5 volts with a bit of internal resistance" no matter what's inside it.</p>
+    <ul>
+      <li><var>V</var><sub>th</sub> is the voltage across the open terminals.</li>
+      <li><var>R</var><sub>th</sub> is the resistance looking into the terminals with the independent sources turned off: voltage sources become shorts, current sources become opens.</li>
+      <li>Norton is the same thing as a current source <var>I</var><sub>N</sub> = <var>V</var><sub>th</sub>/<var>R</var><sub>th</sub> in parallel with <var>R</var><sub>th</sub>.</li>
+      <li>A load gets the most power when <var>R</var><sub>load</sub> = <var>R</var><sub>th</sub>, and that power is <var>V</var><sub>th</sub>²/4<var>R</var><sub>th</sub>.</li>
+    </ul>
+    <p><b>Systematic methods.</b> Node analysis writes KCL at each unknown node voltage; mesh analysis writes KVL around each loop. Pick whichever gives fewer equations, then let the calculator's equation solver do the algebra. With several independent sources, superposition works too: find each source's effect alone (others off) and add.</p>
+    <p><b>Capacitors and inductors store energy, and that gives them inertia.</b> A capacitor is a bucket: <var>i</var> = <var>C</var> d<var>v</var>/d<var>t</var>, so its voltage (the water level) can't jump, and at steady DC it acts as an open circuit. An inductor is a heavy flywheel: <var>v</var> = <var>L</var> d<var>i</var>/d<var>t</var>, so its current can't jump, and at steady DC it acts as a short. Stored energy is ½<var>CV</var>² and ½<var>LI</var>².</p>
+    <p><b>Switching (first-order transients)</b> always follows one master formula. Anything in an RC or RL circuit glides exponentially from where it starts to where it's headed:</p>
+    <div class="eq"><span class="u"><var>x</var>(<var>t</var>) = <var>x</var>(∞) + [<var>x</var>(0<sup>+</sup>) − <var>x</var>(∞)] <var>e</var><sup>−<var>t</var>/<var>τ</var></sup>,</span> <span class="u"><var>τ</var> = <var>R</var><sub>th</sub><var>C</var> &nbsp;or&nbsp; <var>L</var>/<var>R</var><sub>th</sub></span></div>
+    <p><b>AC steady state uses phasors.</b> A sine wave is the shadow of an arrow spinning at <var>ω</var> = 2π<var>f</var>. Freeze the arrow and you get a complex number holding the amplitude and the phase. Each part then gets an impedance, a complex resistance:</p>
+    <div class="eq"><span class="u"><var>Z</var><sub><var>R</var></sub> = <var>R</var></span> <span class="u"><var>Z</var><sub><var>L</var></sub> = <var>jωL</var></span> <span class="u"><var>Z</var><sub><var>C</var></sub> = <span class="fr"><span>1</span><span><var>jωC</var></span></span> = −<var>j</var> <span class="fr"><span>1</span><span><var>ωC</var></span></span></span></div>
+    <p>After that, every DC technique (dividers, Thévenin, node analysis) works unchanged, just with complex numbers. In series RLC, the inductor's +<var>j</var> and the capacitor's −<var>j</var> fight each other; at the resonant frequency <var>ω</var><sub>0</sub> = 1/√<span class="rt"><var>LC</var></span> they cancel exactly, the impedance drops to just <var>R</var>, and the current peaks.</p>
+    <p><b>Waveforms: average and RMS.</b> RMS is the DC value that would heat a resistor the same amount. For a sine, <var>V</var><sub>rms</sub> = <var>V</var><sub>peak</sub>/√2 (a 120 V outlet peaks at about 170 V); for a square wave, RMS equals the peak; for a triangle, <var>V</var><sub>peak</sub>/√3. A full sine averages to zero; a full-wave rectified one averages 2<var>V</var><sub>peak</sub>/π.</p>
+  </div>
+
+  <section class="sim" aria-labelledby="ph-h">
+    <div class="sim-head"><h3 id="ph-h">Phasors in a series RLC circuit</h3><p>Sweep the frequency. At resonance the inductor and capacitor cancel.</p></div>
+    <div class="sim-grid fe-2">
+      <div class="pane fe-sq"><canvas id="ph-arrows" class="scrolls" role="img" aria-label="Phasor diagram: the resistor, inductor and capacitor voltages adding up to the source voltage."></canvas><p class="pane-label"><b>Voltage phasors</b>, drawn from one point</p></div>
+      <div class="pane fe-sq"><canvas id="ph-curve" class="scrolls" role="img" aria-label="Current versus frequency, peaking at resonance."></canvas><p class="pane-label"><b>Current</b> versus frequency</p></div>
+    </div>
+    <div class="ctrls">
+      <div class="ctrl"><label for="ph-f"><span>Frequency</span><output for="ph-f"></output></label><input type="range" id="ph-f" min="0" max="1000" step="1" value="380"></div>
+      <div class="ctrl"><label for="ph-r"><span>Resistance <var>R</var></span><output for="ph-r"></output></label><input type="range" id="ph-r" min="5" max="100" step="1" value="40"></div>
+    </div>
+    <dl class="readout">
+      <div><dt>Inductor <var>X</var><sub><var>L</var></sub> = <var>ωL</var></dt><dd id="ph-xl">–</dd></div>
+      <div><dt>Capacitor <var>X</var><sub><var>C</var></sub> = 1/<var>ωC</var></dt><dd id="ph-xc">–</dd></div>
+      <div><dt>Impedance <var>Z</var></dt><dd id="ph-z">–</dd></div>
+      <div><dt>Current, RMS</dt><dd id="ph-i">–</dd></div>
+    </dl>
+    <p class="verdict" id="ph-verdict" aria-live="polite"></p>
+    <p class="src">The source is 10 V RMS, <var>L</var> = 10 mH and <var>C</var> = 2.5 µF, so resonance is near 1 kHz. Current is the reference, pointing right.</p>
+  </section>
+
+  <div class="callout trick"><span class="tag">Shortcuts</span>
+    <ul>
+      <li><b>Two in parallel: product over sum.</b> <var>n</var> equal resistors in parallel: <var>R</var>/<var>n</var>. Parallel is always smaller than the smallest one.</li>
+      <li><b>Time-constant landmarks:</b> 63% of the way after 1<var>τ</var>, 86% after 2<var>τ</var>, 95% after 3<var>τ</var>, and essentially done after 5<var>τ</var>.</li>
+      <li><b>DC steady state:</b> open every capacitor, short every inductor, and solve a plain resistor circuit.</li>
+      <li><b>Right after a switch (<var>t</var> = 0<sup>+</sup>):</b> capacitor voltages and inductor currents keep the values they had just before.</li>
+      <li><b>Polar to multiply and divide, rectangular to add.</b> Let the calculator convert.</li>
+    </ul>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try one</span>
+    <p>A 12 V source in series with 6 Ω feeds a 3 Ω resistor to ground, and a load connects across the 3 Ω. What load resistance draws the most power, and how much power is that?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">2 Ω, 2 W</button></li>
+      <li><button type="button" data-l="B" data-why="With the source shorted, the 6 Ω and 3 Ω are in parallel, not series.">9 Ω, 0.44 W</button></li>
+      <li><button type="button" data-l="C" data-why="That's Vth²/Rth. Maximum power is Vth²/(4Rth).">2 Ω, 8 W</button></li>
+      <li><button type="button" data-l="D" data-why="That used the 12 V source instead of the Thévenin voltage at the terminals.">2 Ω, 18 W</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li><var>V</var><sub>th</sub>: with nothing connected, the terminals sit across the 3 Ω of a divider: 12 × 3/(6 + 3) = 4 V.</li>
+        <li><var>R</var><sub>th</sub>: turn the source off (short it). Looking in, the 6 Ω and 3 Ω are side by side: 6 × 3/(6 + 3) = 2 Ω.</li>
+        <li>Most power when the load matches: 2 Ω, getting <var>V</var><sub>th</sub>²/4<var>R</var><sub>th</sub> = 16/8 = <b>2 W. Answer A.</b></li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try another</span>
+    <p>An uncharged capacitor charges through a resistor from a 10 V source, with <var>RC</var> = 0.1 s. What is the capacitor voltage 0.2 s after the switch closes?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">8.65 V</button></li>
+      <li><button type="button" data-l="B" data-why="That's the voltage after one time constant (0.1 s). 0.2 s is two.">6.32 V</button></li>
+      <li><button type="button" data-l="C" data-why="That's the voltage still across the resistor, 10e⁻². The capacitor has the rest.">1.35 V</button></li>
+      <li><button type="button" data-l="D" data-why="That's three time constants' worth (95%).">9.50 V</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>Start: <var>v</var>(0<sup>+</sup>) = 0 (uncharged, and it can't jump). Headed to: <var>v</var>(∞) = 10 V. Time constant: 0.1 s.</li>
+        <li><var>v</var>(<var>t</var>) = 10 + (0 − 10)<var>e</var><sup>−<var>t</var>/0.1</sup> = 10(1 − <var>e</var><sup>−<var>t</var>/0.1</sup>).</li>
+        <li>At <var>t</var> = 0.2 s, two time constants: 10(1 − <var>e</var><sup>−2</sup>) = 10(1 − 0.135) = <b>8.65 V. Answer A.</b> It matches the 86% landmark.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="prose">
+    <h3>The recipe for any version</h3>
+    <p>For any switching (transient) problem with one capacitor or one inductor:</p>
+    <ol class="recipe">
+      <li><b>Find where it starts, <var>x</var>(0<sup>+</sup>).</b> The capacitor voltage or inductor current just before the switch moves; it keeps that value.</li>
+      <li><b>Find where it's headed, <var>x</var>(∞).</b> Redraw with capacitors open and inductors shorted, and solve the DC circuit.</li>
+      <li><b>Find <var>τ</var>.</b> Turn the sources off, find the Thévenin resistance the capacitor or inductor sees, and use <var>R</var><sub>th</sub><var>C</var> or <var>L</var>/<var>R</var><sub>th</sub>.</li>
+      <li><b>Write the master formula</b> and plug in the time asked for.</li>
+      <li><b>Get any other quantity</b> from that one with Ohm's law, KVL and KCL.</li>
+    </ol>
+    <p>For any AC steady-state problem, the recipe is even shorter: turn sources into phasors and parts into impedances, solve exactly as you would with DC (but with complex numbers), then turn the answer back into a magnitude and an angle.</p>
+  </div>
+
+  <div class="callout trap"><span class="tag">Traps</span>
+    <ul>
+      <li><b>Dependent sources stay on</b> when you find <var>R</var><sub>th</sub>. Apply a test voltage, find the current it draws, and divide.</li>
+      <li><b>RMS versus peak.</b> Power formulas want RMS. Wall voltages are given as RMS unless a problem says otherwise.</li>
+      <li><b><var>ω</var> versus <var>f</var>.</b> Impedances use <var>ω</var> = 2π<var>f</var>. A missing 2π is a favorite wrong answer.</li>
+      <li><b>The capacitor's sign:</b> its impedance is −<var>j</var>/<var>ωC</var>. Drop the minus and resonance never happens.</li>
+    </ul>
+  </div>
+
+  <p class="fe-search"><span>Search the handbook for</span><kbd>Kirchhoff</kbd><kbd>Thevenin</kbd><kbd>Norton</kbd><kbd>maximum power</kbd><kbd>transient</kbd><kbd>time constant</kbd><kbd>phasor</kbd><kbd>impedance</kbd><kbd>RMS</kbd><kbd>resonance</kbd></p>
+</section>

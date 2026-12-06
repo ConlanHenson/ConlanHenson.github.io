@@ -1,0 +1,52 @@
+# Every project on the site, newest first.
+# The Projects page lists all of them; the home page features the Fractal
+# Explorer at the top and lists the rest under "More projects".
+#
+# Fields
+#   id          short name, used for the page anchor (/projects/#id)
+#   title       project name
+#   year        year made
+#   built_with  languages, libraries or tools
+#   image       picture for the card, 16:10 works best (1200 x 750)
+#   image_alt   one sentence describing the picture
+#   summary     one or two sentences
+#   details     longer write-up in HTML, shown on the Projects page
+#   links       buttons; the first one is the main action
+
+- id: fractal-explorer
+  title: Fractal Explorer
+  year: 2026
+  built_with: WebGL2 shaders, JavaScript, BigInt
+  image: /assets/img/card-fractal.webp
+  image_alt: Neon-style render of Seahorse Valley at the edge of the Mandelbrot set.
+  summary: >-
+    A live, GPU-rendered explorer for the Mandelbrot set, Julia sets, the Burning Ship, the
+    Tricorn and Multibrots, with vivid palettes, kaleidoscope symmetry and deep zoom past 10<sup>30</sup>.
+  details: |
+    <p>Every pixel runs the feedback loop z → z² + c and is colored by how quickly it escapes, or left black if it stays bounded. A data pass measures each pixel once (escape time, orbit traps, a stripe average and a distance estimate), and a light color pass turns those measurements into six styles. That split is why the palettes can flow in real time without recomputing the fractal.</p>
+    <p>Graphics cards compute in 32-bit floats, which run out of digits near 100,000× zoom. For deep zoom, one reference orbit is computed exactly with JavaScript BigInt, and each pixel iterates only its small difference from that reference (perturbation theory), restarting against it whenever its orbit drifts close to zero (rebasing). In spot checks, escape counts at 10<sup>-9</sup> and 10<sup>-17</sup> view widths matched exact integer arithmetic pixel for pixel. At 10<sup>-26</sup>, 255 of 260 matched and the rest were off by a few iterations.</p>
+    <p>The app explains itself. An orbit probe draws the loop for the point under the cursor and shows the matching Julia set, and a How it works panel builds the math up from first principles.</p>
+  links:
+    - label: Launch the app
+      url: /fractals/
+    - label: Source
+      url: https://github.com/ConlanHenson/ConlanHenson.github.io/blob/main/fractals/index.html
+
+- id: avian-acoustics
+  title: Avian Acoustic Recognition
+  year: 2024
+  built_with: Python, librosa, scikit-learn
+  image: /assets/img/card-avian.svg
+  image_alt: Stylized drawing of bird-song chirps above their waveform.
+  summary: >-
+    Identifies bird species from audio recordings. Each clip is cleaned and normalized, summarized
+    as 175 acoustic features, and classified by a stacked ensemble of a support vector machine and
+    gradient-boosted trees.
+  details: |
+    <p>Preprocessing does most of the work. Each recording is peak-normalized, trimmed of silence and cut or padded to five seconds, so every sample reaches the classifier on the same footing.</p>
+    <p>The features come from librosa: 20 MFCCs, chroma, a 128-band mel spectrum, spectral contrast, tonnetz, spectral rolloff and zero-crossing rate, each averaged over time. Both base models are tuned with five-fold grid search and then stacked under a gradient-boosting meta-classifier. The script reports accuracy, a confusion matrix and a two-dimensional PCA view of the feature space.</p>
+  links:
+    - label: Source on GitHub
+      url: https://github.com/ConlanHenson/Avian-Acoustic-Recognition-Application
+    - label: Research paper
+      url: https://docs.google.com/document/d/163rSDiUe3WIRhIknKmJWnWMACgae_9xV/edit

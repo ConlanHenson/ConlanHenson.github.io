@@ -1,0 +1,201 @@
+---
+layout: lesson
+title: Jacobians, Demystified
+permalink: /controls/jacobian/
+lesson: jacobian
+description: The Jacobian as the best straight-line copy of a curved system near one point. Linearize a pendulum, read its balance points, and see where the approximation stops being true.
+lab: true
+---
+<div class="wrap lesson-body">
+<div class="prose">
+  <h2 id="picture">The picture</h2>
+  <div class="callout picture">
+    <span class="tag">Keep this in your head</span>
+    <p>Stand in your backyard and the Earth looks flat. It isn't, but over a few hundred feet the curve is too small to matter, so a flat map of your town works perfectly. Zoom out to a whole continent and the flat map starts to lie.</p>
+    <p>A <b>Jacobian</b> is the flat map of a curved system around one point. It swaps the real, curved rules for straight-line rules that are almost exactly right nearby. Once a system is straight, everything from <a href="/controls/linear-systems/">Lesson 1</a> works on it.</p>
+  </div>
+</div>
+
+<section id="play" class="sim" aria-labelledby="warp-h">
+  <div class="sim-head">
+    <h3 id="warp-h">What a Jacobian is: the best straight copy of a curvy map</h3>
+    <p>Drag the point on the left. Shrink the patch with the slider.</p>
+  </div>
+  <div class="sim-grid jac-warp">
+    <div class="pane"><canvas id="jac-in" role="img" aria-label="A straight grid with a small square patch around a draggable point."></canvas><p class="pane-label"><b>Before:</b> a straight grid and a small square patch</p></div>
+    <div class="pane"><canvas id="jac-out" role="img" aria-label="The same grid after a curvy map, with the true image of the patch and the Jacobian's parallelogram."></canvas><p class="pane-label"><b>After the curvy map:</b> the patch, and the Jacobian's guess</p></div>
+  </div>
+  <ul class="key">
+    <li style="color: var(--lab-s1)"><i class="area"></i><span style="color: var(--mute)">where the patch really lands</span></li>
+    <li style="color: var(--ink)"><i class="dash"></i><span style="color: var(--mute)">the Jacobian's straight-edged guess</span></li>
+    <li style="color: var(--lab-s2)"><i></i><span style="color: var(--mute)">a step in <var>u</var> (column 1)</span></li>
+    <li style="color: var(--lab-s3)"><i></i><span style="color: var(--mute)">a step in <var>v</var> (column 2)</span></li>
+  </ul>
+  <div class="ctrls">
+    <div class="ctrl"><label for="jac-h"><span>Patch size</span><output for="jac-h"></output></label><input type="range" id="jac-h" min="0.04" max="1.2" step="0.01" value="0.6"></div>
+  </div>
+  <dl class="readout">
+    <div><dt>The map</dt><dd class="m"><var>x</var> = <var>u</var> + 0.55 sin <var>v</var>, &nbsp;<var>y</var> = <var>v</var> + 0.55 sin <var>u</var></dd></div>
+    <div><dt>Jacobian at the point</dt><dd id="jac-J">–</dd></div>
+    <div><dt>Area stretch (det <var>J</var>)</dt><dd id="jac-det">–</dd></div>
+    <div><dt>Guess is off by, at the patch edge</dt><dd id="jac-err">–</dd></div>
+  </dl>
+</section>
+
+<div class="prose">
+  <p>Two things to notice. First, the orange and aqua arrows are the Jacobian's two columns. Each column is where a tiny step along one input direction ends up. Second, shrink the patch and the true shape (blue) melts into the Jacobian's parallelogram. The error falls roughly in proportion to the patch size, which is what "the best straight-line copy" means.</p>
+</div>
+
+<section id="play-2" class="sim" aria-labelledby="pend-h">
+  <div class="sim-head">
+    <h3 id="pend-h">What a Jacobian does: zoom in on a pendulum's flow</h3>
+    <p>Drag the viewfinder. Click anywhere else to drop a pair of marbles.</p>
+  </div>
+  <div class="sim-grid jac-pend">
+    <div class="pane jac-phase"><canvas id="jac-phase" role="img" aria-label="Phase portrait of a damped pendulum: angle across, angular speed up, with flow streaks and a movable viewfinder."></canvas><p class="pane-label"><b>Every state of a pendulum.</b> Angle across, spin speed up.</p></div>
+    <div class="pane jac-zoom"><canvas id="jac-zoom" class="scrolls" role="img" aria-label="Zoomed view inside the viewfinder comparing the true flow arrows with the Jacobian's straight-line arrows."></canvas><p class="pane-label" id="jac-zoom-label"><b>Inside the viewfinder</b></p></div>
+  </div>
+  <ul class="key">
+    <li style="color: var(--ink)"><i style="height: 1.5px"></i><span style="color: var(--mute)">the true flow</span></li>
+    <li style="color: var(--lab-s1)"><i style="height: 4px"></i><span style="color: var(--mute)">the Jacobian's straight-line flow</span></li>
+    <li style="color: var(--ink)"><i class="dot"></i><span style="color: var(--mute)">a marble on the true system</span></li>
+    <li style="color: var(--lab-s1)"><i class="dash"></i><span style="color: var(--mute)">its twin on the Jacobian's system</span></li>
+  </ul>
+  <div class="ctrls">
+    <div class="ctrl"><label for="jac-z"><span>Zoom</span><output for="jac-z"></output></label><input type="range" id="jac-z" min="0" max="1" step="0.01" value="0"></div>
+    <div class="ctrl"><label for="jac-b"><span>Friction <var>b</var></span><output for="jac-b"></output></label><input type="range" id="jac-b" min="0" max="1" step="0.05" value="0.3"></div>
+  </div>
+  <div class="btn-row"><button class="btn btn-sm" id="jac-clear" type="button">Clear marbles</button></div>
+  <dl class="readout">
+    <div><dt>Viewfinder at (<var>θ</var>, <var>ω</var>)</dt><dd id="jac-at">–</dd></div>
+    <div><dt>Jacobian <var>J</var> there</dt><dd id="jac-J2">–</dd></div>
+    <div><dt>Trace and determinant</dt><dd id="jac-td2">–</dd></div>
+    <div><dt>Eigenvalues of <var>J</var></dt><dd id="jac-eig">–</dd></div>
+  </dl>
+  <p class="verdict" id="jac-verdict" aria-live="polite"></p>
+  <div class="walk" id="jac-walk">
+    <div class="walk-top">
+      <button class="btn btn-sm walk-play" type="button" aria-pressed="false"> Play the walkthrough</button>
+      <ol class="walk-steps">
+        <li data-step="bottom"><button type="button">Hanging down</button><p><b>The viewfinder sits on the bottom balance point</b>, zoomed out. The blue straight-line arrows are a rough guess: out at the edges the true flow (gray) curves away from them.</p></li>
+        <li data-step="zoom"><button type="button">Zoom in</button><p><b>Zoom in</b> and the two sets of arrows become the same. That is the Jacobian's whole promise: close enough to the point, the curved system <i>is</i> the straight one.</p></li>
+        <li data-step="verdict" data-ms="7000"><button type="button">Read the verdict</button><p><b>Hand <var>J</var> to Lesson 1.</b> Trace −0.3 is negative and determinant 4 is positive, so this balance point is stable: a spiral, because 0.3² &lt; 4 × 4. The pendulum swings and settles.</p></li>
+        <li data-step="top"><button type="button">Upside down</button><p><b>Move to the top</b>, balanced upside down. The cosine flips one entry's sign, the determinant goes negative, and it's a saddle. The dashed lines are the two straight-line paths: one falls away, one comes in.</p></li>
+        <li data-step="marbles" data-ms="9000"><button type="button">Marbles</button><p><b>Drop marbles near the top.</b> Each true marble (black) and its straight-line twin (dashed blue) start together and agree at first. Then the true one swings down around the bottom while the twin shoots off forever. The straight copy only tells the truth nearby.</p></li>
+        <li data-step="elsewhere"><button type="button">Anywhere else</button><p><b>Away from a balance point</b> the flow just streams past, and zooming in makes all the arrows parallel. The Jacobian still says how neighboring paths spread or bunch: its trace, −<var>b</var>, is the rate friction squeezes every patch of states.</p></li>
+      </ol>
+    </div>
+    <div class="walk-prog"><i></i></div>
+    <p class="walk-cap"></p>
+  </div>
+</section>
+
+<div class="prose">
+  <h2 id="scratch">From scratch</h2>
+  <h3>Step 1. One input, one output: a slope</h3>
+  <p>For a function of one variable, the derivative is "how much the output moves per unit nudge of the input." Near a point <var>a</var>, the curve is almost its tangent line:</p>
+  <div class="eq"><var>f</var>(<var>a</var> + <var>Δ</var>) ≈ <var>f</var>(<var>a</var>) + <var>f</var>′(<var>a</var>) <var>Δ</var></div>
+  <p>Take <var>f</var>(<var>x</var>) = <var>x</var>² near 3. The slope there is 6, so <var>f</var>(3.1) ≈ 9 + 6 × 0.1 = 9.6. The truth is 9.61. Close, and closer the smaller the nudge.</p>
+
+  <h3>Step 2. Many inputs, many outputs: a grid of slopes</h3>
+  <p>With two inputs (<var>u</var>, <var>v</var>) and two outputs (<var>x</var>, <var>y</var>), each output can respond to each input, so you need four slopes. Put them in a grid with one row per output and one column per input:</p>
+  <div class="eq"><var>J</var> = <span class="mx"><span><span class="fr"><span>∂<var>x</var></span><span>∂<var>u</var></span></span></span><span><span class="fr"><span>∂<var>x</var></span><span>∂<var>v</var></span></span></span><span><span class="fr"><span>∂<var>y</var></span><span>∂<var>u</var></span></span></span><span><span class="fr"><span>∂<var>y</var></span><span>∂<var>v</var></span></span></span></span></div>
+  <p>The curly ∂ means "nudge this one input and hold the others still." That's all a partial derivative is. The tangent-line idea carries over unchanged, now with a matrix:</p>
+  <div class="eq"><var>F</var>(<var>a</var> + <var>Δ</var>) ≈ <var>F</var>(<var>a</var>) + <var>J Δ</var></div>
+
+  <h3>Step 3. Read the columns</h3>
+  <p>Column 1 is where a tiny step in <var>u</var> lands, and column 2 is where a tiny step in <var>v</var> lands. So <var>J</var> turns a tiny square into a tiny parallelogram with those two sides, which is exactly what the first simulation draws. The determinant of <var>J</var> is how much the area stretches. If it's negative, the patch also got flipped over.</p>
+
+  <h3>Step 4. Point it at a moving system</h3>
+  <p>A system <var>ẋ</var> = <var>f</var>(<var>x</var>) sits still wherever <var>f</var>(<var>x</var>*) = 0. Call that a <b>balance point</b> (textbooks say <i>equilibrium</i> or <i>fixed point</i>). Let <var>δ</var> be a small offset from it. Since <var>f</var>(<var>x</var>*) = 0, the tangent-line rule leaves only the Jacobian term:</p>
+  <div class="eq"><var>δ̇</var> ≈ <var>J δ</var>, &nbsp;&nbsp; with <var>J</var> evaluated at <var>x</var>*</div>
+  <p>That's Lesson 1's <var>ẋ</var> = <var>A x</var> with <var>A</var> = <var>J</var>. Everything you learned about eigenvalues now works on curved systems, near their balance points. If every eigenvalue of <var>J</var> has a negative real part, the balance point is stable; if any has a positive real part, it's unstable. This is called the <b>linearization test</b>, or Lyapunov's indirect method.</p>
+
+  <h3>Step 5. The one case it can't call</h3>
+  <p>If an eigenvalue sits exactly on the imaginary axis (real part zero), the straight-line copy is balanced on a knife edge. The tiny curvature you threw away decides the outcome, and the Jacobian can't see it. Set the friction to 0 in the pendulum simulation and you'll get exactly this tie. Breaking ties is what <a href="/controls/lyapunov/">Lesson 3</a> is for.</p>
+
+  <h2 id="shortcuts">Shortcuts</h2>
+  <div class="callout trick">
+    <span class="tag">Shortcut 1</span>
+    <h3>Rows are equations, columns are variables</h3>
+    <p>Build <var>J</var> one entry at a time. Entry (row <var>i</var>, column <var>j</var>) is the ordinary derivative of equation <var>i</var> with respect to variable <var>j</var>, pretending every other variable is a constant number. No new calculus, just bookkeeping.</p>
+  </div>
+  <div class="callout trick">
+    <span class="tag">Shortcut 2</span>
+    <h3>Mechanical systems: skip straight to spring and damper</h3>
+    <p>Anything of the form <var>ẍ</var> = <var>F</var>(<var>x</var>, <var>ẋ</var>), which covers most of mechanics, always has the same Jacobian shape:</p>
+    <div class="eq"><var>J</var> = <span class="mx"><span>0</span><span>1</span><span>∂<var>F</var>/∂<var>x</var></span><span>∂<var>F</var>/∂<var>ẋ</var></span></span></div>
+    <p>So near a balance point, the <b>local spring constant</b> is −∂<var>F</var>/∂<var>x</var> and the <b>local damping</b> is −∂<var>F</var>/∂<var>ẋ</var>. Just ask: does the force push back (stable) or push away (saddle)? Then reuse Lesson 1: <var>ω</var><sub>n</sub> = √<span class="rt">−∂<var>F</var>/∂<var>x</var></span>, and so on.</p>
+  </div>
+  <div class="callout trick">
+    <span class="tag">Shortcut 3</span>
+    <h3>"For small angles" was a Jacobian all along</h3>
+    <p>sin <var>θ</var> ≈ <var>θ</var> near zero is exactly the tangent-line approximation of sine at 0. Near <var>π</var> it becomes sin <var>θ</var> ≈ −(<var>θ</var> − <var>π</var>). Every "for small <var>x</var>" trick in a physics book is a 1 × 1 Jacobian.</p>
+  </div>
+
+  <h2 id="example">Worked example</h2>
+  <div class="callout worked">
+    <span class="tag">A real pendulum</span>
+    <p>A 1-meter pendulum (<var>g</var>/<var>L</var> = 9.81 s⁻²) with a little friction (<var>b</var> = 0.5 s⁻¹) obeys <var>θ̈</var> = −9.81 sin <var>θ</var> − 0.5 <var>θ̇</var>.</p>
+    <ol>
+      <li><b>First-order form.</b> States <var>θ</var> and <var>ω</var> = <var>θ̇</var>: <var>f</var><sub>1</sub> = <var>ω</var>, &nbsp;<var>f</var><sub>2</sub> = −9.81 sin <var>θ</var> − 0.5 <var>ω</var>.</li>
+      <li><b>Balance points.</b> <var>f</var><sub>1</sub> = 0 forces <var>ω</var> = 0, and then <var>f</var><sub>2</sub> = 0 forces sin <var>θ</var> = 0. So <var>θ</var> = 0 (hanging) or <var>θ</var> = <var>π</var> (upside down).</li>
+      <li><b>Jacobian.</b> <var>J</var> = <span class="mx"><span>0</span><span>1</span><span>−9.81 cos <var>θ</var></span><span>−0.5</span></span></li>
+      <li><b>Hanging.</b> cos 0 = 1, so tr = −0.5 and det = 9.81: stable. <var>ω</var><sub>n</sub> = √9.81 ≈ 3.13 rad/s, a period of about <b>2.0 s</b> (the classic 1-meter, 2-second pendulum). <var>ζ</var> = 0.5/(2 × 3.13) ≈ 0.08, so it swings a long time: about 4/0.25 = 16 s to settle.</li>
+      <li><b>Upside down.</b> cos <var>π</var> = −1, so det = −9.81: a saddle. Its eigenvalues are (−0.5 ± √(0.25 + 39.24))/2 = <b>2.89</b> and −3.39. A tiny tilt grows like <var>e</var><sup>2.89<var>t</var></sup>, doubling every ln 2 / 2.89 ≈ <b>0.24 s</b>.</li>
+    </ol>
+    <p>That last number explains something you already know: balancing a broom on your palm takes a correction about every quarter second. A pencil (<var>L</var> about 15 cm) doubles every 0.09 s, which is faster than human reflexes. That's why you can balance a broom and not a pencil.</p>
+  </div>
+
+  <h2 id="recipe">The recipe for any nonlinear system</h2>
+  <ol class="recipe">
+    <li><b>First-order form.</b> Write the system as <var>ẋ</var> = <var>f</var>(<var>x</var>, <var>u</var>). Each second derivative becomes two states: a position and a velocity.</li>
+    <li><b>Find the balance points.</b> Set every <var>f</var><sub><var>i</var></sub> = 0 and solve.</li>
+    <li><b>Build <var>J</var>.</b> One row per equation, one column per state. Entry = ∂<var>f</var><sub><var>i</var></sub>/∂<var>x</var><sub><var>j</var></sub>, everything else held constant. (The same thing with respect to the inputs gives <var>B</var>, and then you have a full linear model to design a controller on.)</li>
+    <li><b>Plug in a balance point</b> to turn <var>J</var> into numbers.</li>
+    <li><b>Hand it to Lesson 1.</b> Trace and determinant for two states, eigenvalues for more.</li>
+    <li><b>Check for a tie.</b> An eigenvalue with zero real part means the test can't decide. Go to Lesson 3.</li>
+  </ol>
+  <h3>Same recipe, different costume: a draining tank</h3>
+  <p>Water pours into a tank of floor area <var>A</var><sub>t</sub> at a steady rate <var>q</var>, and drains through a hole of area <var>a</var>. Outflow speed follows Torricelli's law, √<span class="rt">2<var>gh</var></span>, so the level obeys</p>
+  <div class="eq"><var>ḣ</var> = <span class="fr"><span><var>q</var> − <var>a</var>√<span class="rt">2<var>gh</var></span></span><span><var>A</var><sub>t</sub></span></span></div>
+  <ol>
+    <li>One state, <var>h</var>. Balance where outflow equals inflow: <var>a</var>√<span class="rt">2<var>gh</var>*</span> = <var>q</var>.</li>
+    <li>The 1 × 1 Jacobian: <var>J</var> = −<var>a</var>√<span class="rt">2<var>g</var></span> / (2<var>A</var><sub>t</sub>√<span class="rt"><var>h</var></span>). At the balance level, substitute <var>a</var>√<span class="rt">2<var>g</var></span> = <var>q</var>/√<span class="rt"><var>h</var>*</span> and it collapses to <var>J</var> = −<var>q</var> / (2<var>A</var><sub>t</sub><var>h</var>*).</li>
+    <li>Negative, so stable, with time constant 1/|<var>J</var>| = 2<var>A</var><sub>t</sub><var>h</var>*/<var>q</var> = <b>2 × volume ÷ flow</b>.</li>
+  </ol>
+  <p>A tank holding 200 liters with 10 liters a minute flowing through settles with a time constant of 40 minutes: twice the time the flow takes to fill it. That "twice" is the kind of rule you only find by linearizing.</p>
+  <h3>And a case where the recipe says "tie"</h3>
+  <p>Foxes and rabbits: <var>ẋ</var> = <var>αx</var> − <var>βxy</var>, &nbsp;<var>ẏ</var> = <var>δxy</var> − <var>γy</var>. At the point where both populations hold steady, (<var>γ</var>/<var>δ</var>, <var>α</var>/<var>β</var>), the Jacobian is <span class="mx"><span>0</span><span>−<var>βγ</var>/<var>δ</var></span><span><var>δα</var>/<var>β</var></span><span>0</span></span>. Its trace is 0 and its determinant <var>αγ</var> is positive, so its eigenvalues are ±<var>i</var>√<span class="rt"><var>αγ</var></span>: pure wiggle, right on the axis. The linear test can't call it. (The true populations cycle forever around that point, and proving so takes Lesson 3's tool.)</p>
+
+  <h2 id="traps">Traps</h2>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b>Evaluate at the right point.</b> <var>J</var> changes from place to place. Plug in the balance point you're asking about, not the origin out of habit. (In an extended Kalman filter, Lesson 5, you plug in the current best guess at every step.)</p>
+  </div>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b>Rows and columns swapped.</b> Rows are equations, columns are variables. The transposed matrix happens to have the same eigenvalues, so a stability check won't catch the mistake, but any prediction or controller you build on it will be wrong.</p>
+  </div>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b>"Nearby" has no fixed size.</b> How far the straight copy stays honest depends on how curved the system is. Check by running the true system from a few starting points, like the marbles above.</p>
+  </div>
+  <div class="callout trap">
+    <span class="tag">Trap</span>
+    <p><b>A tie is not a verdict.</b> Eigenvalues on the imaginary axis say nothing about the real system. It might settle, cycle forever or slowly blow up.</p>
+  </div>
+
+  <h2 id="watch">Watch</h2>
+</div>
+<div class="vids">
+  <figure class="vid">
+    <div class="vid-frame"><button type="button" data-yt="bohL918kXQk" aria-label="Play The Jacobian matrix, by Khan Academy"><img src="https://i.ytimg.com/vi/bohL918kXQk/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"></button></div>
+    <figcaption><b>The Jacobian matrix</b><span>Khan Academy. The "zoom in until it looks linear" picture, animated on a curvy map like the one above.</span></figcaption>
+  </figure>
+  <figure class="vid">
+    <div class="vid-frame"><button type="button" data-yt="1YMTkELi3tE" aria-label="Play Linearizing Around a Fixed Point, Control Bootcamp, by Steve Brunton"><img src="https://i.ytimg.com/vi/1YMTkELi3tE/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"></button></div>
+    <figcaption><b>Linearizing Around a Fixed Point [Control Bootcamp]</b><span>Steve Brunton. The same recipe, worked on a pendulum on a cart, from a controls professor.</span></figcaption>
+  </figure>
+</div>
+</div>

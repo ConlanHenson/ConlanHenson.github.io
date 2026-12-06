@@ -1,0 +1,36 @@
+---
+title: Today in Grateful Dead History
+permalink: /grateful-dead/
+description: Every Grateful Dead show played on today's date, fetched live from Relisten, with setlists and links to listen.
+---
+{% include dead-subnav.html %}
+<section class="page-head wrap dh-head">
+  <h1>Today in Grateful Dead History</h1>
+  <p class="dh-date" id="dh-date">&nbsp;</p>
+  <p class="lede" id="dh-summary" aria-live="polite">Looking up the shows played on this date.</p>
+  <div class="dh-controls">
+    <div class="dh-nav">
+      <button class="btn" type="button" id="dh-prev" aria-label="Previous day">‹ <span></span></button>
+      <button class="btn" type="button" id="dh-today">Today</button>
+      <button class="btn" type="button" id="dh-next" aria-label="Next day"><span></span> ›</button>
+    </div>
+    <div class="dh-pick">
+      <label for="dh-month">Month</label>
+      <select id="dh-month"></select>
+      <label for="dh-day">Day</label>
+      <select id="dh-day"></select>
+    </div>
+    <div class="dh-filters">
+      <label class="dh-check"><input type="checkbox" id="dh-sbd"> Soundboards only</label>
+      <label class="dh-check"><input type="checkbox" id="dh-newest"> Newest first</label>
+    </div>
+  </div>
+</section>
+
+<section class="wrap dh-main">
+  <ol class="dh-list" id="dh-list"></ol>
+  <noscript><p class="dh-empty">This page needs JavaScript to fetch the shows. The same list is on <a href="https://relisten.net/grateful-dead/today-in-history">Relisten</a>.</p></noscript>
+  <p class="dh-credit">Shows, setlists and recordings come from <a href="https://relisten.net/grateful-dead/today-in-history">Relisten</a>, which draws on the Internet Archive's Grateful Dead collection. The list is fetched fresh every time this page opens, so it follows the calendar on its own. Use the arrow keys to step through the days.</p>
+</section>
+
+<script src="/assets/js/dead-history.js?v={{ site.time | date: '%Y%m%d%H%M%S' }}" defer></script>

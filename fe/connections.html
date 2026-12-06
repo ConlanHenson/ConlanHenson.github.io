@@ -1,0 +1,372 @@
+---
+title: How It All Connects
+permalink: /fe/connections/
+description: Why differential equations describe circuits, motors, fields and feedback loops; what natural and step responses are; what the dots and crosses in formulas mean; F = ma as a circuit; and your body as a control system, with simulations.
+lab: true
+poster: true
+css: fe
+image: /assets/img/og-connections.jpg
+---
+{% include fe-subnav.html %}
+<article class="lesson fe cx">
+<header class="poster-hero">
+  <canvas data-seed="5.1" data-crystal="1" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <p class="poster-kicker">FE Exam · Start here</p>
+    <h1 class="poster-title">How It All Connects</h1>
+    <p class="poster-lede">One kind of equation runs circuits, motors, radio waves and feedback loops. Here's why, what natural and step responses really are, what the dots and crosses in formulas mean, how F = ma turns into a circuit, and how your own body is a control system.</p>
+  </div>
+</header>
+
+<div class="wrap lesson-body">
+  <nav class="jump" aria-label="On this page">
+    <a href="#why">Why differential equations</a><a href="#response">Natural and step response</a><a href="#notation">Dots and crosses</a><a href="#analogy">F = ma as a circuit</a><a href="#body">You are a control system</a><a href="#sources">Sources</a>
+  </nav>
+
+  <!-- 1 ============================================================ -->
+  <section id="why" class="poster-sec">
+    <div class="poster-h2-row"><canvas class="medallion" data-seed="611" data-fold="8" aria-hidden="true"></canvas><h2 class="poster-h2">Why differential equations?</h2></div>
+
+    <div class="callout picture"><span class="tag">The picture</span>
+      <p>Fill a bathtub with the drain open. How high will the water be in two minutes? Nobody can tell you that directly. What anyone <i>can</i> tell you is how fast the level is changing right now: faucet in, minus drain out, and the drain runs faster the higher the water gets. That sentence is a differential equation, and so is nearly every law in engineering. Laws describe the <b>speed of change</b>; solving the equation turns that speed into the whole story.</p>
+    </div>
+
+    <div class="prose">
+      <h3>Nature's laws talk about change</h3>
+      <p>Almost no physical law tells you where something <i>is</i>. They tell you how fast it's <i>changing</i>, given where it is right now:</p>
+      <ul>
+        <li><b>Newton:</b> a net force sets how fast a mass's velocity changes, <var>F</var> = <var>m</var> d<var>v</var>/d<var>t</var>.</li>
+        <li><b>A capacitor:</b> the current into it sets how fast its voltage changes, <var>i</var> = <var>C</var> d<var>v</var>/d<var>t</var>.</li>
+        <li><b>An inductor:</b> the voltage across it sets how fast its current changes, <var>v</var> = <var>L</var> d<var>i</var>/d<var>t</var>.</li>
+        <li><b>Faraday:</b> a changing magnetic field makes a voltage, emf = −dΦ/d<var>t</var>.</li>
+        <li><b>A cup of coffee:</b> the gap between it and the room sets how fast it cools.</li>
+      </ul>
+      <p>"How fast it's changing" is exactly what a derivative means. So the moment you write a law down, you have an equation with derivatives in it: a <b>differential equation</b>. Nobody chose them for elegance. They're simply what "rate of change" looks like on paper.</p>
+
+      <h3>Most laws are bookkeeping</h3>
+      <p>The deepest laws are balance laws: the rate something builds up equals what flows in minus what flows out. The bathtub's level rises at faucet minus drain. A bank balance changes at deposits minus spending. Charge can't pile up at a circuit node, so the currents in equal the currents out (Kirchhoff's current law). Charge, energy and momentum are all conserved, so every physical system has this bookkeeping built in, and bookkeeping over time is a differential equation.</p>
+
+      <h3>One equation wears many costumes</h3>
+      <p>Most of the systems on the exam store energy in two ways (in motion and in a stretch), lose some to friction or heat, and get pushed by something. Write the bookkeeping down for any of them and the same equation comes out. The dots over the <var>x</var> mean rates of change (more on that in <a href="#notation">Dots and crosses</a>): <var>ẋ</var> is how fast <var>x</var> changes, <var>ẍ</var> is how fast <i>that</i> changes.</p>
+    </div>
+    <div class="eq eq-big cx-master"><span class="u"><span class="ti">inertia</span> × <var>ẍ</var></span> + <span class="u"><span class="tl">loss</span> × <var>ẋ</var></span> + <span class="u"><span class="ts">stiffness</span> × <var>x</var></span> = <span class="u"><span class="tp">push</span></span></div>
+    <ul class="cx-costumes">
+      <li><h4>Car suspension</h4><p class="cx-eq"><span class="ti"><var>m</var></span><var>ẍ</var> + <span class="tl"><var>c</var></span><var>ẋ</var> + <span class="ts"><var>k</var></span><var>x</var> = <span class="tp"><var>F</var></span></p><p><var>x</var> is how far the body moves. Inertia: the car's mass. Loss: the shock absorbers. Stiffness: the springs. Push: the road.</p></li>
+      <li><h4>Series RLC circuit</h4><p class="cx-eq"><span class="ti"><var>L</var></span><var>q̈</var> + <span class="tl"><var>R</var></span><var>q̇</var> + <span class="ts">1/<var>C</var></span> <var>q</var> = <span class="tp"><var>v</var></span></p><p><var>q</var> is the charge on the capacitor, and <var>q̇</var> is the current. Inertia: inductance. Loss: resistance. Stiffness: one over capacitance. Push: the source. <a href="/fe/#t-circuits">Topic 6</a></p></li>
+      <li><h4>Loudspeaker cone</h4><p class="cx-eq"><span class="ti"><var>m</var></span><var>ẍ</var> + <span class="tl"><var>c</var></span><var>ẋ</var> + <span class="ts"><var>k</var></span><var>x</var> = <span class="tp"><var>Bℓi</var></span></p><p><var>x</var> is the cone's position. Inertia: the cone. Loss: air and suspension friction. Stiffness: the suspension. Push: the voice coil's magnetic force. <a href="/grateful-dead/rig/#wall">The Wall of Sound</a></p></li>
+      <li><h4>Pendulum, small swings</h4><p class="cx-eq"><span class="ti"><var>m</var>ℓ²</span><var class="od2">θ</var> + <span class="tl"><var>c</var></span><var class="od1">θ</var> + <span class="ts"><var>mg</var>ℓ</span><var>θ</var> = <span class="tp"><var>τ</var></span></p><p><var>θ</var> is the angle. Inertia: <var>m</var>ℓ². Loss: friction at the pivot. Stiffness: gravity, as long as the swings are small enough that sin <var>θ</var> ≈ <var>θ</var>. Push: a torque.</p></li>
+      <li><h4>Generator on the grid</h4><p class="cx-eq"><span class="ti"><var>M</var></span><var class="od2">δ</var> + <span class="tl"><var>D</var></span><var class="od1">δ</var> + <span class="ts"><var>P</var><sub><var>s</var></sub></span><var>δ</var> = <span class="tp">Δ<var>P</var></span></p><p><var>δ</var> is how far the rotor drifts from its normal angle. Inertia: the spinning turbine. Loss: damper windings. Stiffness: the grid pulling it back into step. Push: a change in mechanical power. Power engineers call it the swing equation. <a href="/fe/#t-power">Topic 10</a></p></li>
+      <li><h4>A feedback loop</h4><p class="cx-eq"><var>ÿ</var> + <span class="tl">2<var>ζω</var><sub><var>n</var></sub></span><var>ẏ</var> + <span class="ts"><var>ω</var><sub><var>n</var></sub>²</span><var>y</var> = <span class="tp"><var>ω</var><sub><var>n</var></sub>²<var>r</var></span></p><p><var>y</var> is the output and <var>r</var> the setpoint. The controller's gains choose the loss and stiffness, and that's the whole art of tuning. <a href="/fe/#t-controls">Topic 12</a></p></li>
+    </ul>
+    <p class="cx-legend" aria-hidden="true"><span class="ti">inertia</span><span class="tl">loss</span><span class="ts">stiffness</span><span class="tp">push</span></p>
+
+    <div class="prose">
+      <p>Systems with only one way to store energy drop the inertia term and become <b>first order</b>: an RC circuit, a room warming up, the cooling coffee. Two storage forms trading energy back and forth is what lets a system swing and ring.</p>
+
+      <h3>How we know the models are accurate</h3>
+      <p>Balance laws are exact. The laws for individual parts are not: Ohm's law, a spring's <var>F</var> = <var>kx</var> and <var>i</var> = <var>C</var> d<var>v</var>/d<var>t</var> are approximations that hold over a working range. A resistor drifts as it heats; a spring stops springing if you stretch it too far. Engineers pick the simplest model that predicts what they care about, accurately enough, then check it the only way that counts: <b>predict, build, measure, compare</b>. When a model stops matching, they move up to a richer one.</p>
+      <p><b>Why linear equations dominate.</b> Real parts are almost all nonlinear, but zoom in on any smooth curve and it looks straight. Near an operating point (a transistor at its bias point, a pendulum hanging near the bottom, a power plant at normal output), small changes behave linearly. That zoomed-in view (the <a href="/controls/jacobian/">Jacobian</a>) turns nonlinear physics into linear differential equations, the kind with clean solutions, transfer functions and Bode plots. That's why the exam is full of them.</p>
+      <p><b>Every subject is the same physics at a different zoom.</b> Maxwell's equations describe all of electromagnetism with derivatives in space and time. When a circuit is much smaller than the wavelength of its signals, those equations collapse into Kirchhoff's laws, and you get circuit theory. When a cable is long compared with the wavelength, they don't collapse, and you get transmission lines. Same laws; different approximations.</p>
+
+      <h3>Where each exam topic meets it</h3>
+    </div>
+    <ul class="cx-topics">
+      <li><a href="/fe/#t-math"><i>1</i><b>Mathematics</b><span>How to solve them: characteristic roots, complex numbers.</span></a></li>
+      <li><a href="/fe/#t-circuits"><i>6</i><b>Circuit analysis</b><span>RC and RL circuits are first order, RLC is second order; phasors solve the sine-wave case with algebra.</span></a></li>
+      <li><a href="/fe/#t-linear"><i>7</i><b>Linear systems</b><span>The Laplace transform turns each derivative into <var>s</var>, the equation into a transfer function, and its roots into poles.</span></a></li>
+      <li><a href="/fe/#t-signals"><i>8</i><b>Signal processing</b><span>Sampled systems use difference equations, the step-by-step cousin, with <var>z</var> in the role of <var>s</var>.</span></a></li>
+      <li><a href="/fe/#t-electronics"><i>9</i><b>Electronics</b><span>Transistors are nonlinear; around a bias point, small signals behave linearly.</span></a></li>
+      <li><a href="/fe/#t-power"><i>10</i><b>Power systems</b><span>Phasors for steady AC; the swing equation for how generators ride out a disturbance.</span></a></li>
+      <li><a href="/fe/#t-em"><i>11</i><b>Electromagnetics</b><span>Maxwell's equations in space and time; circuits and transmission lines are their two limits.</span></a></li>
+      <li><a href="/fe/#t-controls"><i>12</i><b>Control systems</b><span>Feedback changes the equation's coefficients, which moves the poles, which reshapes the response.</span></a></li>
+      <li><a href="/fe/#t-comms"><i>13</i><b>Communications</b><span>Filters and channels are these same systems, judged by their frequency response.</span></a></li>
+    </ul>
+
+    <div class="prose"><h3>How the math got chosen</h3><p>It wasn't picked first and forced onto nature. Each time, someone needed to predict something real, and the math that kept working stayed.</p></div>
+    <ol class="cx-time">
+      <li><b>1687</b><span>Newton's <i>Principia</i> describes motion through rates of change, with calculus as its language.</span></li>
+      <li><b>1865</b><span>Maxwell writes electricity and magnetism as differential equations, and they predict that light is an electromagnetic wave.</span></li>
+      <li><b>1880s to 1890s</b><span>Heaviside's operational calculus turns circuit equations into algebra; it's later made rigorous with the Laplace transform.</span></li>
+      <li><b>1927 to 1932</b><span>At Bell Labs, Harold Black invents the negative-feedback amplifier, and Harry Nyquist works out when a feedback loop stays stable.</span></li>
+      <li><b>1940s</b><span>Hendrik Bode's frequency-response methods give engineers the Bode plot.</span></li>
+      <li><b>1960</b><span>Rudolf Kálmán's state-space methods and filter, soon used to navigate Apollo.</span></li>
+    </ol>
+  </section>
+
+  <div class="op-band" aria-hidden="true"></div>
+
+  <!-- 2 ============================================================ -->
+  <section id="response" class="poster-sec">
+    <div class="poster-h2-row"><canvas class="medallion" data-seed="622" data-fold="10" aria-hidden="true"></canvas><h2 class="poster-h2">Natural and step response</h2></div>
+
+    <div class="callout picture"><span class="tag">The picture</span>
+      <p>Pluck a guitar string. However you pluck it, it rings at its own note and fades: the ring belongs to the string, not to your finger. Now press a car's gas pedal and hold it. The speed climbs to a new cruising speed, and <i>how</i> it gets there (smoothly, or surging and settling) depends on the car. Those are the two halves of every response: the part that belongs to the system, and the part that follows the input.</p>
+    </div>
+
+    <div class="prose">
+      <h3>Every response has two parts</h3>
+      <div class="eq"><span class="u">total response</span> = <span class="u">forced response</span> + <span class="u">natural response</span></div>
+      <ul>
+        <li><b>The forced response looks like the input.</b> Feed in a constant and it settles to a constant; feed in a sine wave and it answers with a sine wave at the same frequency. It's where the system is headed.</li>
+        <li><b>The natural response looks like the system.</b> Its shape comes only from the system's own roots, its <b>poles</b>: a smooth decay, or a ring that fades. It carries the system from where it was to where it's headed, and in a stable system it always dies out.</li>
+      </ul>
+      <p>If that sounds familiar, it's the recipe from <a href="/fe/#t-math">Topic 1</a>: the forced response is the particular solution and the natural response is the homogeneous one. Engineers sometimes split it a second way, into the <b>zero-input response</b> (what the stored energy does by itself) plus the <b>zero-state response</b> (what the input does to a system starting at rest). Both splits add up to the same total.</p>
+
+      <h3>The step response is the standard test</h3>
+      <p>A <b>step</b> is an input that jumps to a new value and stays there: flipping on a switch, turning the thermostat up three degrees, pressing the gas and holding it. It's every engineer's favorite test because one experiment shows both halves at once: the value it settles at (the forced part, which is the step size times the DC gain) and the system's personality on the way there (the natural part).</p>
+      <ul>
+        <li><b>First order</b> (one way to store energy): <var>y</var>(<var>t</var>) = <var>K</var>(1 − <var>e</var><sup>−<var>t</var>/<var>τ</var></sup>). It covers 63% of the way in one time constant <var>τ</var> and is essentially there after 5<var>τ</var>. With a single real pole, it can never overshoot.</li>
+        <li><b>Second order</b> (two ways to store energy): it can overshoot and ring, depending on the damping ratio <var>ζ</var>. Pull one apart below.</li>
+      </ul>
+      <p>A sharp tap, an <b>impulse</b>, has no lasting part at all, so what follows it is the natural response alone: the system's fingerprint. Add up an impulse response over time and you get the step response.</p>
+    </div>
+
+    <section class="sim" aria-labelledby="sr-h">
+      <div class="sim-head"><h3 id="sr-h">Pull a step response apart</h3><p>The total is the forced part plus the natural part, at every instant. Slide the damping, or drag a pole.</p></div>
+      <div class="sim-grid cx-sr">
+        <div class="pane"><canvas id="sr-plot" class="scrolls" role="img" aria-label="A unit step response split into its forced part, a flat line at 1, and its natural part, a fading wave that starts at minus 1."></canvas><p class="pane-label"><b>Step response</b> of a second-order system</p></div>
+        <div class="pane"><canvas id="sr-s" role="img" aria-label="The s-plane showing the system's two poles. Drag one to change the damping and natural frequency."></canvas><p class="pane-label"><b>Its poles</b>, drag one</p></div>
+      </div>
+      <ul class="key"><li><i style="color:var(--ink)"></i>total</li><li><i class="dash" style="color:var(--lab-s2)"></i>forced (where it's headed)</li><li><i style="color:var(--lab-s1)"></i>natural (the fading transition)</li><li><i class="area" style="color:var(--lab-s3)"></i>within 2%</li></ul>
+      <div class="ctrls">
+        <div class="ctrl"><label for="sr-z"><span>Damping ratio <var>ζ</var></span><output for="sr-z"></output></label><input type="range" id="sr-z" min="0" max="2" step="0.01" value="0.3"></div>
+        <div class="ctrl"><label for="sr-w"><span>Natural frequency <var>ω</var><sub><var>n</var></sub></span><output for="sr-w"></output></label><input type="range" id="sr-w" min="1" max="8" step="0.1" value="3"></div>
+      </div>
+      <dl class="readout">
+        <div><dt>Poles</dt><dd id="sr-poles">–</dd></div>
+        <div><dt>Rings at <var>ω</var><sub><var>d</var></sub></dt><dd id="sr-wd">–</dd></div>
+        <div><dt>Overshoot</dt><dd id="sr-os">–</dd></div>
+        <div><dt>Peak time</dt><dd id="sr-tp">–</dd></div>
+        <div><dt>Settles within 2% in</dt><dd id="sr-ts">–</dd></div>
+      </dl>
+      <p class="verdict" id="sr-verdict" aria-live="polite"></p>
+    </section>
+
+    <div class="prose"><h3>The words that come with it</h3></div>
+    <dl class="cx-terms">
+      <div><dt>Transient</dt><dd>The part that dies away: the natural response, in a stable system.</dd></div>
+      <div><dt>Steady state</dt><dd>What's left once the transient is gone: the forced response.</dd></div>
+      <div><dt>DC gain</dt><dd>How much the output moves per unit of a step, once settled. Set <var>s</var> = 0 in the transfer function.</dd></div>
+      <div><dt>Time constant <var>τ</var></dt><dd>First order only: the time to cover 63% of the way. Done, for practical purposes, after 5<var>τ</var>.</dd></div>
+      <div><dt>Rise time</dt><dd>The time to go from 10% to 90% of the final value. How quick it feels.</dd></div>
+      <div><dt>Peak time</dt><dd>When the first and biggest overshoot happens: π/<var>ω</var><sub><var>d</var></sub>.</dd></div>
+      <div><dt>Percent overshoot</dt><dd>How far past the final value it swings, as a percent. Set entirely by <var>ζ</var>.</dd></div>
+      <div><dt>Settling time</dt><dd>When it enters and stays within 2% (sometimes 5%) of the final value. About 4/(<var>ζω</var><sub><var>n</var></sub>).</dd></div>
+      <div><dt>Steady-state error</dt><dd>The gap between where you wanted to end up and where it actually settles.</dd></div>
+      <div><dt>Natural frequency <var>ω</var><sub><var>n</var></sub></dt><dd>How fast it would swing if nothing slowed it down. Sets the time scale.</dd></div>
+      <div><dt>Damping ratio <var>ζ</var></dt><dd>How hard the losses fight the swinging. 0 rings forever, below 1 overshoots, 1 is the fastest with no overshoot, above 1 is sluggish.</dd></div>
+      <div><dt>Damped frequency <var>ω</var><sub><var>d</var></sub></dt><dd>How fast it actually rings: <var>ω</var><sub><var>n</var></sub>√<span class="rt">1 − <var>ζ</var>²</span>, a little slower than <var>ω</var><sub><var>n</var></sub>.</dd></div>
+      <div><dt>Poles</dt><dd>The roots of the characteristic equation. Real part: how fast the natural response fades. Imaginary part: how fast it rings.</dd></div>
+      <div><dt>Stability</dt><dd>Every natural response dies out, which means every pole sits in the left half of the plane.</dd></div>
+    </dl>
+  </section>
+
+  <div class="op-band" aria-hidden="true"></div>
+
+  <!-- 3 ============================================================ -->
+  <section id="notation" class="poster-sec">
+    <div class="poster-h2-row"><canvas class="medallion" data-seed="633" data-fold="12" aria-hidden="true"></canvas><h2 class="poster-h2">Dots and crosses</h2></div>
+
+    <div class="callout picture"><span class="tag">The picture</span>
+      <p>A period at the end of a sentence and a decimal point are the same dot of ink, but where it sits changes what it means. Math does the same thing. A dot <b>above</b> a letter means something completely different from a dot <b>between</b> two things, and between two arrows a dot and a cross mean two different kinds of multiplying.</p>
+    </div>
+
+    <div class="cx-table-wrap">
+      <table class="cx-table">
+        <thead><tr><th>You see</th><th>It means</th><th>You get</th><th>The everyday version</th></tr></thead>
+        <tbody>
+          <tr><td data-h="You see" class="cx-sym"><var>ẋ</var><br><var>ẍ</var></td><td data-h="It means"><b>A dot above:</b> how fast <var>x</var> is changing with time, d<var>x</var>/d<var>t</var>. Two dots: how fast <i>that</i> is changing, d²<var>x</var>/d<var>t</var>².</td><td data-h="You get">The same kind of quantity, per second (or per second squared)</td><td data-h="The everyday version">If <var>x</var> is your odometer, <var>ẋ</var> is your speedometer and <var>ẍ</var> is how hard you're on the gas or the brake.</td></tr>
+          <tr><td data-h="You see" class="cx-sym"><var>a</var> · <var>b</var><br><var>a</var> × <var>b</var><br><var>ab</var></td><td data-h="It means"><b>Between two plain numbers:</b> ordinary multiplication. All three mean the same thing.</td><td data-h="You get">A number</td><td data-h="The everyday version">3 × 4 = 3 · 4 = 12. Algebra prefers the dot, or nothing, because × looks like the letter <var>x</var>.</td></tr>
+          <tr><td data-h="You see" class="cx-sym"><b>A</b> · <b>B</b></td><td data-h="It means"><b>A dot between two arrows</b> (the dot product): multiply matching parts and add, <var>A</var><sub><var>x</var></sub><var>B</var><sub><var>x</var></sub> + <var>A</var><sub><var>y</var></sub><var>B</var><sub><var>y</var></sub> + <var>A</var><sub><var>z</var></sub><var>B</var><sub><var>z</var></sub>, which equals |<b>A</b>||<b>B</b>| cos <var>θ</var>.</td><td data-h="You get">A plain number: how much the arrows point the same way</td><td data-h="The everyday version">Pushing a stalled car at an angle: only the part of your push along the road moves it. Work is <var>W</var> = <b>F</b> · <b>d</b>.</td></tr>
+          <tr><td data-h="You see" class="cx-sym"><b>A</b> × <b>B</b></td><td data-h="It means"><b>A cross between two arrows</b> (the cross product): a new arrow perpendicular to both, |<b>A</b>||<b>B</b>| sin <var>θ</var> long, pointing the way your right thumb points when your fingers curl from <b>A</b> to <b>B</b>.</td><td data-h="You get">An arrow: how much the two twist against each other</td><td data-h="The everyday version">A wrench turns a bolt hardest when you push square to the handle, and not at all when you push along it. Torque is <b>τ</b> = <b>r</b> × <b>F</b>.</td></tr>
+          <tr><td data-h="You see" class="cx-sym">∇ · <b>E</b></td><td data-h="It means"><b>Divergence:</b> how much a field spreads out of each point.</td><td data-h="You get">A number at every point</td><td data-h="The everyday version">A faucet. Gauss's law, ∇ · <b>E</b> = <var>ρ</var>/<var>ε</var>, says electric field spreads out of charge.</td></tr>
+          <tr><td data-h="You see" class="cx-sym">∇ × <b>E</b></td><td data-h="It means"><b>Curl:</b> how much a field swirls around each point.</td><td data-h="You get">An arrow at every point</td><td data-h="The everyday version">A whirlpool over a drain. Faraday's law, ∇ × <b>E</b> = −∂<b>B</b>/∂<var>t</var>, says a changing magnetic field makes the electric field swirl.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section class="sim" aria-labelledby="vx-h">
+      <div class="sim-head"><h3 id="vx-h">Dot versus cross, side by side</h3><p>Drag the tips of the two arrows. The dot product is the shadow; the cross product is the area.</p></div>
+      <div class="sim-grid fe-1"><div class="pane cx-vx"><canvas id="vx-plot" class="scrolls" role="img" aria-label="Two arrows from one point, the shadow of one on the other, and the parallelogram they span."></canvas></div></div>
+      <ul class="key"><li><i style="color:var(--lab-s1)"></i>arrow <b>A</b></li><li><i style="color:var(--lab-s2)"></i>arrow <b>B</b></li><li><i style="color:var(--ink)"></i>shadow of <b>A</b> along <b>B</b></li><li><i class="area" style="color:var(--dye-6)"></i>parallelogram</li></ul>
+      <div class="btn-row"><button class="btn btn-sm" type="button" data-vx="perp">Square to each other</button><button class="btn btn-sm" type="button" data-vx="along">Lined up</button><button class="btn btn-sm" type="button" data-vx="opp">Opposite</button><button class="btn btn-sm" type="button" data-vx="mid">At 60°</button></div>
+      <dl class="readout">
+        <div><dt>Angle between</dt><dd id="vx-th">–</dd></div>
+        <div><dt><b>A</b> · <b>B</b> (dot)</dt><dd id="vx-dot">–</dd></div>
+        <div><dt><b>A</b> × <b>B</b> (cross)</dt><dd id="vx-cross">–</dd></div>
+      </dl>
+      <p class="verdict" id="vx-verdict" aria-live="polite"></p>
+    </section>
+
+    <div class="prose">
+      <h3>Where you'll meet them</h3>
+      <ul>
+        <li><b>State space:</b> <var>ẋ</var> = <var>A</var><var>x</var> + <var>B</var><var>u</var> reads "how fast the state is changing depends on the state and the input." The lessons in <a href="/controls/">Controls, Demystified</a> are built on it and on its step-by-step cousin, <var>x</var><sub>next</sub> = <var>A</var><var>x</var>.</li>
+        <li><b>Motors:</b> the force on a current-carrying wire is <b>F</b> = <var>I</var><b>L</b> × <b>B</b>. The cross product is why the force comes out sideways and turns the rotor.</li>
+        <li><b>AC power:</b> treat the voltage and current phasors as arrows. Real power <var>P</var> = <var>VI</var> cos <var>θ</var> is their dot product, and reactive power <var>Q</var> = <var>VI</var> sin <var>θ</var> is the size of their cross product. It's the sled rope from <a href="/fe/#t-power">Topic 10</a>: the dot is the pull along the ground, the cross is the pull that goes nowhere.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="op-band" aria-hidden="true"></div>
+
+  <!-- 4 ============================================================ -->
+  <section id="analogy" class="poster-sec">
+    <div class="poster-h2-row"><canvas class="medallion" data-seed="644" data-fold="9" aria-hidden="true"></canvas><h2 class="poster-h2">F = ma as a circuit</h2></div>
+
+    <div class="callout picture"><span class="tag">The picture</span>
+      <p>A loaded shopping cart is hard to get moving and hard to stop. An inductor treats current exactly the same way. That one match unlocks all the rest: every mechanical part has an electrical twin that obeys the same equation.</p>
+    </div>
+
+    <div class="prose">
+      <h3>A careful match: F = ma pairs with the inductor</h3>
+      <p>The tempting match is <var>F</var> = <var>ma</var> with <var>V</var> = <var>IR</var>, because both are "the famous law" of their field. But match the laws by what they <i>do</i>, and they land somewhere more useful:</p>
+      <ul>
+        <li><b>Newton's</b> <var>F</var> = <var>m</var> d<var>v</var>/d<var>t</var> says a mass resists <i>changes</i> in speed. An inductor's <var>v</var> = <var>L</var> d<var>i</var>/d<var>t</var> says it resists changes in current. Same shape: <b>inertia</b>.</li>
+        <li><b>Ohm's</b> <var>v</var> = <var>Ri</var> says a resistor turns flow into heat, in proportion to the flow. A damper's <var>F</var> = <var>cv</var> does the same with speed: a car's shock absorber is a mechanical resistor. Same shape: <b>loss</b>.</li>
+        <li><b>A spring's</b> <var>F</var> = <var>kx</var> pushes back in proportion to how far it's been stretched (motion piled up). A capacitor's <var>v</var> = <var>q</var>/<var>C</var> pushes back in proportion to how much charge has piled up. Same shape: <b>storage</b>, with <var>k</var> matching 1/<var>C</var>.</li>
+      </ul>
+      <p>So the analogy is <b>force ↔ voltage</b> and <b>velocity ↔ current</b>, and every row below follows from those two.</p>
+    </div>
+
+    <div class="cx-table-wrap">
+      <table class="cx-table cx-map">
+        <thead><tr><th>Mechanical</th><th>Electrical</th><th>What they share</th></tr></thead>
+        <tbody>
+          <tr><td data-h="Mechanical">Force <var>F</var></td><td data-h="Electrical">Voltage <var>v</var></td><td data-h="What they share">The push</td></tr>
+          <tr><td data-h="Mechanical">Velocity <var>v</var> = <var>ẋ</var></td><td data-h="Electrical">Current <var>i</var> = <var>q̇</var></td><td data-h="What they share">The flow</td></tr>
+          <tr><td data-h="Mechanical">Position <var>x</var></td><td data-h="Electrical">Charge <var>q</var></td><td data-h="What they share">Flow, piled up</td></tr>
+          <tr><td data-h="Mechanical"><span class="ti">Mass <var>m</var></span>: <var>F</var> = <var>m</var> d<var>v</var>/d<var>t</var></td><td data-h="Electrical"><span class="ti">Inductance <var>L</var></span>: <var>v</var> = <var>L</var> d<var>i</var>/d<var>t</var></td><td data-h="What they share">Inertia: resists changing the flow</td></tr>
+          <tr><td data-h="Mechanical"><span class="tl">Damper <var>c</var></span>: <var>F</var> = <var>cv</var></td><td data-h="Electrical"><span class="tl">Resistance <var>R</var></span>: <var>v</var> = <var>Ri</var></td><td data-h="What they share">Loss: turns flow into heat</td></tr>
+          <tr><td data-h="Mechanical"><span class="ts">Spring <var>k</var></span>: <var>F</var> = <var>kx</var></td><td data-h="Electrical"><span class="ts">One over capacitance, 1/<var>C</var></span>: <var>v</var> = <var>q</var>/<var>C</var></td><td data-h="What they share">Storage: pushes back on what's piled up</td></tr>
+          <tr><td data-h="Mechanical">Kinetic energy ½<var>mv</var>²</td><td data-h="Electrical">Magnetic energy ½<var>Li</var>²</td><td data-h="What they share">Energy in motion</td></tr>
+          <tr><td data-h="Mechanical">Spring energy ½<var>kx</var>²</td><td data-h="Electrical">Electric energy ½<var>Cv</var>²</td><td data-h="What they share">Energy in a stretch</td></tr>
+          <tr><td data-h="Mechanical">Power <var>F</var> · <var>v</var></td><td data-h="Electrical">Power <var>v</var> · <var>i</var></td><td data-h="What they share">The rate energy flows</td></tr>
+          <tr><td data-h="Mechanical">Forces on a mass balance</td><td data-h="Electrical">Voltages around a loop add to zero (KVL)</td><td data-h="What they share">The bookkeeping</td></tr>
+          <tr><td data-h="Mechanical"><var>ω</var><sub><var>n</var></sub> = √<span class="rt"><var>k</var>/<var>m</var></span>, &nbsp;<var>ζ</var> = <var>c</var>/(2√<span class="rt"><var>km</var></span>)</td><td data-h="Electrical"><var>ω</var><sub><var>n</var></sub> = 1/√<span class="rt"><var>LC</var></span>, &nbsp;<var>ζ</var> = (<var>R</var>/2)√<span class="rt"><var>C</var>/<var>L</var></span></td><td data-h="What they share">The same response</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section class="sim" aria-labelledby="an-h">
+      <div class="sim-head"><h3 id="an-h">Two machines, one equation</h3><p>Set the mechanical parts; the circuit gets the matching values. Then push both at once.</p></div>
+      <div class="eq cx-pair"><span class="u"><span class="ti"><var>m</var></span><var>ẍ</var> + <span class="tl"><var>c</var></span><var>ẋ</var> + <span class="ts"><var>k</var></span><var>x</var> = <span class="tp"><var>F</var></span></span><span class="u cx-twin">↔</span><span class="u"><span class="ti"><var>L</var></span><var>q̈</var> + <span class="tl"><var>R</var></span><var>q̇</var> + <span class="ts">(1/<var>C</var>)</span><var>q</var> = <span class="tp"><var>v</var></span></span></div>
+      <div class="sim-grid fe-2">
+        <div class="pane cx-mach"><canvas id="an-mech" role="img" aria-label="A block on a spring and a damper, pushed by a constant force."></canvas><p class="pane-label"><b>Mass, spring, damper</b>, pushed with 1 N</p></div>
+        <div class="pane cx-mach"><canvas id="an-elec" role="img" aria-label="A series circuit of a resistor, an inductor and a capacitor, switched onto a 1 volt source. Dots show the current."></canvas><p class="pane-label"><b>Inductor, resistor, capacitor</b>, switched onto 1 V</p></div>
+      </div>
+      <div class="sim-grid fe-1"><div class="pane fe-wide cx-anplot"><canvas id="an-plot" class="scrolls" role="img" aria-label="The block's position and the capacitor's charge over time, drawn on top of each other. They are the same curve."></canvas></div></div>
+      <ul class="key"><li><i style="color:var(--lab-s1)"></i>block position <var>x</var> (m)</li><li><i class="dash" style="color:var(--lab-s2)"></i>capacitor charge <var>q</var> (C)</li></ul>
+      <div class="ctrls">
+        <div class="ctrl"><label for="an-m"><span>Mass <var>m</var> ↔ inductance <var>L</var></span><output for="an-m"></output></label><input type="range" id="an-m" min="0.2" max="3" step="0.05" value="1"></div>
+        <div class="ctrl"><label for="an-c"><span>Damper <var>c</var> ↔ resistance <var>R</var></span><output for="an-c"></output></label><input type="range" id="an-c" min="0" max="8" step="0.1" value="1.2"></div>
+        <div class="ctrl"><label for="an-k"><span>Spring <var>k</var> ↔ 1/<var>C</var></span><output for="an-k"></output></label><input type="range" id="an-k" min="2" max="30" step="0.5" value="8"></div>
+      </div>
+      <div class="btn-row"><button class="btn btn-sm" type="button" id="an-go">Push both again</button></div>
+      <dl class="readout">
+        <div><dt>The circuit gets</dt><dd id="an-map">–</dd></div>
+        <div><dt>Natural frequency, both</dt><dd id="an-wn">–</dd></div>
+        <div><dt>Damping ratio, both</dt><dd id="an-z">–</dd></div>
+        <div><dt>Settles at</dt><dd id="an-ss">–</dd></div>
+      </dl>
+    </section>
+
+    <div class="prose">
+      <h3>Where you've felt it</h3>
+      <p>If you've ever driven a relay or a stepper motor from a microcontroller, you've met the inductor's inertia firsthand. Switch the coil off and its current refuses to stop instantly, the way a rolling cart refuses to stop, so the voltage spikes until the current finds somewhere to go. That's why a flyback diode sits across the coil: it gives the "rolling" current a gentle path to coast down.</p>
+      <p>One footnote: there's a second, equally valid mapping, force ↔ <i>current</i>, in which a mass becomes a capacitor. It keeps the layout of a drawing (parts side by side stay side by side), but the force ↔ voltage version here is the one that matches most people's intuition.</p>
+    </div>
+  </section>
+
+  <div class="op-band" aria-hidden="true"></div>
+
+  <!-- 5 ============================================================ -->
+  <section id="body" class="poster-sec">
+    <div class="poster-h2-row"><canvas class="medallion" data-seed="655" data-fold="11" aria-hidden="true"></canvas><h2 class="poster-h2">You are a control system</h2></div>
+
+    <div class="callout picture"><span class="tag">The picture</span>
+      <p>Close your eyes and touch your nose. You just ran a feedback loop on sensors you never look at (stretch sensors in your muscles and joints), a processor in your head, a data bus down your spine and actuators in your arm, all mounted on a torso that carries the power plant.</p>
+    </div>
+
+    <div class="prose">
+      <p>Every autonomous machine, from a thermostat to a self-driving car, has four parts: <b>sensors</b> that measure, a <b>controller</b> that decides, <b>actuators</b> that act, and the <b>plant</b>, the thing being controlled. Wire them in a loop (measure, compare, correct, repeat) and you have feedback. Look in a mirror and you'll find all four.</p>
+    </div>
+    <ul class="cx-parts">
+      <li><b>Eyes and ears</b><span>Cameras and microphones.</span></li>
+      <li><b>Inner ear</b><span>An inertial measurement unit: the semicircular canals sense rotation like gyroscopes, and the otolith organs sense tilt and acceleration like accelerometers.</span></li>
+      <li><b>Muscle spindles and tendon organs</b><span>Joint encoders and force sensors. Together they're proprioception, your sense of where your limbs are with your eyes closed.</span></li>
+      <li><b>Brain, on top of the chassis</b><span>The processor. The cortex plans (the outer loop); the cerebellum coordinates and predicts; the brainstem keeps the basics running.</span></li>
+      <li><b>Spinal cord</b><span>The main data bus, and a local controller too: reflexes are handled right there without waiting for the brain, like an interrupt handled by a microcontroller.</span></li>
+      <li><b>Nerves</b><span>The wiring. The fastest carry signals at about 120 m/s, more than a million times slower than electricity in a wire, so your body always runs on slightly old news.</span></li>
+      <li><b>Muscles</b><span>Actuators that can only pull, so every joint has an opposing pair (biceps and triceps). Tense both and the joint stiffens without moving: the same idea as impedance control in robots, choosing how stiff a joint feels, not just where it goes.</span></li>
+      <li><b>Tendons</b><span>Springs that store and return energy; your Achilles tendon does it with every running stride.</span></li>
+      <li><b>Bones and joints</b><span>Links and joints: elbows and knees are hinges, shoulders and hips are ball joints, the same vocabulary as a robot arm.</span></li>
+      <li><b>Torso</b><span>The chassis and power plant: the heart is the pump, the lungs the air intake, the gut the fuel processor.</span></li>
+      <li><b>Temperature and blood sugar</b><span>Setpoint regulation. Sweating and shivering, insulin and glucagon: pairs of opposing actuators holding a value steady, like a thermostat that runs both a heater and an air conditioner.</span></li>
+    </ul>
+
+    <section class="sim" aria-labelledby="rc-h">
+      <div class="sim-head"><h3 id="rc-h">Reach for it</h3><p>Click or tap anywhere in reach to move the target. Each move is a step input, and the hand's path is a step response.</p></div>
+      <div class="sim-grid cx-rc">
+        <div class="pane"><canvas id="rc-body" class="scrolls" role="img" aria-label="A person reaching for a target. Pulses travel from the eyes to the brain, down the spinal cord and out to the arm."></canvas><p class="pane-label"><b>The agent</b>: sense, decide, act</p></div>
+        <div class="pane"><canvas id="rc-plot" class="scrolls" role="img" aria-label="Progress of the hand toward the target over time since the last move."></canvas><p class="pane-label"><b>Progress to the target</b>, a step response</p></div>
+      </div>
+      <ul class="key"><li><i class="dot" style="color:var(--lab-s1)"></i>vision, to the brain</li><li><i class="dot" style="color:var(--lab-s2)"></i>commands, to the muscles</li><li><i class="dot" style="color:var(--lab-s3)"></i>reflexes, through the spine</li></ul>
+      <div class="ctrls">
+        <div class="ctrl"><label for="rc-k"><span>How hard the brain pulls toward the target</span><output for="rc-k"></output></label><input type="range" id="rc-k" min="10" max="150" step="1" value="70"></div>
+        <div class="ctrl"><label for="rc-b"><span>Reflex damping</span><output for="rc-b"></output></label><input type="range" id="rc-b" min="0" max="30" step="0.5" value="10"></div>
+        <div class="ctrl"><label for="rc-d"><span>Vision delay</span><output for="rc-d"></output></label><input type="range" id="rc-d" min="0" max="300" step="5" value="150"></div>
+      </div>
+      <div class="btn-row">
+        <label class="chk"><input type="checkbox" id="rc-reflex" checked> Spinal reflexes</label>
+        <label class="chk"><input type="checkbox" id="rc-predict" checked> Predict ahead (cerebellum)</label>
+        <label class="chk"><input type="checkbox" id="rc-slow"> Slow motion</label>
+        <button class="btn btn-sm" type="button" id="rc-new">New target</button>
+        <button class="btn btn-sm" type="button" id="rc-shove">Shove the arm</button>
+      </div>
+      <dl class="readout">
+        <div><dt>Overshoot</dt><dd id="rc-os">–</dd></div>
+        <div><dt>Settled within 2% after</dt><dd id="rc-ts">–</dd></div>
+        <div><dt>Damping ratio, if there were no delay</dt><dd id="rc-z">–</dd></div>
+      </dl>
+      <p class="verdict" id="rc-verdict" aria-live="polite"></p>
+      <p class="src">The hand is modeled as a mass pulled toward the target by the brain's command and slowed by the muscles' own damping plus reflex damping, with each signal arriving late by its loop's delay. Reflexes take 0.03 s here; the vision delay is yours to set. Rounded values, for feel rather than precision.</p>
+    </section>
+
+    <div class="prose">
+      <h3>What the simulation shows</h3>
+      <ul>
+        <li><b>Reaction time is dead time.</b> Nothing changes until the new target's image has crossed the vision delay. Move the target while the hand is still moving and it keeps going the old way for one reaction time. No amount of strength fixes that; only anticipation does.</li>
+        <li><b>Delay plus high gain means overshoot.</b> Turn off "Predict ahead" and the brain steers with a picture that's 0.15 s old, so it brakes too late and swings past the target. Pull harder and it gets worse.</li>
+        <li><b>Fast inner loops make slow outer loops safe.</b> Turn off the spinal reflexes too, and the extra damping has to come through the eyes, too late to help: every correction overshoots the other way, and only the muscles' own sluggishness slowly calms it. That's why bodies (and robots) put fast, simple loops close to the actuators and slow, smart loops at the top. Control engineers call it cascade control.</li>
+        <li><b>Prediction beats delay, until something unexpected happens.</b> With "Predict ahead" on, the brain runs an internal model of the arm and acts on where the arm <i>is</i>, not where the eyes last saw it. Neuroscientists have proposed the cerebellum works much like a Smith predictor, an engineering trick for exactly this. Hit "Shove the arm" and watch the limit: the model didn't see the shove coming, so the arm wobbles until the slow loop catches up.</li>
+      </ul>
+      <h3>Standing up is a balancing act</h3>
+      <p>Your center of mass sits above your ankles, which makes standing an inverted pendulum: unstable, like balancing a broom on your palm. You don't notice because your inner ear, your eyes and the pressure sensors in your feet feed a loop that makes small corrections at your ankles and hips, all day long. A Segway and a rocket landing on its tail solve the same problem the same way.</p>
+
+      <h3>Other bodies, other wiring</h3>
+    </div>
+    <ul class="cx-orgs">
+      <li><b>Human</b><span>One central processor, with fast local loops in the spinal cord. Like a robot with one main computer and smart motor drivers.</span></li>
+      <li><b>Octopus</b><span>Over 500 million neurons, and more than two thirds of them sit in the arms and body rather than the brain. Each arm runs reflex loops of its own, loosely coordinated by the brain: closer to edge computing than to one central computer.</span></li>
+      <li><b>Insect</b><span>A brain plus a chain of nerve clusters (ganglia) along the body. Much of the walking rhythm comes from local circuits near the legs, with the brain steering.</span></li>
+      <li><b>Robot</b><span>A main computer plans; motor controllers close fast local loops thousands of times a second; sensor readings are blended with filters like the <a href="/controls/kalman/">Kalman filter</a>.</span></li>
+    </ul>
+  </section>
+
+  <div class="op-band" aria-hidden="true"></div>
+
+  <section id="sources" class="poster-sec">
+    <h2 class="poster-h2">Sources</h2>
+    <ul class="sources">
+      <li><a href="https://oist.jp/node/35601">Do octopuses' arms have a mind of their own?</a>, Okinawa Institute of Science and Technology: neuron counts and arm reflex loops.</li>
+      <li><a href="https://en.wikipedia.org/wiki/Nerve_conduction_velocity">Nerve conduction velocity</a>, Wikipedia: the fastest sensory fibers carry signals at 80 to 120 m/s.</li>
+      <li><a href="https://research.birmingham.ac.uk/en/publications/is-the-cerebellum-a-smith-predictor/">Is the cerebellum a Smith predictor?</a>, Miall, Weir, Wolpert and Stein, <i>Journal of Motor Behavior</i>, 1993.</li>
+      <li>History, from Wikipedia: <a href="https://en.wikipedia.org/wiki/Philosophi%C3%A6_Naturalis_Principia_Mathematica">Principia</a>, <a href="https://en.wikipedia.org/wiki/A_Dynamical_Theory_of_the_Electromagnetic_Field">A Dynamical Theory of the Electromagnetic Field</a>, <a href="https://en.wikipedia.org/wiki/Operational_calculus">Operational calculus</a>, <a href="https://en.wikipedia.org/wiki/Negative-feedback_amplifier">Negative-feedback amplifier</a>, <a href="https://en.wikipedia.org/wiki/Nyquist_stability_criterion">Nyquist stability criterion</a>, <a href="https://en.wikipedia.org/wiki/Bode_plot">Bode plot</a> and <a href="https://en.wikipedia.org/wiki/Kalman_filter">Kalman filter</a>.</li>
+    </ul>
+  </section>
+</div>
+</article>
+<script src="/assets/js/lab/lab.js?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>
+<script src="/assets/js/poster.js?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>
+<script src="/assets/js/connections.js?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>

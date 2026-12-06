@@ -1,0 +1,87 @@
+<section id="t-networks" class="fe-topic" aria-labelledby="t-networks-h">
+  <div class="fe-topic-head"><canvas class="medallion" data-seed="498" data-fold="7" aria-hidden="true"></canvas><div><p class="fe-topic-meta">Topic 14 of 17 · 4 to 6 questions</p><h2 class="poster-h2" id="t-networks-h">Computer networks</h2></div></div>
+  <ul class="fe-scope"><li>On the exam</li><li>routing and switching</li><li>topologies</li><li>network types</li><li>network models</li><li>intrusion detection</li><li>security testing</li></ul>
+
+  <div class="callout picture"><span class="tag">The picture</span>
+    <p>The internet is a postal system. A message is cut into <b>packets</b>, like a long letter mailed as numbered postcards. Each postcard carries a destination address (the IP address) and is passed from post office to post office (<b>routers</b>), each sending it one hop closer. On your own street (the local network), delivery goes by house number instead (the MAC address), and the <b>switch</b> is the mail carrier who knows which door is which.</p>
+  </div>
+
+  <div class="prose">
+    <h3>From scratch</h3>
+    <p><b>Layers.</b> Networking is built in layers, each wrapping the one above in its own envelope. The OSI model has seven: Physical, Data link, Network, Transport, Session, Presentation, Application ("Please Do Not Throw Sausage Pizza Away"). The TCP/IP model used on the internet folds them into four: Link, Internet, Transport, Application.</p>
+    <p><b>Devices by layer.</b> A hub (layer 1) repeats bits out of every port. A switch (layer 2) forwards frames by MAC address, only to the right port. A router (layer 3) forwards packets by IP address between networks. A firewall filters traffic by rules.</p>
+    <p><b>Transport.</b> TCP is certified mail: it sets up a connection, numbers everything, acknowledges receipt and resends what's lost, so data arrives complete and in order. UDP is shouting across a room: fast, with no guarantees, which suits video calls, games and DNS lookups.</p>
+    <p><b>IPv4 addresses</b> are 32 bits written as four bytes, like 192.168.10.70. A prefix such as /26 says the first 26 bits name the network and the remaining 6 name a host on it. In every subnet, the all-zeros host address names the network itself and the all-ones address is the broadcast (to everyone), so</p>
+    <div class="eq">usable hosts = 2<sup>32 − <var>n</var></sup> − 2</div>
+    <p>IPv6 does the same job with 128-bit addresses.</p>
+    <p><b>Topologies and types.</b> Star (everything to a central switch) is today's standard; bus, ring, tree and mesh are the others. A full mesh of <var>n</var> nodes needs <var>n</var>(<var>n</var> − 1)/2 links: very reliable, very expensive. By size, networks run from PAN (personal) to LAN (a building), MAN (a city) and WAN (anything bigger, like the internet).</p>
+    <p><b>Switching and routing.</b> Circuit switching reserves a dedicated path for the whole conversation (the old telephone network); packet switching shares every link and lets packets find their own way (the internet). Distance-vector routing has each router tell its neighbors how far away everything is (RIP); link-state routing gives every router the whole map, and each runs Dijkstra's shortest-path algorithm (OSPF). Delay has two main parts: transmission (packet size ÷ link rate) and propagation (distance ÷ signal speed).</p>
+    <p><b>Security.</b> The goals are confidentiality, integrity and availability (the CIA triad). A firewall blocks traffic by rule. An <b>intrusion detection system</b> watches and alerts, either by matching known attack signatures or by flagging unusual behavior (anomaly detection); an intrusion <i>prevention</i> system also blocks. <b>Security testing</b> ranges from automated vulnerability scans (looking for known weaknesses) to penetration tests (an authorized, simulated attack). Symmetric encryption uses one shared key and is fast (AES); asymmetric uses a public and private key pair (RSA) and is used to exchange keys and make digital signatures. A hash is a one-way fingerprint that proves data wasn't altered.</p>
+  </div>
+
+  <section class="sim" aria-labelledby="sn-h">
+    <div class="sim-head"><h3 id="sn-h">Subnet calculator</h3><p>Type an address and a prefix. The network bits are colored.</p></div>
+    <div class="fe-form">
+      <label for="sn-ip"><span>IPv4 address</span><input id="sn-ip" type="text" value="192.168.10.70" inputmode="decimal" autocomplete="off" spellcheck="false"></label>
+      <label for="sn-px"><span>Prefix length /<var>n</var></span><input id="sn-px" type="number" value="26" min="1" max="32" inputmode="numeric"></label>
+    </div>
+    <p class="fe-out fe-mono" id="sn-bits" aria-live="polite"></p>
+    <dl class="readout">
+      <div><dt>Mask</dt><dd id="sn-mask">–</dd></div>
+      <div><dt>Network address</dt><dd id="sn-net">–</dd></div>
+      <div><dt>Usable host range</dt><dd id="sn-range">–</dd></div>
+      <div><dt>Broadcast address</dt><dd id="sn-bc">–</dd></div>
+      <div><dt>Usable hosts</dt><dd id="sn-n">–</dd></div>
+    </dl>
+  </section>
+
+  <div class="callout trick"><span class="tag">Shortcuts</span>
+    <ul>
+      <li><b>Block size = 256 − the mask's last non-255 byte.</b> A /26 mask is 255.255.255.192, so blocks of 256 − 192 = 64: .0, .64, .128, .192.</li>
+      <li><b>Hosts by prefix:</b> /24 is 254, /25 is 126, /26 is 62, /27 is 30, /28 is 14, /29 is 6, /30 is 2.</li>
+      <li><b>Switch = MAC (layer 2), router = IP (layer 3).</b></li>
+      <li><b>Bits versus bytes:</b> divide by 8. A 100 Mb/s link moves at most 12.5 MB/s.</li>
+    </ul>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try one</span>
+    <p>A host has the address 192.168.10.70/26. What is the broadcast address of its subnet?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">192.168.10.127</button></li>
+      <li><button type="button" data-l="B" data-why="That's the broadcast for a /24. A /26 cuts the last byte into blocks of 64.">192.168.10.255</button></li>
+      <li><button type="button" data-l="C" data-why="That's the broadcast of the first block (.0 to .63). The host .70 is in the second block.">192.168.10.63</button></li>
+      <li><button type="button" data-l="D" data-why="That's the block's network address, its first address. The broadcast is its last.">192.168.10.64</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>/26 leaves 32 − 26 = 6 host bits, so each subnet is 2<sup>6</sup> = 64 addresses: blocks start at .0, .64, .128 and .192.</li>
+        <li>.70 falls in the block starting at .64: network 192.168.10.64, hosts .65 to .126.</li>
+        <li>The broadcast is the block's last address, one below the next block: <b>192.168.10.127. Answer A.</b> The calculator above starts on this address.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="prose">
+    <h3>The recipe for any version</h3>
+    <ol class="recipe">
+      <li><b>Host bits</b> = 32 − prefix. Hosts per subnet = 2<sup>host bits</sup> − 2.</li>
+      <li><b>Find the byte where the mask stops being 255</b> and the block size there (256 − that mask byte).</li>
+      <li><b>List the block starts</b> in that byte: 0, block, 2 × block, and so on.</li>
+      <li><b>The block containing the address</b> gives the network address (its start) and the broadcast (one below the next start).</li>
+      <li><b>Usable hosts</b> run from network + 1 to broadcast − 1.</li>
+    </ol>
+  </div>
+
+  <div class="callout trap"><span class="tag">Traps</span>
+    <ul>
+      <li><b>Forgetting the − 2.</b> The network and broadcast addresses can't be given to hosts.</li>
+      <li><b>Detect versus prevent.</b> An IDS alerts; an IPS blocks.</li>
+      <li><b>A vulnerability scan isn't a penetration test,</b> and both need the owner's authorization.</li>
+      <li><b>Bits versus bytes</b> in any speed or file-size question.</li>
+    </ul>
+  </div>
+
+  <p class="fe-search"><span>Search the handbook for</span><kbd>OSI</kbd><kbd>TCP/IP</kbd><kbd>subnet</kbd><kbd>IP address</kbd><kbd>topology</kbd><kbd>routing</kbd><kbd>firewall</kbd><kbd>intrusion</kbd><kbd>encryption</kbd></p>
+</section>

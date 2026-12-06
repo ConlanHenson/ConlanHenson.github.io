@@ -1,0 +1,53 @@
+---
+layout: default
+---
+<section class="hero wrap">
+  <div class="hero-text">
+    <h1>D. Conlan Henson</h1>
+    <p class="lede">Computer systems engineer. Embedded systems, model-based systems engineering and feedback control.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="/fractals/">Launch the Fractal Explorer</a>
+      <a class="btn" href="/projects/">See all projects</a>
+    </div>
+  </div>
+  <img class="portrait" src="/assets/img/about/headshot.webp" alt="Portrait of D. Conlan Henson in a navy suit and red tie, in front of an American flag." width="640" height="800" fetchpriority="high">
+</section>
+
+<section class="wall" aria-label="Three views from the Fractal Explorer">
+  <a class="plate p1" href="/fractals/">
+    <img src="/assets/img/tri-set.webp" alt="The whole Mandelbrot set in black, ringed by flowing teal and violet stripes." width="960" height="1248" fetchpriority="high">
+    <span class="cap">The whole Mandelbrot set, Stripes coloring</span>
+  </a>
+  <a class="plate p2" href="/fractals/#f=mandel&amp;x=-0.1011&amp;y=0.9563&amp;w=0.03&amp;s=0&amp;pal=0&amp;d=1&amp;fl=0.7&amp;k=10&amp;kr=1.9">
+    <img src="/assets/img/tri-mandala.webp" alt="A ten-fold mandala of orange and magenta rays with small green fractal flames." width="960" height="1248">
+    <span class="cap">Folded into a 10-fold mandala</span>
+  </a>
+  <a class="plate p3" href="/fractals/#f=mandel&amp;x=-0.743643887037158870778064543493642575047609962&amp;y=0.131825904205312292821097354874767265262988599&amp;w=1.6e-14&amp;s=0&amp;pal=3&amp;d=0.12&amp;fl=0.7&amp;it=4">
+    <img src="/assets/img/tri-deep.webp" alt="A tiny copy of the Mandelbrot set surrounded by rings of pink, green and yellow seahorse spirals." width="768" height="996">
+    <span class="cap">A minibrot 10<sup>14</sup> times down</span>
+  </a>
+</section>
+
+<section class="placard wrap">
+  <div>
+    <h2>Fractal Explorer</h2>
+    <p>A live instrument for exploring the Mandelbrot set and its relatives. Every pixel runs the feedback loop z → z² + c on the graphics card and is colored by how fast it escapes. Pick a rule, a coloring and a symmetry, then dive: a BigInt reference orbit and perturbation math carry the zoom past 10<sup>30</sup> without losing precision.</p>
+    <p>Each picture above opens the explorer at that exact view.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="/fractals/">Launch the app</a>
+      <a class="btn" href="/projects/#fractal-explorer">How it's built</a>
+    </div>
+  </div>
+  <dl class="facts">
+    <div><dt>Made</dt><dd>2026</dd></div>
+    <div><dt>Built with</dt><dd>WebGL2 shaders and JavaScript, no libraries</dd></div>
+    <div><dt>Rules</dt><dd>Mandelbrot, Julia, Burning Ship, Tricorn, Multibrot</dd></div>
+    <div><dt>Deepest zoom</dt><dd>Past 10<sup>30</sup></dd></div>
+    <div><dt>Needs</dt><dd>A browser with WebGL2</dd></div>
+  </dl>
+</section>
+
+<section class="more wrap">
+  <h2 class="sec-h">More projects</h2>
+  {% for project in site.data.projects %}{% unless project.id == 'fractal-explorer' %}{% include project-card.html p=project %}{% endunless %}{% endfor %}
+</section>

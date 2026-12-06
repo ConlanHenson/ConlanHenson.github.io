@@ -1,0 +1,82 @@
+<section id="t-computers" class="fe-topic" aria-labelledby="t-computers-h">
+  <div class="fe-topic-head"><canvas class="medallion" data-seed="512" data-fold="9" aria-hidden="true"></canvas><div><p class="fe-topic-meta">Topic 16 of 17 · 5 to 8 questions</p><h2 class="poster-h2" id="t-computers-h">Computer systems</h2></div></div>
+  <ul class="fe-scope"><li>On the exam</li><li>microprocessors</li><li>memory</li><li>interfacing</li></ul>
+
+  <div class="callout picture"><span class="tag">The picture</span>
+    <p>A processor is an extremely fast, extremely literal cook following a recipe card (the program). The <b>registers</b> are the cook's hands, the <b>cache</b> is the countertop, <b>main memory</b> is the pantry, and the disk is a grocery store across town. Speed is mostly about keeping what you need close: every trip to the pantry costs time, and a trip to the store costs a lot.</p>
+  </div>
+
+  <div class="prose">
+    <h3>From scratch</h3>
+    <p><b>The processor's loop</b> never changes: fetch an instruction from memory, decode it, execute it, write back the result, repeat. The parts are the registers (a few tiny, very fast storage slots), the ALU (which does the arithmetic and logic), the control unit (which steers everything), and the program counter (which holds the address of the next instruction).</p>
+    <p><b>Performance</b> comes down to one equation:</p>
+    <div class="eq">CPU time = <span class="fr"><span>instruction count × CPI</span><span>clock frequency</span></span><span class="eq-note">CPI is the average number of clock cycles per instruction</span></div>
+    <p>Pipelining overlaps the steps of different instructions, the way a laundromat can wash one load while drying another and folding a third. Ideally, a <var>k</var>-stage pipeline is <var>k</var> times faster; in practice, instructions that depend on each other and branches cause stalls. RISC designs use simple instructions that each take about one cycle; CISC designs use fewer, more complex ones.</p>
+    <p><b>Memory.</b> With <var>n</var> address lines, a memory has 2<sup><var>n</var></sup> locations, and its capacity is 2<sup><var>n</var></sup> times the word size. ROM keeps its contents without power; RAM doesn't. SRAM stores bits in flip-flops (fast, used for caches); DRAM stores them as charge on tiny capacitors that must be refreshed (dense and cheap, used for main memory).</p>
+    <p><b>Caches</b> work because programs reuse recent data (temporal locality) and data near what they just used (spatial locality). The figure of merit is the average memory access time:</p>
+    <div class="eq">AMAT = hit time + miss rate × miss penalty</div>
+    <p>To find data, the cache splits each address into a <b>tag</b>, an <b>index</b> and an <b>offset</b>: the offset picks the byte within a block, the index picks the set, and the tag is everything left over. The offset takes log<sub>2</sub>(block size in bytes) bits and the index takes log<sub>2</sub>(number of sets) bits. A direct-mapped cache gives each memory block exactly one possible spot; a set-associative cache gives it a few; a fully associative cache lets it go anywhere.</p>
+    <p><b>Interfacing.</b> Devices can appear as memory addresses (memory-mapped I/O) or have their own I/O instructions (port-mapped). The processor can keep asking a device "done yet?" (polling), let the device interrupt it when it needs attention (interrupts), or let the device move data into memory on its own (DMA). Common serial links: UART (two wires, no shared clock), SPI (fast, with a separate select line per device) and I²C (two shared wires, devices picked by address). To put several memory chips on one bus, the upper address bits go to a decoder that selects which chip answers.</p>
+  </div>
+
+  <div class="callout trick"><span class="tag">Shortcuts</span>
+    <ul>
+      <li><b>Powers of two to memorize:</b> 2<sup>10</sup> = 1,024 (K), 2<sup>20</sup> ≈ a million (M), 2<sup>30</sup> ≈ a billion (G). So 64 K = 2<sup>6</sup> × 2<sup>10</sup> = 2<sup>16</sup>.</li>
+      <li><b>Address lines = log<sub>2</sub>(capacity ÷ size of one addressable unit).</b></li>
+      <li><b>CPU time:</b> 2 × 10<sup>9</sup> instructions at a CPI of 1.5 on a 3 GHz clock is 2 × 10<sup>9</sup> × 1.5 / 3 × 10<sup>9</sup> = 1 second.</li>
+      <li><b>AMAT:</b> the hit time is paid on every access; the miss penalty only on misses.</li>
+    </ul>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try one</span>
+    <p>A byte-addressable memory holds 64 KB. How many address lines does it need?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">16</button></li>
+      <li><button type="button" data-l="B" data-why="That's the capacity in kilobytes, not a number of address bits.">64</button></li>
+      <li><button type="button" data-l="C" data-why="That's log₂(64). But 64 KB is 64 × 1,024 bytes, which is 2¹⁶.">6</button></li>
+      <li><button type="button" data-l="D" data-why="That counts bits (64 KB × 8 = 2¹⁹). Each address picks a whole byte.">19</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <p>64 KB = 64 × 1,024 = 2<sup>6</sup> × 2<sup>10</sup> = 2<sup>16</sup> bytes. One address per byte, so it needs <b>16 address lines. Answer A.</b></p>
+    </details>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try another</span>
+    <p>A cache has a 1 ns hit time, a 5% miss rate and a 60 ns miss penalty. What is the average memory access time?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">4 ns</button></li>
+      <li><button type="button" data-l="B" data-why="That's only the miss part. Every access pays the 1 ns hit time first.">3 ns</button></li>
+      <li><button type="button" data-l="C" data-why="That's the cost of a single miss. Only 5% of accesses miss.">61 ns</button></li>
+      <li><button type="button" data-l="D" data-why="That charges the hit time only on hits. Every access, hit or miss, checks the cache first.">3.95 ns</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <p>AMAT = 1 + 0.05 × 60 = 1 + 3 = <b>4 ns. Answer A.</b> Notice how much a 5% miss rate costs: it quadruples the time compared with a perfect cache.</p>
+    </details>
+  </div>
+
+  <div class="prose">
+    <h3>The recipe for any version</h3>
+    <p>For memory sizing and address questions:</p>
+    <ol class="recipe">
+      <li><b>Count addressable units:</b> capacity ÷ the size of one unit (a byte, or a whole word if it's word-addressable).</li>
+      <li><b>Address lines</b> = log<sub>2</sub> of that count. <b>Data lines</b> = the word size in bits.</li>
+      <li><b>Building it from smaller chips:</b> chips needed = total ÷ chip size. Chips side by side widen the word; chips stacked in banks add addresses, and log<sub>2</sub>(number of banks) extra address bits feed the chip-select decoder.</li>
+      <li><b>Splitting a cache address:</b> offset = log<sub>2</sub>(block size), index = log<sub>2</sub>(number of sets), tag = the rest.</li>
+    </ol>
+  </div>
+
+  <div class="callout trap"><span class="tag">Traps</span>
+    <ul>
+      <li><b>K means 1,024 here,</b> not 1,000. 64 KB is 65,536 bytes.</li>
+      <li><b>Byte-addressable versus word-addressable.</b> A 64 KB memory with 2-byte words needs only 15 address lines.</li>
+      <li><b>Bits versus bytes</b> in capacities.</li>
+      <li><b>Clock speed alone doesn't decide speed.</b> A slower clock with a lower CPI or fewer instructions can win.</li>
+    </ul>
+  </div>
+
+  <p class="fe-search"><span>Search the handbook for</span><kbd>microprocessor</kbd><kbd>memory</kbd><kbd>cache</kbd><kbd>pipeline</kbd><kbd>interrupt</kbd><kbd>DMA</kbd><kbd>address</kbd></p>
+</section>

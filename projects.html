@@ -1,0 +1,13 @@
+---
+title: Projects
+permalink: /projects/
+description: Projects by D. Conlan Henson, newest first.
+---
+<section class="page-head wrap">
+  <h1>Projects</h1>
+  <p class="lede">Newest first. Each one links to its code.</p>
+</section>
+
+<section class="wrap list">
+  {% for project in site.data.projects %}{% include project-card.html p=project full=true %}{% endfor %}
+</section>

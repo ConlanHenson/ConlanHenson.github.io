@@ -1,0 +1,109 @@
+<section id="t-software" class="fe-topic" aria-labelledby="t-software-h">
+  <div class="fe-topic-head"><canvas class="medallion" data-seed="519" data-fold="11" aria-hidden="true"></canvas><div><p class="fe-topic-meta">Topic 17 of 17 · 4 to 6 questions</p><h2 class="poster-h2" id="t-software-h">Software engineering</h2></div></div>
+  <ul class="fe-scope"><li>On the exam</li><li>algorithms</li><li>data structures</li><li>implementation practices</li></ul>
+
+  <div class="callout picture"><span class="tag">The picture</span>
+    <p>To find a name in a printed phone book, you don't start at page one. You open the middle, see whether you've gone too far, and throw away half the book each time. That's the difference between an algorithm that takes a million steps and one that takes twenty. Software engineering is choosing the right method (the algorithm), the right container for the data (the data structure), and the habits that keep code working as it grows.</p>
+  </div>
+
+  <div class="prose">
+    <h3>From scratch</h3>
+    <p><b>Big-O describes how the work grows</b> as the input grows, ignoring constant factors:</p>
+    <ul>
+      <li><b>O(1)</b>, constant: reading an array element by its index.</li>
+      <li><b>O(log <var>n</var>)</b>, halving: binary search.</li>
+      <li><b>O(<var>n</var>)</b>, one pass: finding the largest value in a list.</li>
+      <li><b>O(<var>n</var> log <var>n</var>)</b>: good sorting (merge sort, heap sort, quicksort on average).</li>
+      <li><b>O(<var>n</var>²)</b>, a loop inside a loop: comparing every pair, or simple sorts like bubble, insertion and selection.</li>
+    </ul>
+    <p>A quick way to feel it: double the data, and O(<var>n</var>) work doubles, O(<var>n</var>²) work quadruples, and O(log <var>n</var>) work adds a single step.</p>
+    <p><b>Searching and sorting.</b> Linear search checks items one by one and works on anything. Binary search is far faster but needs sorted data. Merge sort is always O(<var>n</var> log <var>n</var>) but needs extra memory; quicksort is usually fastest in practice, but its worst case is O(<var>n</var>²); insertion sort is O(<var>n</var>²) in general yet excellent on nearly sorted data.</p>
+    <p><b>Recursion</b> is a function that solves a problem by calling itself on a smaller version of it, plus a base case that stops the chain (a factorial, or walking a tree). Forget the base case and it calls itself until the program runs out of stack.</p>
+    <p><b>Data structures are containers, each good at different jobs.</b></p>
+    <ul>
+      <li><b>Array:</b> a numbered row of slots. Instant access by index; slow to insert in the middle.</li>
+      <li><b>Linked list:</b> each item points to the next. Easy to insert and delete; slow to reach the 500th item.</li>
+      <li><b>Stack:</b> last in, first out, like a stack of plates (push and pop). Function calls and "undo" use one.</li>
+      <li><b>Queue:</b> first in, first out, like a checkout line. Buffers and schedulers use one.</li>
+      <li><b>Binary search tree:</b> smaller keys go left, larger go right, so a balanced tree finds anything in O(log <var>n</var>). Visiting it in order (left, node, right) lists the keys sorted.</li>
+      <li><b>Hash table:</b> computes a slot straight from the key, for lookups that take O(1) on average.</li>
+      <li><b>Graph:</b> nodes joined by edges (road maps, networks). Breadth-first search explores in rings using a queue; depth-first search dives deep using a stack.</li>
+    </ul>
+    <p><b>Implementation practices</b> are the habits that keep software correct as it grows. Start from written requirements. Build small modules with clear interfaces. Keep every change in version control. Test at every level: unit tests (one function), integration tests (pieces together), system tests (the whole product), acceptance tests (does it meet the requirements?), and regression tests (re-running old tests after each change so fixed bugs stay fixed). Black-box tests are written from the specification; white-box tests are written to exercise the code's paths. Waterfall development runs its phases in sequence; agile works in short cycles that each end with working software.</p>
+  </div>
+
+  <div class="callout trick"><span class="tag">Shortcuts</span>
+    <ul>
+      <li><b>Trace code in a table,</b> one column per variable and one row per pass. It's slower to set up and much faster to finish.</li>
+      <li><b>Binary search steps ≈ log<sub>2</sub>(<var>n</var>):</b> about 10 for a thousand items, 20 for a million, 30 for a billion.</li>
+      <li><b>Stack = plates (LIFO), queue = a line (FIFO).</b></li>
+      <li><b>In-order traversal of a binary search tree comes out sorted.</b></li>
+    </ul>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try one</span>
+    <p>What does this pseudocode output?</p>
+<pre class="fe-code">s ← 0
+for i ← 1 to 5
+    if i mod 2 = 1 then
+        s ← s + i
+output s</pre>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">9</button></li>
+      <li><button type="button" data-l="B" data-why="That adds every i from 1 to 5. The if lets only odd values through.">15</button></li>
+      <li><button type="button" data-l="C" data-why="That adds the even values. i mod 2 = 1 is true for odd i.">6</button></li>
+      <li><button type="button" data-l="D" data-why="That stops before 5. A loop from 1 to 5 includes 5.">4</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <p>Trace it, one row per pass:</p>
+      <ul>
+        <li><var>i</var> = 1: odd, <var>s</var> = 1.</li>
+        <li><var>i</var> = 2: even, <var>s</var> stays 1.</li>
+        <li><var>i</var> = 3: odd, <var>s</var> = 4.</li>
+        <li><var>i</var> = 4: even, <var>s</var> stays 4.</li>
+        <li><var>i</var> = 5: odd, <var>s</var> = 9.</li>
+      </ul>
+      <p>Output: <b>9. Answer A.</b> It sums the odd numbers from 1 to 5.</p>
+    </details>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try another</span>
+    <p>At most how many comparisons does binary search need to find an item among 1,000,000 sorted items?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">20</button></li>
+      <li><button type="button" data-l="B" data-why="That's the worst case for linear search. Binary search halves the list every time.">1,000,000</button></li>
+      <li><button type="button" data-l="C" data-why="That's linear search's average case.">500,000</button></li>
+      <li><button type="button" data-l="D" data-why="That's the square root of a million. Binary search takes about log₂(n) steps.">1,000</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <p>Each comparison halves what's left. 2<sup>20</sup> = 1,048,576, just over a million, so 20 halvings always get down to one item: <b>20. Answer A.</b></p>
+    </details>
+  </div>
+
+  <div class="prose">
+    <h3>The recipe for any version</h3>
+    <p>For any code-tracing question:</p>
+    <ol class="recipe">
+      <li><b>Make a table:</b> a column for each variable, plus one for each condition being tested.</li>
+      <li><b>Fill in the starting values.</b></li>
+      <li><b>Step through one pass at a time,</b> changing only what the code changes, and write down whether each condition is true or false.</li>
+      <li><b>Check the boundaries:</b> does the loop include its last value? Do arrays start at 0 or 1?</li>
+      <li><b>Read the answer from the last row.</b></li>
+    </ol>
+  </div>
+
+  <div class="callout trap"><span class="tag">Traps</span>
+    <ul>
+      <li><b>Off by one.</b> "1 to 5" includes 5; "while <var>i</var> &lt; 5" doesn't. Arrays often start at index 0.</li>
+      <li><b>Integer division.</b> In integer math, 7/2 is 3, and 7 mod 2 is 1.</li>
+      <li><b>Worst case versus average case.</b> Quicksort is O(<var>n</var> log <var>n</var>) on average but O(<var>n</var>²) at worst.</li>
+      <li><b>Binary search on unsorted data</b> doesn't fail loudly; it just returns wrong answers.</li>
+    </ul>
+  </div>
+
+  <p class="fe-search"><span>Search the handbook for</span><kbd>algorithm</kbd><kbd>sorting</kbd><kbd>binary search</kbd><kbd>data structure</kbd><kbd>stack</kbd><kbd>queue</kbd><kbd>tree</kbd><kbd>testing</kbd></p>
+</section>

@@ -1,0 +1,123 @@
+---
+title: FE Electrical and Computer, Demystified
+permalink: /fe/
+description: A first-principles study guide to all 17 topics on the NCEES FE Electrical and Computer exam, with everyday pictures, shortcuts, exam-style problems and interactive tools.
+lab: true
+poster: true
+css: fe
+image: /assets/img/og-fe.jpg
+---
+{% include fe-subnav.html %}
+<article class="lesson fe">
+<header class="poster-hero">
+  <canvas data-seed="8.3" data-crystal="1" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <p class="poster-kicker">NCEES Fundamentals of Engineering</p>
+    <h1 class="poster-title">FE Electrical and Computer, Demystified</h1>
+    <p class="poster-lede">All 17 topics on the exam, each built up from first principles: the everyday picture first, then the few formulas that matter, the shortcuts that save minutes, an exam-style problem, and the recipe for solving every version of it.</p>
+  </div>
+</header>
+
+<div class="wrap lesson-body">
+  <nav class="jump" aria-label="On this page">
+    <a href="#exam">How the exam works</a><a href="#weights">Where the points are</a><a href="#topics">The 17 topics</a><a href="#sources">Sources</a>
+  </nav>
+
+  <a class="cx-start" href="/fe/connections/"><span class="cx-start-k">Start here</span><b>How it all connects</b><span>Why one kind of equation runs circuits, motors and feedback loops, what natural and step responses are, what the dots and crosses in formulas mean, F = ma as a circuit, and your body as a control system. With simulations.</span></a>
+
+  <section id="exam" class="poster-sec">
+    <div class="poster-h2-row"><canvas class="medallion" data-seed="301" data-fold="8" aria-hidden="true"></canvas><h2 class="poster-h2">How the exam works</h2></div>
+    <ul class="facts-row">
+      <li><b>110</b> questions</li>
+      <li><b>5 h 20 min</b> of exam time</li>
+      <li>about <b>2.9 min</b> a question</li>
+      <li><b>1</b> searchable handbook, on screen</li>
+      <li>on a computer, <b>year-round</b></li>
+    </ul>
+    <div class="prose">
+      <p>The FE (Fundamentals of Engineering) exam is the first of the two exams on the road to a professional engineering license. You take it on a computer at a Pearson VUE test center, any time of year. The appointment runs 6 hours: a 2-minute nondisclosure agreement, an 8-minute tutorial, 5 hours and 20 minutes of exam, and a 25-minute scheduled break. Results usually arrive in 7 to 10 business days as a simple pass or fail, and if it's a fail you get a report showing how you did on each topic. You get one attempt per testing window and no more than three in any 12 months. <span class="src">(<a href="https://ncees.org/exams/fe-exam/">NCEES</a>)</span></p>
+
+      <h3>The secret: it's an open-book exam</h3>
+      <p>You can't bring notes, but the exam screen gives you the <b>NCEES FE Reference Handbook</b> as a searchable PDF beside every question, and NCEES lets you <a href="https://help.ncees.org/article/87-ncees-exam-reference-handbooks">download the same handbook free</a>. That changes how you should study. The test is less "do you remember the formula" and more "do you recognize what kind of problem this is, do you know the word to search for, and can you use the formula correctly in under three minutes." So study with the handbook open, and make finding things in it automatic. Every topic below ends with words worth searching for.</p>
+
+      <h3>A pace that works</h3>
+      <ol class="recipe">
+        <li><b>Two passes.</b> On the first pass, answer anything you can finish in about two minutes and flag the rest. On the second pass, spend the time you banked on the flagged ones.</li>
+        <li><b>Search, don't scroll.</b> One good search word beats paging through hundreds of pages.</li>
+        <li><b>Estimate before you calculate.</b> Guess the size and the sign of the answer first. Wrong choices are usually built from common slips (a missing 2π, peak instead of RMS, degrees instead of radians), and a ten-second estimate catches most of them.</li>
+        <li><b>Never leave a blank.</b> A blank is a sure miss. A guess among four choices is right a quarter of the time, and better once you've crossed one out.</li>
+      </ol>
+
+      <h3>Your calculator</h3>
+      <p>Only some models are allowed: any Casio fx-115 or fx-991 model, the HP 33s or 35s, and any TI-30X or TI-36X model <span class="src">(<a href="https://ncees.org/exams/calculator/">NCEES calculator policy</a>)</span>. Whichever you choose, practice these five things until they're automatic, because each one turns a whole problem into a few button presses: <b>complex numbers</b> in rectangular and polar form, <b>solving 2×2 and 3×3 linear systems</b>, <b>polynomial roots</b>, <b>base conversions</b> (binary, hex, decimal) and <b>numerical integration</b>. Not every allowed model does all five, so check yours early.</p>
+    </div>
+  </section>
+
+  <div class="op-band" aria-hidden="true"></div>
+
+  <section id="weights" class="poster-sec">
+    <div class="poster-h2-row"><canvas class="medallion" data-seed="302" data-fold="12" aria-hidden="true"></canvas><h2 class="poster-h2">Where the points are</h2></div>
+    <div class="prose">
+      <p>NCEES publishes how many questions each topic gets, as a range. Six topics (math, circuits, power, digital systems, electronics and controls) take between 51 and 78 of the 110 questions, and math and circuits alone take 22 to 34. Study in order of payoff, but don't skip the small topics: an ethics or economics question is some of the easiest points on the test.</p>
+    </div>
+    <figure class="fe-weights">
+      <figcaption>Questions per topic, from the <a href="https://ncees.org/wp-content/uploads/2022/09/FE-Electrical-and-Computer-CBT-specs.pdf">NCEES exam specification</a>. Pick a topic to study it.</figcaption>
+      <ul class="fe-key" aria-hidden="true"><li><i class="k-min"></i>always at least this many</li><li><i class="k-max"></i>up to this many</li></ul>
+      <ol class="fe-bars">
+        {% for t in site.data.fe %}<li><a href="#t-{{ t.id }}" aria-label="{{ t.name }}: {{ t.min }} to {{ t.max }} questions"><span class="fe-bar-name"><i>{{ t.num }}</i>{{ t.name }}</span><span class="fe-track" style="--a:{{ t.min }};--b:{{ t.max }}"><span class="fe-min"></span><span class="fe-max"></span></span><span class="fe-bar-val">{{ t.min }}–{{ t.max }}</span></a></li>
+        {% endfor %}<li class="fe-axis" aria-hidden="true"><a><span class="fe-bar-name"></span><span class="fe-track"><span style="left:25%">5</span><span style="left:50%">10</span><span style="left:75%">15</span></span><span class="fe-bar-val"></span></a></li>
+      </ol>
+    </figure>
+  </section>
+
+  <div class="op-band" aria-hidden="true"></div>
+
+  <section id="topics" class="poster-sec">
+    <div class="poster-h2-row"><canvas class="medallion" data-seed="303" data-fold="9" aria-hidden="true"></canvas><h2 class="poster-h2">The 17 topics</h2></div>
+    <div class="prose">
+      <p>Every topic follows the same path. <b>The picture</b> is the idea in everyday terms. <b>From scratch</b> builds it up, with the formulas that matter. Then come the <b>shortcuts</b>, an <b>exam-style problem</b> (try it before you open the solution), <b>the recipe</b> for solving any version of that problem, the <b>traps</b> the wrong answer choices are built from, and <b>words to search</b> the handbook for.</p>
+    </div>
+    <nav class="fe-picker" aria-label="Topics">
+      {% for t in site.data.fe %}<a href="#t-{{ t.id }}"><i>{{ t.num }}</i><span>{{ t.name }}<small>{{ t.min }} to {{ t.max }} questions</small></span></a>
+      {% endfor %}
+    </nav>
+  </section>
+
+  {% include fe/01-math.html %}
+  {% include fe/02-stats.html %}
+  {% include fe/03-ethics.html %}
+  {% include fe/04-econ.html %}
+  {% include fe/05-materials.html %}
+  {% include fe/06-circuits.html %}
+  {% include fe/07-linear.html %}
+  {% include fe/08-signals.html %}
+  {% include fe/09-electronics.html %}
+  {% include fe/10-power.html %}
+  {% include fe/11-em.html %}
+  {% include fe/12-controls.html %}
+  {% include fe/13-comms.html %}
+  {% include fe/14-networks.html %}
+  {% include fe/15-digital.html %}
+  {% include fe/16-computers.html %}
+  {% include fe/17-software.html %}
+
+  <div class="op-band" aria-hidden="true"></div>
+
+  <section id="sources" class="poster-sec">
+    <h2 class="poster-h2">Sources</h2>
+    <ul class="sources">
+      <li><a href="https://ncees.org/exams/fe-exam/">FE exam</a>, NCEES: number of questions, appointment and exam times, results and retake limits.</li>
+      <li><a href="https://ncees.org/wp-content/uploads/2022/09/FE-Electrical-and-Computer-CBT-specs.pdf">FE Electrical and Computer exam specification</a>, NCEES: the 17 topics, their question ranges and what each covers.</li>
+      <li><a href="https://help.ncees.org/article/87-ncees-exam-reference-handbooks">NCEES exam reference handbooks</a>, NCEES Help Center: the free handbook download.</li>
+      <li><a href="https://ncees.org/ncees-publishes-new-version-of-fe-reference-handbook/">NCEES publishes new version of FE Reference Handbook</a>, NCEES: the handbook is supplied on screen, and searchable, during the exam.</li>
+      <li><a href="https://ncees.org/exams/calculator/">Calculator policy</a>, NCEES: the approved calculator models.</li>
+      <li><a href="https://ncees.org/wp-content/uploads/Model-Rules.pdf">Model Rules</a>, NCEES: the rules of professional conduct behind the ethics topic.</li>
+      <li><a href="https://www.uspto.gov/patents/basics/essentials">Patent essentials</a>, USPTO, and <a href="https://www.copyright.gov/help/faq/faq-duration.html">How long does copyright protection last?</a>, U.S. Copyright Office: intellectual property terms.</li>
+    </ul>
+    <p class="src">This is an independent study guide, not an NCEES product. Problems are written in the style of the exam, not taken from it.</p>
+  </section>
+</div>
+</article>
+<script src="/assets/js/lab/lab.js?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>
+<script src="/assets/js/poster.js?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>
+<script src="/assets/js/fe.js?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>

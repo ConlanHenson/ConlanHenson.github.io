@@ -1,0 +1,104 @@
+<section id="t-math" class="fe-topic" aria-labelledby="t-math-h">
+  <div class="fe-topic-head"><canvas class="medallion" data-seed="407" data-fold="8" aria-hidden="true"></canvas><div><p class="fe-topic-meta">Topic 1 of 17 · 11 to 17 questions</p><h2 class="poster-h2" id="t-math-h">Mathematics</h2></div></div>
+  <ul class="fe-scope"><li>On the exam</li><li>algebra and trig</li><li>complex numbers</li><li>discrete math</li><li>analytic geometry</li><li>calculus</li><li>differential equations</li><li>linear algebra</li><li>vector analysis</li></ul>
+
+  <div class="callout picture"><span class="tag">The picture</span>
+    <p>FE math is a toolbox, not a test of cleverness. Nearly every question is one of about a dozen standard moves, the way most of a mechanic's day is the same few wrenches. Your job is to recognize which wrench a problem wants. The handbook hands you the wrench, and your calculator turns it.</p>
+  </div>
+
+  <div class="prose">
+    <h3>From scratch</h3>
+    <p><b>Complex numbers are arrows on a map.</b> 3 + <var>j</var>4 means "3 steps east, 4 steps north." The same arrow can be described by its length and compass heading: 5∠53.13°. That's rectangular form and polar form, two descriptions of one arrow. Engineers write <var>j</var> for √<span class="rt">−1</span> because <var>i</var> is taken by current. Multiplying by <var>j</var> turns an arrow 90° counterclockwise, which is why <var>j</var>² = −1: two quarter turns point you backwards.</p>
+    <div class="eq"><span class="u"><var>z</var> = <var>x</var> + <var>jy</var> = <var>r</var>∠<var>θ</var> = <var>r</var><var>e</var><sup><var>jθ</var></sup>,</span> <span class="u"><var>r</var> = √<span class="rt"><var>x</var>² + <var>y</var>²</span>,</span> <span class="u"><var>e</var><sup><var>jθ</var></sup> = cos <var>θ</var> + <var>j</var> sin <var>θ</var></span></div>
+    <p>Add and subtract in rectangular form (stack the steps). Multiply and divide in polar form (multiply or divide the lengths, add or subtract the angles). That one habit makes most phasor problems in circuits and power painless.</p>
+
+    <p><b>Differential equations describe change.</b> A hot cup of coffee cools faster the hotter it is compared to the room: <var>y</var>′ = −<var>ky</var>, and the answer is the exponential <var>e</var><sup>−<var>kt</var></sup>. The trick that solves every linear equation with constant coefficients is to guess <var>y</var> = <var>e</var><sup><var>st</var></sup>. Each derivative just pulls out a factor of <var>s</var>, so the calculus turns into algebra:</p>
+    <div class="eq"><var>a</var><var>y</var>″ + <var>b</var><var>y</var>′ + <var>c</var><var>y</var> = 0 &nbsp;→&nbsp; <var>a</var><var>s</var>² + <var>b</var><var>s</var> + <var>c</var> = 0<span class="eq-note">the characteristic equation</span></div>
+    <ul>
+      <li>Two real roots <var>s</var><sub>1</sub>, <var>s</var><sub>2</sub>: <var>y</var> = <var>C</var><sub>1</sub><var>e</var><sup><var>s</var><sub>1</sub><var>t</var></sup> + <var>C</var><sub>2</sub><var>e</var><sup><var>s</var><sub>2</sub><var>t</var></sup>. It slides back to rest without swinging (overdamped).</li>
+      <li>One repeated root <var>s</var>: <var>y</var> = (<var>C</var><sub>1</sub> + <var>C</var><sub>2</sub><var>t</var>)<var>e</var><sup><var>st</var></sup>. The fastest return with no overshoot (critically damped).</li>
+      <li>Complex roots <var>α</var> ± <var>jβ</var>: <var>y</var> = <var>e</var><sup><var>αt</var></sup>(<var>C</var><sub>1</sub> cos <var>βt</var> + <var>C</var><sub>2</sub> sin <var>βt</var>). It rings while it fades, like a struck bell (underdamped).</li>
+    </ul>
+    <p>The real part of a root says how fast things die away, and the imaginary part says how fast they swing. You'll meet the exact same roots as the poles of circuits and control systems, so this one idea pays off three times.</p>
+
+    <p><b>Linear algebra is several straight-line rules at once.</b> Each equation in a system is a line (or a flat plane), and the solution is where they all cross. The determinant tells you whether they cross at exactly one point: if it's zero, the lines are parallel or the same line. For a 2×2 matrix the determinant is <var>ad</var> − <var>bc</var>; for 3×3 and up, let the calculator do it. Cramer's rule solves for one unknown without solving for all of them: replace that unknown's column with the right-hand side and divide determinants. Eigenvalues are the special stretch factors of a matrix; for a 2×2 they are the roots of <var>λ</var>² − (trace)<var>λ</var> + det = 0.</p>
+
+    <p><b>Calculus is a speedometer and an odometer.</b> The derivative is the slope, how fast something changes right now (the speedometer). The integral adds up the area under a curve, everything accumulated so far (the odometer). A maximum or minimum sits where the slope is zero. The average of a function over an interval is its area divided by the width, which is exactly how average and RMS values are defined in circuits. For a 0/0 limit, L'Hôpital's rule says take the derivative of the top and bottom separately and try again.</p>
+
+    <p><b>Vectors point.</b> The dot product <b>A</b>·<b>B</b> = |<b>A</b>||<b>B</b>| cos <var>θ</var> asks "how much do these point the same way?" and is zero for perpendicular vectors. The cross product has size |<b>A</b>||<b>B</b>| sin <var>θ</var> (the area of the parallelogram they span) and points along your right thumb when your fingers curl from <b>A</b> to <b>B</b>. For fields: the gradient points straight uphill, divergence measures how much a field spreads out of a point (a faucet), and curl measures how much it swirls (water circling a drain).</p>
+
+    <p><b>Geometry, trig and discrete math</b> round it out: slope, distance, the circle (<var>x</var> − <var>h</var>)² + (<var>y</var> − <var>k</var>)² = <var>r</var>², SOH-CAH-TOA, the laws of sines and cosines, sin² + cos² = 1, plus sets, logic and counting. All of it is in the handbook. Know it exists and know what it looks like.</p>
+  </div>
+
+  <div class="callout trick"><span class="tag">Shortcuts</span>
+    <ul>
+      <li><b>Roots in one line.</b> For <var>s</var>² + <var>bs</var> + <var>c</var> = 0, the roots are −<var>b</var>/2 ± √<span class="rt">(<var>b</var>/2)² − <var>c</var></span>. For <var>s</var>² + 4<var>s</var> + 13: −2 ± √<span class="rt">4 − 13</span> = −2 ± <var>j</var>3.</li>
+      <li><b>2×2 eigenvalues by inspection.</b> They add up to the trace and multiply to the determinant. For [4 1; 2 3]: they add to 7 and multiply to 10, so they're 5 and 2.</li>
+      <li><b>Plug the answers in.</b> For a differential equation or algebra question, differentiating or substituting each choice is often faster than solving from scratch.</li>
+      <li><b>A sine over whole periods integrates to zero.</b> That kills half the terms in average and RMS problems before you start.</li>
+      <li><b>Small angles:</b> sin <var>x</var> ≈ tan <var>x</var> ≈ <var>x</var> (in radians), cos <var>x</var> ≈ 1 − <var>x</var>²/2.</li>
+    </ul>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="B">
+    <span class="tag">Try one</span>
+    <p>Which function solves <var>y</var>″ + 4<var>y</var>′ + 13<var>y</var> = 0?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A" data-why="That's the right shape with the sign of the real part flipped. It would grow forever.">e<sup>2t</sup>(C<sub>1</sub> cos 3t + C<sub>2</sub> sin 3t)</button></li>
+      <li><button type="button" data-l="B">e<sup>−2t</sup>(C<sub>1</sub> cos 3t + C<sub>2</sub> sin 3t)</button></li>
+      <li><button type="button" data-l="C" data-why="The real and imaginary parts are swapped. The real part goes in the exponential.">e<sup>−3t</sup>(C<sub>1</sub> cos 2t + C<sub>2</sub> sin 2t)</button></li>
+      <li><button type="button" data-l="D" data-why="That uses the coefficients as if they were roots. Solve the characteristic equation first.">C<sub>1</sub>e<sup>−4t</sup> + C<sub>2</sub>e<sup>−13t</sup></button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>Guess <var>y</var> = <var>e</var><sup><var>st</var></sup>. Then <var>y</var>′ = <var>s</var><var>e</var><sup><var>st</var></sup> and <var>y</var>″ = <var>s</var>²<var>e</var><sup><var>st</var></sup>, so the equation becomes (<var>s</var>² + 4<var>s</var> + 13)<var>e</var><sup><var>st</var></sup> = 0. An exponential is never zero, so <var>s</var>² + 4<var>s</var> + 13 = 0.</li>
+        <li>Roots: <var>s</var> = −2 ± √<span class="rt">4 − 13</span> = −2 ± √<span class="rt">−9</span> = −2 ± <var>j</var>3.</li>
+        <li>Complex roots <var>α</var> ± <var>jβ</var> with <var>α</var> = −2 and <var>β</var> = 3 give <var>e</var><sup>−2<var>t</var></sup>(<var>C</var><sub>1</sub> cos 3<var>t</var> + <var>C</var><sub>2</sub> sin 3<var>t</var>). <b>Answer B.</b> It's a bell that rings at 3 rad/s while fading like <var>e</var><sup>−2<var>t</var></sup>.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try another</span>
+    <p>What is <var>Z</var> = (3 + <var>j</var>4) / (1 − <var>j</var>) in polar form?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">3.54∠98.1°</button></li>
+      <li><button type="button" data-l="B" data-why="The angle subtracted −45° as if it were +45°. Subtracting a negative angle adds.">3.54∠8.1°</button></li>
+      <li><button type="button" data-l="C" data-why="That multiplied the lengths instead of dividing them.">7.07∠98.1°</button></li>
+      <li><button type="button" data-l="D" data-why="That divided the parts separately (3/1 and 4/−1), which isn't how complex division works.">3 − j4</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>Division is easiest in polar form, so convert. 3 + <var>j</var>4 is a 3-4-5 triangle: 5∠53.13°. And 1 − <var>j</var> is 1 step east, 1 step south: √2∠−45° = 1.414∠−45°.</li>
+        <li>Divide the lengths and subtract the angles: 5 / 1.414 = 3.54, and 53.13° − (−45°) = 98.13°. <b>Answer A.</b></li>
+        <li>Check in rectangular: multiply top and bottom by the conjugate 1 + <var>j</var>: (3 + <var>j</var>4)(1 + <var>j</var>) / 2 = (3 + <var>j</var>3 + <var>j</var>4 − 4) / 2 = −0.5 + <var>j</var>3.5, which is a little west and well north, an angle just past 90°. It matches.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="prose">
+    <h3>The recipe for any version</h3>
+    <p>For any linear differential equation with constant coefficients:</p>
+    <ol class="recipe">
+      <li><b>Write the characteristic equation.</b> Replace <var>y</var>″ with <var>s</var>², <var>y</var>′ with <var>s</var> and <var>y</var> with 1.</li>
+      <li><b>Find the roots.</b> Quadratic formula, the one-line shortcut above, or the calculator's polynomial solver for third order and up.</li>
+      <li><b>Pick the shape from the kind of roots.</b> Real and different: two exponentials. Repeated: (<var>C</var><sub>1</sub> + <var>C</var><sub>2</sub><var>t</var>)<var>e</var><sup><var>st</var></sup>. Complex: exponential times cosine and sine.</li>
+      <li><b>If the right-hand side isn't zero,</b> add a particular solution shaped like it: a constant for a constant, a sine and cosine for a sine, an exponential for an exponential.</li>
+      <li><b>If starting values are given,</b> set <var>t</var> = 0 in <var>y</var> and <var>y</var>′ and solve for <var>C</var><sub>1</sub> and <var>C</var><sub>2</sub>.</li>
+      <li><b>Sanity check.</b> Negative real parts mean it dies out; a positive real part means it grows without bound.</li>
+    </ol>
+  </div>
+
+  <div class="callout trap"><span class="tag">Traps</span>
+    <ul>
+      <li><b>Degrees or radians.</b> Check the calculator's mode before every trig or complex-number problem. Half the wrong answer choices on these are the other mode.</li>
+      <li><b>The quadrant.</b> −3 − <var>j</var>4 is not at 53.13°. A plain arctangent can't tell opposite quadrants apart, so sketch the arrow (it's at −126.87°) or use the calculator's polar conversion.</li>
+      <li><b><var>j</var> × <var>j</var> = −1.</b> Most complex-number slips are a lost minus sign right there.</li>
+      <li><b>Where each part of a root goes.</b> For <var>α</var> ± <var>jβ</var>, <var>α</var> goes in the exponential and <var>β</var> goes inside the cosine and sine.</li>
+    </ul>
+  </div>
+
+  <p class="fe-search"><span>Search the handbook for</span><kbd>complex</kbd><kbd>Euler</kbd><kbd>differential equation</kbd><kbd>characteristic</kbd><kbd>determinant</kbd><kbd>eigenvalue</kbd><kbd>derivative</kbd><kbd>integral</kbd><kbd>vector</kbd></p>
+</section>

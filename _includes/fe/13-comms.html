@@ -1,0 +1,94 @@
+<section id="t-comms" class="fe-topic" aria-labelledby="t-comms-h">
+  <div class="fe-topic-head"><canvas class="medallion" data-seed="491" data-fold="10" aria-hidden="true"></canvas><div><p class="fe-topic-meta">Topic 13 of 17 · 5 to 8 questions</p><h2 class="poster-h2" id="t-comms-h">Communications</h2></div></div>
+  <ul class="fe-scope"><li>On the exam</li><li>modulation</li><li>Fourier methods</li><li>multiplexing</li><li>digital communications</li></ul>
+
+  <div class="callout picture"><span class="tag">The picture</span>
+    <p>A voice can't fly across a city as a radio wave by itself, and if every station tried, they'd all pile on top of each other. So the voice hitches a ride on a high-frequency <b>carrier</b>, like a letter sealed in an envelope addressed to one frequency. Modulation is sealing the envelope, demodulation is opening it, and multiplexing is one mail truck carrying many envelopes at once.</p>
+  </div>
+
+  <div class="prose">
+    <h3>From scratch</h3>
+    <p><b>Fourier: every signal is a recipe of sine waves.</b> The spectrum lists how much of each frequency is in the mix. A repeating signal contains only harmonics, whole-number multiples of its fundamental (a Fourier series); a one-off signal has a continuous spectrum (a Fourier transform). Two facts carry most questions:</p>
+    <ul>
+      <li><b>Time and bandwidth trade off.</b> A short pulse has a wide spectrum and a long one has a narrow spectrum (a rectangular pulse transforms into a sinc shape whose width is 1 over the pulse length).</li>
+      <li><b>Multiplying by a cosine shifts a spectrum.</b> Multiply a message by cos(2π<var>f</var><sub><var>c</var></sub><var>t</var>) and its whole spectrum moves up to sit around ±<var>f</var><sub><var>c</var></sub>. That's modulation in one sentence.</li>
+    </ul>
+    <p><b>AM (amplitude modulation)</b> makes the carrier's strength follow the message: <var>s</var>(<var>t</var>) = <var>A</var><sub><var>c</var></sub>[1 + <var>m</var><var>x</var>(<var>t</var>)] cos(2π<var>f</var><sub><var>c</var></sub><var>t</var>), where the modulation index <var>m</var> must stay at or below 1 to avoid distortion. The spectrum is the carrier plus two mirror-image sidebands, so the bandwidth is 2<var>W</var> for a message of bandwidth <var>W</var>. Total power is <var>P</var><sub><var>c</var></sub>(1 + <var>m</var>²/2), and most of it sits in the carrier, which carries no information; even at <var>m</var> = 1, only a third is in the sidebands. Suppressing the carrier (DSB-SC) saves that power; keeping just one sideband (SSB) also halves the bandwidth to <var>W</var>.</p>
+    <p><b>FM (frequency modulation)</b> makes the carrier's frequency follow the message, swinging by up to Δ<var>f</var> (the peak deviation). FM uses more bandwidth than AM but shrugs off noise much better. Its bandwidth comes from Carson's rule:</p>
+    <div class="eq"><span class="u"><var>B</var><sub>FM</sub> ≈ 2(Δ<var>f</var> + <var>W</var>)</span> <span class="u"><var>B</var><sub>AM</sub> = 2<var>W</var></span> <span class="u"><var>B</var><sub>SSB</sub> = <var>W</var></span></div>
+    <p><b>Multiplexing</b> shares one channel. Frequency division gives each signal its own slice of spectrum (radio stations side by side); time division gives each signal its own time slot (taking turns); code division lets everyone talk at once in different "languages" (codes).</p>
+    <p><b>Digital communications.</b></p>
+    <ul>
+      <li><b>PCM</b>: sample (faster than twice the highest frequency), then give each sample <var>N</var> bits. Bit rate = samples per second × bits per sample, so telephone voice at 8,000 samples a second and 8 bits is 64 kb/s. Each extra bit improves the signal-to-quantization-noise ratio by about 6 dB.</li>
+      <li><b>Symbols carry bits.</b> A scheme with <var>M</var> distinct symbols sends log<sub>2</sub><var>M</var> bits per symbol (QPSK: 2 bits, 16-QAM: 4). Bit rate = symbol rate × log<sub>2</sub><var>M</var>, and a channel of bandwidth <var>B</var> can carry at most 2<var>B</var> symbols a second cleanly (Nyquist).</li>
+      <li><b>Shannon's limit</b> is the speed limit of a noisy channel, which no coding scheme can beat:</li>
+    </ul>
+    <div class="eq"><var>C</var> = <var>B</var> log<sub>2</sub>(1 + <var>S</var>/<var>N</var>) &nbsp;bits per second</div>
+    <p><b>Decibels</b> are how communications engineers count. A power ratio in dB is 10 log<sub>10</sub> of it, and dBm means decibels above 1 milliwatt (0 dBm = 1 mW, 30 dBm = 1 W).</p>
+  </div>
+
+  <div class="callout trick"><span class="tag">Shortcuts</span>
+    <ul>
+      <li><b>Decibel landmarks:</b> 3 dB is ×2, 10 dB is ×10, 20 dB is ×100, 30 dB is ×1,000.</li>
+      <li><b>Shannon in your head:</b> for a strong signal, log<sub>2</sub>(1 + SNR) ≈ (SNR in dB)/3. At 30 dB that's about 10 bits per second per hertz.</li>
+      <li><b>Bandwidths:</b> AM 2<var>W</var>, SSB <var>W</var>, FM 2(Δ<var>f</var> + <var>W</var>).</li>
+      <li><b>PCM rate:</b> sample rate × bits per sample.</li>
+    </ul>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try one</span>
+    <p>What is the Shannon capacity of a 4 kHz channel with a 30 dB signal-to-noise ratio?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">39.9 kb/s</button></li>
+      <li><button type="button" data-l="B" data-why="That used 30 as the ratio. 30 dB is a ratio of 1,000.">19.8 kb/s</button></li>
+      <li><button type="button" data-l="C" data-why="That's the Nyquist rate for two-level symbols, 2B. With this much signal, Shannon allows far more.">8 kb/s</button></li>
+      <li><button type="button" data-l="D" data-why="That used log base 10. Capacity in bits needs log base 2.">12 kb/s</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>Convert: 30 dB is 10<sup>30/10</sup> = 1,000.</li>
+        <li><var>C</var> = 4,000 × log<sub>2</sub>(1 + 1,000) = 4,000 × 9.97 = <b>39.9 kb/s. Answer A.</b></li>
+        <li>Head check: 30/3 = 10 bits per hertz, times 4 kHz, about 40 kb/s.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try another</span>
+    <p>An FM broadcast has a peak deviation of 75 kHz and audio up to 15 kHz. About how much bandwidth does it use?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">180 kHz</button></li>
+      <li><button type="button" data-l="B" data-why="That's twice the deviation. Carson's rule adds the audio bandwidth too.">150 kHz</button></li>
+      <li><button type="button" data-l="C" data-why="That's the AM bandwidth, 2W. FM spreads much wider.">30 kHz</button></li>
+      <li><button type="button" data-l="D" data-why="That's Δf + W, half of Carson's rule.">90 kHz</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <p>Carson's rule: 2(Δ<var>f</var> + <var>W</var>) = 2(75 + 15) = <b>180 kHz. Answer A.</b> That's why FM stations sit 200 kHz apart.</p>
+    </details>
+  </div>
+
+  <div class="prose">
+    <h3>The recipe for any version</h3>
+    <p>For a data rate or capacity question:</p>
+    <ol class="recipe">
+      <li><b>Convert the SNR from dB to a ratio:</b> 10<sup>dB/10</sup>.</li>
+      <li><b>Capacity:</b> <var>C</var> = <var>B</var> log<sub>2</sub>(1 + SNR). On the calculator, log<sub>2</sub><var>x</var> = ln <var>x</var> / ln 2.</li>
+      <li><b>For a specific scheme:</b> bit rate = symbol rate × log<sub>2</sub><var>M</var>, with the symbol rate at most 2<var>B</var>.</li>
+      <li><b>Feasibility:</b> if the required bit rate is above <var>C</var>, nothing can carry it on that channel.</li>
+    </ol>
+  </div>
+
+  <div class="callout trap"><span class="tag">Traps</span>
+    <ul>
+      <li><b>dB straight into Shannon.</b> Always convert to a ratio first.</li>
+      <li><b>The wrong logarithm.</b> Bits need log base 2.</li>
+      <li><b>Bits versus symbols (baud).</b> They're equal only for two-level signaling.</li>
+      <li><b>Carson uses the deviation, not the carrier frequency.</b> A 100 MHz carrier doesn't make the bandwidth 100 MHz.</li>
+    </ul>
+  </div>
+
+  <p class="fe-search"><span>Search the handbook for</span><kbd>Fourier</kbd><kbd>amplitude modulation</kbd><kbd>frequency modulation</kbd><kbd>Carson</kbd><kbd>Shannon</kbd><kbd>PCM</kbd><kbd>multiplexing</kbd><kbd>QAM</kbd></p>
+</section>

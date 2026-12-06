@@ -1,0 +1,116 @@
+<section id="t-signals" class="fe-topic" aria-labelledby="t-signals-h">
+  <div class="fe-topic-head"><canvas class="medallion" data-seed="456" data-fold="11" aria-hidden="true"></canvas><div><p class="fe-topic-meta">Topic 8 of 17 · 5 to 8 questions</p><h2 class="poster-h2" id="t-signals-h">Signal processing</h2></div></div>
+  <ul class="fe-scope"><li>On the exam</li><li>sampling and aliasing</li><li>analog filters</li><li>digital filters</li><li>Z-transforms</li></ul>
+
+  <div class="callout picture"><span class="tag">The picture</span>
+    <p>In old westerns, a stagecoach wheel sometimes seems to turn slowly backwards. The camera takes 24 snapshots a second, and when the spokes move almost one spoke-gap between snapshots, your eye connects the dots the wrong way. That's <b>aliasing</b>: sample too slowly and a fast signal impersonates a slow one, and afterwards nothing can tell them apart.</p>
+  </div>
+
+  <div class="prose">
+    <h3>From scratch</h3>
+    <p><b>Sampling.</b> To capture every frequency up to <var>f</var><sub>max</sub>, sample faster than 2<var>f</var><sub>max</sub> (the Nyquist rate). Half the sample rate, <var>f</var><sub><var>s</var></sub>/2, is the Nyquist frequency, the highest frequency the samples can represent. CD audio samples at 44.1 kHz to cover hearing up to about 20 kHz.</p>
+    <p><b>Aliasing.</b> A tone above <var>f</var><sub><var>s</var></sub>/2 doesn't disappear; it folds back. Picture the frequency axis as a paper fan creased at every multiple of <var>f</var><sub><var>s</var></sub>/2: fold it up and every frequency lands somewhere between 0 and <var>f</var><sub><var>s</var></sub>/2. The cure has to come before sampling: an analog low-pass (anti-aliasing) filter that removes everything above <var>f</var><sub><var>s</var></sub>/2.</p>
+    <div class="eq"><var>f</var><sub>apparent</sub> = |<var>f</var> − <var>k</var><var>f</var><sub><var>s</var></sub>|<span class="eq-note">with <var>k</var> the whole number that brings it between 0 and <var>f</var><sub><var>s</var></sub>/2 (the nearest multiple of <var>f</var><sub><var>s</var></sub>)</span></div>
+    <p><b>Analog filters</b> are frequency bouncers. A low-pass lets slow signals through, a high-pass lets fast ones through, a band-pass lets a window through, and a band-stop (notch) blocks one. A first-order RC filter has its corner at <var>f</var><sub><var>c</var></sub> = 1/(2π<var>RC</var>) and rolls off at 20 dB per decade beyond it; each extra order adds another 20 dB per decade. Butterworth designs have the flattest passband, Chebyshev designs trade some ripple for a steeper edge.</p>
+    <p><b>Digital filters</b> are recipes of multiply, add and delay, written as difference equations.</p>
+    <ul>
+      <li><b>FIR</b> (finite impulse response) uses only the current and past inputs, like a moving average: <var>y</var>[<var>n</var>] = ½(<var>x</var>[<var>n</var>] + <var>x</var>[<var>n</var>−1]). Always stable.</li>
+      <li><b>IIR</b> (infinite impulse response) also feeds back past outputs: <var>y</var>[<var>n</var>] = 0.5<var>y</var>[<var>n</var>−1] + <var>x</var>[<var>n</var>]. Efficient, but it can go unstable.</li>
+    </ul>
+    <p><b>The Z-transform</b> is the Laplace transform for samples. Its whole trick is that <var>z</var><sup>−1</sup> means "one sample ago," so a difference equation becomes algebra. The stability rule changes shape: instead of "poles in the left half-plane," it's <b>poles inside the unit circle</b>, |<var>z</var>| &lt; 1. On that circle, <var>z</var> = 1 is DC and <var>z</var> = −1 is the fastest possible signal, alternating every sample (<var>f</var><sub><var>s</var></sub>/2).</p>
+    <p><b>The DFT and FFT</b> turn <var>N</var> samples into <var>N</var> frequency bins spaced <var>f</var><sub><var>s</var></sub>/<var>N</var> apart. For finer frequency detail, record for longer.</p>
+  </div>
+
+  <section class="sim" aria-labelledby="al-h">
+    <div class="sim-head"><h3 id="al-h">Catch a tone with too few snapshots</h3><p>Raise the tone past half the sample rate and watch an impostor appear.</p></div>
+    <div class="sim-grid fe-2">
+      <div class="pane fe-sq"><canvas id="al-time" class="scrolls" role="img" aria-label="A sine wave, the samples taken of it, and the lower-frequency wave that fits the same samples."></canvas><p class="pane-label"><b>What the samples see</b>, over 2 ms</p></div>
+      <div class="pane fe-sq"><canvas id="al-fold" class="scrolls" role="img" aria-label="The folding rule: true frequency along the bottom, apparent frequency up the side."></canvas><p class="pane-label"><b>The fold</b>: true frequency in, apparent out</p></div>
+    </div>
+    <ul class="key"><li><i style="color:var(--mute)"></i>the real tone</li><li><i class="dot" style="color:var(--lab-s1)"></i>the samples</li><li><i class="dash" style="color:var(--lab-s2)"></i>the slowest wave through the samples</li></ul>
+    <div class="ctrls">
+      <div class="ctrl"><label for="al-f"><span>Tone frequency</span><output for="al-f"></output></label><input type="range" id="al-f" min="0.2" max="20" step="0.1" value="7"></div>
+      <div class="ctrl"><label for="al-fs"><span>Sample rate</span><output for="al-fs"></output></label><input type="range" id="al-fs" min="4" max="40" step="0.5" value="10"></div>
+    </div>
+    <dl class="readout">
+      <div><dt>Nyquist frequency, <var>f</var><sub><var>s</var></sub>/2</dt><dd id="al-ny">–</dd></div>
+      <div><dt>Frequency the samples show</dt><dd id="al-ap">–</dd></div>
+    </dl>
+    <p class="verdict" id="al-verdict" aria-live="polite"></p>
+  </section>
+
+  <div class="callout trick"><span class="tag">Shortcuts</span>
+    <ul>
+      <li><b>The alias in one subtraction:</b> take away the nearest multiple of <var>f</var><sub><var>s</var></sub> and drop the sign. 7 kHz sampled at 10 kHz: |7 − 10| = 3 kHz.</li>
+      <li><b>DC gain of a digital filter:</b> set <var>z</var> = 1. Gain at the Nyquist frequency: set <var>z</var> = −1.</li>
+      <li><b>FIR is always stable.</b> Only feedback (IIR) can blow up.</li>
+      <li><b>Bin spacing is <var>f</var><sub><var>s</var></sub>/<var>N</var>.</b> 1,024 samples at 8 kHz: 7.8 Hz per bin.</li>
+    </ul>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try one</span>
+    <p>A 7 kHz tone is sampled at 10 kHz with no anti-aliasing filter. What frequency shows up in the samples?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">3 kHz</button></li>
+      <li><button type="button" data-l="B" data-why="7 kHz is above the Nyquist frequency of 5 kHz, so it can't appear as itself.">7 kHz</button></li>
+      <li><button type="button" data-l="C" data-why="Samples can only show frequencies up to fs/2 = 5 kHz. Subtract the sample rate, don't add it.">17 kHz</button></li>
+      <li><button type="button" data-l="D" data-why="That subtracts the Nyquist frequency (7 − 5). Fold around 5 kHz instead: 2 kHz above it lands 2 kHz below it.">2 kHz</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>Nyquist frequency: 10/2 = 5 kHz. The tone is above it, so it folds.</li>
+        <li>Nearest multiple of the sample rate is 10 kHz: |7 − 10| = <b>3 kHz. Answer A.</b> Same thing as a fold: 7 kHz sits 2 kHz above the crease at 5 kHz, so it lands 2 kHz below it. The tool above starts on exactly this case.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try another</span>
+    <p>A digital filter computes <var>y</var>[<var>n</var>] = 0.5<var>y</var>[<var>n</var>−1] + <var>x</var>[<var>n</var>]. Is it stable, and what is its DC gain?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">Stable, gain 2</button></li>
+      <li><button type="button" data-l="B" data-why="0.5 is where the pole is, not the gain. The DC gain is H(1) = 1/(1 − 0.5).">Stable, gain 0.5</button></li>
+      <li><button type="button" data-l="C" data-why="The pole at z = 0.5 is inside the unit circle, so it's stable.">Unstable, gain 2</button></li>
+      <li><button type="button" data-l="D" data-why="The feedback adds up: a steady input of 1 settles where y = 0.5y + 1, which is y = 2.">Stable, gain 1</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>Transform term by term (<var>y</var>[<var>n</var>−1] becomes <var>z</var><sup>−1</sup><var>Y</var>): <var>Y</var> = 0.5<var>z</var><sup>−1</sup><var>Y</var> + <var>X</var>, so <var>H</var>(<var>z</var>) = 1/(1 − 0.5<var>z</var><sup>−1</sup>) = <var>z</var>/(<var>z</var> − 0.5).</li>
+        <li>Pole at <var>z</var> = 0.5, inside the unit circle: stable.</li>
+        <li>DC gain: <var>H</var>(1) = 1/(1 − 0.5) = 2. <b>Answer A.</b> Sanity check: feed in a steady 1 and the output settles where <var>y</var> = 0.5<var>y</var> + 1, so <var>y</var> = 2.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="prose">
+    <h3>The recipe for any version</h3>
+    <p>For an aliasing question:</p>
+    <ol class="recipe">
+      <li><b>Find the Nyquist frequency,</b> <var>f</var><sub><var>s</var></sub>/2.</li>
+      <li><b>Below it?</b> The tone comes through as itself.</li>
+      <li><b>Above it?</b> Subtract the nearest multiple of <var>f</var><sub><var>s</var></sub> and drop the sign.</li>
+      <li><b>Asked how to prevent it?</b> Sample faster than twice the highest frequency, and filter before the sampler.</li>
+    </ol>
+    <p>For a digital filter:</p>
+    <ol class="recipe">
+      <li><b>Transform each term:</b> <var>x</var>[<var>n</var>−<var>k</var>] becomes <var>z</var><sup>−<var>k</var></sup><var>X</var>(<var>z</var>), and the same for <var>y</var>.</li>
+      <li><b>Solve for <var>H</var>(<var>z</var>) = <var>Y</var>/<var>X</var>,</b> then multiply top and bottom by a power of <var>z</var> to clear the negative powers.</li>
+      <li><b>Poles inside the unit circle?</b> Stable. Any on or outside it? Not.</li>
+      <li><b>Gains:</b> <var>H</var>(1) at DC, <var>H</var>(−1) at <var>f</var><sub><var>s</var></sub>/2.</li>
+    </ol>
+  </div>
+
+  <div class="callout trap"><span class="tag">Traps</span>
+    <ul>
+      <li><b>Nyquist rate versus Nyquist frequency.</b> The rate (2<var>f</var><sub>max</sub>) is about the signal; the frequency (<var>f</var><sub><var>s</var></sub>/2) is about the sampler.</li>
+      <li><b>Hertz versus radians per sample.</b> Digital frequency is <var>ω</var> = 2π<var>f</var>/<var>f</var><sub><var>s</var></sub>, running from 0 to π.</li>
+      <li><b>Signs when moving terms.</b> <var>y</var>[<var>n</var>] − 0.5<var>y</var>[<var>n</var>−1] = <var>x</var>[<var>n</var>] gives 1 − 0.5<var>z</var><sup>−1</sup> in the denominator, not 1 + 0.5<var>z</var><sup>−1</sup>.</li>
+      <li><b>Filtering after sampling</b> can't undo aliasing. Once folded, the impostor is indistinguishable from a real tone.</li>
+    </ul>
+  </div>
+
+  <p class="fe-search"><span>Search the handbook for</span><kbd>sampling</kbd><kbd>Nyquist</kbd><kbd>aliasing</kbd><kbd>z-transform</kbd><kbd>difference equation</kbd><kbd>FIR</kbd><kbd>DFT</kbd><kbd>filter</kbd></p>
+</section>

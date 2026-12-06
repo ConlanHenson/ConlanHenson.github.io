@@ -1,0 +1,95 @@
+---
+title: Systems and Controls, Demystified
+permalink: /controls/
+description: Kalman filters, Markov chains, Jacobians, Lyapunov stability and linear systems, built up from zero with live simulations, shortcuts and videos.
+lab: true
+---
+<section class="page-head wrap lab-hero">
+  <h1>Systems and Controls, Demystified</h1>
+  <p class="lede">Kalman filters, Markov chains, Jacobians, Lyapunov stability and linear systems, built up from zero. Each lesson gives you one picture to keep in your head, a live simulation to push on, the shortcuts that make hard problems quick, and a recipe that works on every problem of the same shape.</p>
+</section>
+
+<section class="wrap lab-secret" aria-labelledby="secret-h">
+  <div>
+    <h2 id="secret-h">The secret: it's mostly one equation</h2>
+    <p>Strip away the jargon and most of this subject is a single line: the next state of a system is a matrix times its current state.</p>
+    <p>The five lessons are that one line in five costumes. Learn to read <var>A</var> once, and each topic is a short step from the one before it.</p>
+    <p>New to the idea that one equation can describe a car, a circuit and a feedback loop? <a href="/fe/connections/">How it all connects</a> starts from zero.</p>
+  </div>
+  <div class="eq eq-big"><var>x</var><sub>next</sub> = <var>A</var> <var>x</var><span class="eq-note">the next state is the rulebook <var>A</var> applied to the state now</span></div>
+  <figure class="lab-map">
+    <svg class="map-wide" viewBox="0 0 1000 380" role="img" aria-labelledby="map-t">
+      <title id="map-t">How the lessons connect: linear systems lead to Jacobians, then Lyapunov stability; linear systems also lead to Markov chains, which lead with Jacobians to Kalman filters.</title>
+      <defs><marker id="mw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="map-arrow" d="M0 0L10 5L0 10z"/></marker></defs>
+      <path class="map-edge" d="M250 60H368" marker-end="url(#mw)"/>
+      <text class="map-edge-label" x="312" y="86" text-anchor="middle">zoom in</text>
+      <text class="map-edge-label" x="312" y="104" text-anchor="middle">on a curve</text>
+      <path class="map-edge" d="M625 60H743" marker-end="url(#mw)"/>
+      <text class="map-edge-label" x="687" y="86" text-anchor="middle">when zooming</text>
+      <text class="map-edge-label" x="687" y="104" text-anchor="middle">can't decide</text>
+      <path class="map-edge" d="M140 106L262 266" marker-end="url(#mw)"/>
+      <text class="map-edge-label" x="182" y="184" text-anchor="end">the state becomes</text>
+      <text class="map-edge-label" x="182" y="202" text-anchor="end">a probability</text>
+      <path class="map-edge" d="M515 106L637 266" marker-end="url(#mw)"/>
+      <text class="map-edge-label" x="598" y="184">linearize every</text>
+      <text class="map-edge-label" x="598" y="202">step (the EKF)</text>
+      <path class="map-edge" d="M437 318H555" marker-end="url(#mw)"/>
+      <text class="map-edge-label" x="499" y="344" text-anchor="middle">add noise</text>
+      <text class="map-edge-label" x="499" y="362" text-anchor="middle">and a sensor</text>
+      <a class="map-node" href="/controls/linear-systems/"><rect x="1" y="14" width="249" height="92" rx="14"/><text class="n" x="20" y="50">1</text><text class="t" x="40" y="50">Linear systems</text><text class="s" x="20" y="82">Eigenvalues forecast the future</text></a>
+      <a class="map-node" href="/controls/jacobian/"><rect x="376" y="14" width="249" height="92" rx="14"/><text class="n" x="395" y="50">2</text><text class="t" x="415" y="50">Jacobians</text><text class="s" x="395" y="82">Curves, zoomed until straight</text></a>
+      <a class="map-node" href="/controls/lyapunov/"><rect x="750" y="14" width="249" height="92" rx="14"/><text class="n" x="769" y="50">3</text><text class="t" x="789" y="50">Lyapunov</text><text class="s" x="769" y="82">Prove it settles with a bowl</text></a>
+      <a class="map-node" href="/controls/markov/"><rect x="188" y="272" width="249" height="92" rx="14"/><text class="n" x="207" y="308">4</text><text class="t" x="227" y="308">Markov chains</text><text class="s" x="207" y="340">Probabilities as the state</text></a>
+      <a class="map-node" href="/controls/kalman/"><rect x="563" y="272" width="249" height="92" rx="14"/><text class="n" x="582" y="308">5</text><text class="t" x="602" y="308">Kalman filters</text><text class="s" x="582" y="340">Predict, then correct by trust</text></a>
+    </svg>
+    <svg class="map-tall" viewBox="0 0 360 700" role="img" aria-labelledby="map-t2">
+      <title id="map-t2">How the lessons connect: linear systems lead to Jacobians, then Lyapunov stability; linear systems also lead to Markov chains, which lead with Jacobians to Kalman filters.</title>
+      <defs><marker id="mt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="map-arrow" d="M0 0L10 5L0 10z"/></marker></defs>
+      <path class="map-edge" d="M180 98V146" marker-end="url(#mt)"/>
+      <text class="map-edge-label" x="192" y="127">zoom in on a curve</text>
+      <path class="map-edge" d="M180 238V286" marker-end="url(#mt)"/>
+      <text class="map-edge-label" x="192" y="267">if zooming can't decide</text>
+      <path class="map-edge" d="M50 56C14 56 14 476 46 476" marker-end="url(#mt)"/>
+      <text class="map-edge-label" transform="translate(9 266) rotate(-90)" text-anchor="middle">the state becomes a probability</text>
+      <path class="map-edge" d="M310 196C346 196 346 616 314 616" marker-end="url(#mt)"/>
+      <text class="map-edge-label" transform="translate(352 406) rotate(90)" text-anchor="middle">linearize every step (EKF)</text>
+      <path class="map-edge" d="M180 518V566" marker-end="url(#mt)"/>
+      <text class="map-edge-label" x="192" y="547">add noise and a sensor</text>
+      <a class="map-node" href="/controls/linear-systems/"><rect x="50" y="10" width="260" height="88" rx="14"/><text class="n" x="68" y="45">1</text><text class="t" x="88" y="45">Linear systems</text><text class="s" x="68" y="76">Eigenvalues forecast the future</text></a>
+      <a class="map-node" href="/controls/jacobian/"><rect x="50" y="150" width="260" height="88" rx="14"/><text class="n" x="68" y="185">2</text><text class="t" x="88" y="185">Jacobians</text><text class="s" x="68" y="216">Curves, zoomed until straight</text></a>
+      <a class="map-node" href="/controls/lyapunov/"><rect x="50" y="290" width="260" height="88" rx="14"/><text class="n" x="68" y="325">3</text><text class="t" x="88" y="325">Lyapunov</text><text class="s" x="68" y="356">Prove it settles with a bowl</text></a>
+      <a class="map-node" href="/controls/markov/"><rect x="50" y="430" width="260" height="88" rx="14"/><text class="n" x="68" y="465">4</text><text class="t" x="88" y="465">Markov chains</text><text class="s" x="68" y="496">Probabilities as the state</text></a>
+      <a class="map-node" href="/controls/kalman/"><rect x="50" y="570" width="260" height="88" rx="14"/><text class="n" x="68" y="605">5</text><text class="t" x="88" y="605">Kalman filters</text><text class="s" x="68" y="636">Predict, then correct by trust</text></a>
+    </svg>
+  </figure>
+</section>
+
+<section class="wrap lessons" aria-labelledby="lessons-h">
+  <h2 class="sec-h" id="lessons-h">The lessons</h2>
+  {% for l in site.data.lessons %}<a class="lesson-card" href="/controls/{{ l.id }}/">
+    <div class="shot"><picture><source srcset="{{ l.image | replace: '.webp', '-dark.webp' }}" media="(prefers-color-scheme: dark)"><img src="{{ l.image }}" alt="{{ l.image_alt }}" width="960" height="600" loading="lazy" decoding="async"></picture></div>
+    <div>
+      <p class="num">Lesson {{ l.num }} <span aria-hidden="true">·</span> about {{ l.minutes }} minutes</p>
+      <h3>{{ l.title }}</h3>
+      <p>{{ l.idea }}</p>
+      <p class="pic">The picture: {{ l.picture }}</p>
+      <span class="go">Open the lesson →</span>
+    </div>
+  </a>
+  {% endfor %}
+</section>
+
+<section class="wrap lab-how" aria-labelledby="how-h">
+  <h2 class="sec-h" id="how-h">How every lesson works</h2>
+  <ol class="how-grid">
+    <li><b>The picture</b><span>One everyday image that holds the whole idea.</span></li>
+    <li><b>Play with it</b><span>A live simulation to drag and break, plus a walkthrough you can press play on and watch like a short video.</span></li>
+    <li><b>From scratch</b><span>The idea rebuilt from first principles, one small step at a time, with as little math as possible.</span></li>
+    <li><b>Shortcuts</b><span>The tricks that turn a page of algebra into one line, and quick ways to check an answer.</span></li>
+    <li><b>Worked example</b><span>Real numbers, done the fast way.</span></li>
+    <li><b>Recipe for any problem</b><span>The same steps on a different system, so the method carries over to whatever you meet next.</span></li>
+    <li><b>Traps</b><span>The mistakes that catch almost everyone.</span></li>
+    <li><b>Watch</b><span>The best lectures on the topic from other teachers.</span></li>
+  </ol>
+  <p class="lab-note">Every simulation runs in your browser and is written from scratch in plain JavaScript. The videos load from YouTube only when you press play.</p>
+</section>

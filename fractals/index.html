@@ -1,0 +1,1213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="canonical" href="https://conlanhenson.github.io/fractals/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Fractal Explorer">
+<meta property="og:description" content="A live, GPU-rendered fractal explorer with vivid color, kaleidoscope symmetry and deep zoom past 10^30. By D. Conlan Henson.">
+<meta property="og:url" content="https://conlanhenson.github.io/fractals/">
+<meta property="og:image" content="https://conlanhenson.github.io/assets/img/og-fractal.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<title>Fractal Explorer</title>
+<meta name="description" content="Explore the Mandelbrot set, Julia sets, the Burning Ship, the Tricorn and Multibrots in vivid color, with kaleidoscope symmetry and deep zoom past 10^30, rendered live with WebGL2.">
+<meta name="theme-color" content="#060509">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=STIX+Two+Text:ital@0;1&family=Unbounded:wght@600;700&display=swap">
+<style>
+/* VOICE an art piece that is also an instrument: playful, exact
+   IDEA a light-show console: the fractal is the stage, the panel is the lighting desk
+   PICTURE the live fractal, full-bleed, recomputed as you move
+   COLOUR black stage, warm white ink, accents sampled live from the active palette
+   TYPE Unbounded for the name, Inter for controls, STIX Two for the math
+   LAYOUT laptop: stage full-bleed, desk floating left, readout bottom right; phone: stage first, desk as a bottom sheet */
+:root{color-scheme:dark;--bg:#060509;--ink:#f4f0ea;--mute:#aea7ba;--line:rgba(255,255,255,.11);--panel:rgba(11,9,16,.9);--chip:rgba(255,255,255,.05);--a1:#ff7a45;--a2:#9a6bff;--a3:#2fd6c8}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--ink)}
+body{font:14px/1.45 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+#gl,#ov{position:fixed;inset:0;width:100%;height:100%;display:block}
+#gl{touch-action:none;cursor:grab;outline:none}
+#gl.drag{cursor:grabbing}
+#gl.probing{cursor:crosshair}
+#ov{pointer-events:none}
+.prog{position:fixed;z-index:6;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3));opacity:0;transition:opacity .5s}
+.panel{position:fixed;z-index:5;top:max(14px,env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));width:320px;max-height:calc(100% - 28px);display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.ph{display:flex;align-items:center;gap:8px;padding:14px 12px 12px 16px}
+.brand{flex:1}
+.brand h1{margin:0;font:700 20px/1.05 Unbounded,Inter,sans-serif;letter-spacing:-.02em}
+.brand p{margin:4px 0 0;color:var(--mute);font-size:13px}
+.ibtn{flex:none;width:36px;height:36px;display:grid;place-items:center;padding:0;border-radius:10px;border:1px solid var(--line);background:var(--chip)}
+.ibtn svg{width:18px;height:18px}
+a.ibtn{color:inherit;text-decoration:none}
+.ibtn:hover,.chip:hover,.place:hover,.mini:hover{background:rgba(255,255,255,.1)}
+.pbody{overflow:auto;overscroll-behavior:contain;padding:0 16px 14px;border-top:1px solid var(--line);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.2) transparent}
+.sec{padding:13px 0 6px}
+.sec+.sec{border-top:1px solid var(--line)}
+.sec h2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px;font:600 13px/1.2 Inter,sans-serif;color:var(--mute)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.chip,.place{min-height:34px;padding:6px 8px;border-radius:9px;border:1px solid var(--line);background:var(--chip);font-weight:500;font-size:13px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.place{text-align:left;padding-left:10px}
+.chip[aria-pressed=true],.mini[aria-pressed=true]{border-color:var(--a1);background:color-mix(in srgb,var(--a1) 24%,transparent)}
+.mini{min-height:30px;padding:4px 11px;border-radius:8px;border:1px solid var(--line);background:var(--chip);font-size:13px;font-weight:500;white-space:nowrap}
+.rule{margin:11px 0 4px;font:400 18px/1.35 "STIX Two Text",Cambria,"Times New Roman",serif}
+.rule small{font:13px/1.4 Inter,sans-serif;color:var(--mute);display:block}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr) 46px;align-items:center;gap:8px;min-height:34px;font-size:13px}
+.row output{text-align:right;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
+.jrow{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:36px;font-size:13px;font-variant-numeric:tabular-nums}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:26px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3))}
+input[type=range]::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--a1),var(--a2),var(--a3))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:var(--ink);border:2px solid #000}
+input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:var(--ink);border:2px solid #000}
+.swatches{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin:10px 0 6px}
+.sw{height:26px;border-radius:7px;border:1px solid rgba(255,255,255,.18);padding:0}
+.sw[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.check{display:flex;align-items:center;gap:9px;min-height:34px;font-size:13px;cursor:pointer}
+.check input{width:16px;height:16px;margin:0;accent-color:var(--a1)}
+.tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding-top:12px;border-top:1px solid var(--line)}
+.chip:focus-visible,.ibtn:focus-visible,.sw:focus-visible,.place:focus-visible,.mini:focus-visible,input:focus-visible{outline:2px solid var(--a3);outline-offset:2px}
+.readout{position:fixed;z-index:4;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));padding:8px 12px;border-radius:10px;background:var(--panel);border:1px solid var(--line);font:500 13px/1.45 Inter,sans-serif;font-variant-numeric:tabular-nums;text-align:right;max-width:calc(100% - 380px);pointer-events:none}
+.readout .m{color:var(--mute)}
+.readout .c{display:block;overflow-wrap:anywhere}
+.inset{position:fixed;z-index:4;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(max(14px,env(safe-area-inset-bottom,0px)) + 92px);width:210px;height:210px;border:1px solid rgba(255,255,255,.4);pointer-events:none}
+.inset span{position:absolute;left:-1px;right:-1px;bottom:100%;padding:4px 8px;background:var(--panel);border:1px solid var(--line);border-bottom:0;font-size:13px;line-height:1.3}
+.tag{position:fixed;z-index:4;pointer-events:none;padding:6px 10px;border-radius:9px;background:rgba(8,6,12,.9);border:1px solid var(--line);font-size:13px;line-height:1.35;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag b{font-weight:600}
+.tag .m{color:var(--mute)}
+.showbtn{position:fixed;z-index:5;top:max(14px,env(safe-area-inset-top,0px));left:max(14px,env(safe-area-inset-left,0px));padding:9px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-weight:500}
+.hint{position:fixed;z-index:4;left:50%;bottom:max(18px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);padding:9px 16px;border-radius:999px;background:rgba(8,6,12,.88);border:1px solid var(--line);font-size:13px;transition:opacity .6s;pointer-events:none;white-space:nowrap}
+.toast{position:fixed;z-index:8;left:50%;top:max(16px,env(safe-area-inset-top,0px));transform:translate(-50%,-8px);padding:9px 16px;border-radius:10px;background:rgba(8,6,12,.94);border:1px solid var(--line);font-size:13px;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;max-width:calc(100% - 32px);text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.learn{position:fixed;z-index:9;top:0;right:0;bottom:0;width:min(540px,100%);overflow:auto;overscroll-behavior:contain;background:#0b0910;border-left:1px solid var(--line);padding:22px max(26px,env(safe-area-inset-right,0px)) 48px 28px}
+.lhead{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+.learn h2{margin:0;font:700 30px/1.08 Unbounded,Inter,sans-serif;letter-spacing:-.02em}
+.learn h3{margin:30px 0 8px;font:600 17px/1.3 Inter,sans-serif}
+.learn p,.learn li{font-size:15.5px;line-height:1.62;color:#e7e1da}
+.learn p{margin:8px 0}
+.learn ul,.learn ol{padding-left:20px;margin:8px 0}
+.learn li{margin:5px 0}
+.learn .lede{font-size:17px;color:var(--ink)}
+.eq{font:400 21px/1.4 "STIX Two Text",Cambria,"Times New Roman",serif;text-align:center;margin:14px 0!important;color:var(--ink)!important;overflow-x:auto}
+.m-i{font-family:"STIX Two Text",Cambria,"Times New Roman",serif;font-style:italic;font-size:1.08em}
+.diagram{margin:14px 0 6px;padding:12px 10px 6px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+.diagram svg{display:block;width:100%;height:auto;color:#d9d2e3}
+.diagram text{fill:#f1ece5;stroke:none;font:15px Inter,sans-serif}
+.diagram .mt{font:italic 17px "STIX Two Text",Cambria,serif}
+.diagram .blk{fill:#141019;stroke:var(--a2)}
+.diagram .dly{fill:#141019;stroke:var(--a3)}
+.twin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}
+.twin table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.twin caption{text-align:left;font-weight:600;padding-bottom:4px}
+.twin td{padding:3px 6px;border-top:1px solid var(--line)}
+.twin td:first-child{color:var(--mute);width:3em}
+.twin tr.end td{color:var(--ink);font-weight:600}
+.keys{width:100%;border-collapse:collapse;font-size:14px}
+.keys td{padding:5px 6px;border-top:1px solid var(--line);vertical-align:top}
+.keys td:first-child{white-space:nowrap;color:var(--mute);width:42%}
+.credit{color:var(--mute)!important;font-size:13.5px!important;margin-top:26px!important}
+.fatal{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;background:var(--bg)}
+.fatal h2{font:700 24px/1.1 Unbounded,Inter,sans-serif;margin:0 0 10px}
+.fatal p{max-width:46ch;color:var(--mute)}
+@media (max-width:760px){
+.panel{top:auto;left:0;right:0;bottom:0;width:auto;max-height:64%;border-radius:16px 16px 0 0;border-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+.panel:not(.open) .pbody{display:none}
+.ph{padding:10px 10px 10px 16px}
+.brand h1{font-size:17px}
+.brand p{display:none}
+.ibtn{width:40px;height:40px}
+.chip,.place{min-height:40px}
+.readout{top:max(10px,env(safe-area-inset-top,0px));bottom:auto;right:auto;left:max(10px,env(safe-area-inset-left,0px));max-width:calc(100% - 20px);text-align:left;padding:6px 10px}
+.inset{top:calc(max(10px,env(safe-area-inset-top,0px)) + 96px);bottom:auto;right:10px;width:136px;height:136px}
+.hint{bottom:calc(84px + env(safe-area-inset-bottom,0px));white-space:normal;width:max-content;max-width:calc(100% - 32px);text-align:center}
+.wide-only{display:none}
+.learn{padding:18px 18px 40px}
+.learn h2{font-size:24px}
+}
+@media (min-width:761px){.phone-only{display:none}.hint{left:calc(50% + 172px);bottom:calc(max(18px,env(safe-area-inset-bottom,0px)) + 66px)}}
+@media (prefers-reduced-motion:reduce){.toast,.hint,.prog{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="gl" tabindex="0" aria-label="Fractal view. Drag to move, scroll or pinch to zoom."></canvas>
+<canvas id="ov" aria-hidden="true"></canvas>
+<div class="prog" id="prog"></div>
+
+<aside class="panel" id="panel" aria-label="Controls">
+  <header class="ph">
+    <div class="brand"><h1>Fractal Explorer</h1><p>Feedback loops, drawn in color</p></div>
+    <a class="ibtn" id="btnHome" href="/" aria-label="Back to the main site" title="Back to the main site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></svg></a>
+    <button class="ibtn" id="btnLearn" aria-label="How it works" title="How it works (?)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.4 2.3c-.7.3-1 .8-1 1.5v.4"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg></button>
+    <button class="ibtn phone-only" id="btnSheet" aria-label="Show controls" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>
+    <button class="ibtn" id="btnHide" aria-label="Hide controls (H)" title="Hide controls (H)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6 0 9.5 7 9.5 7a17 17 0 0 1-3 3.8M6.6 6.6C3.9 8.4 2.5 12 2.5 12S6 19 12 19c1.8 0 3.4-.6 4.7-1.4"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></button>
+  </header>
+  <div class="pbody" id="pbody">
+    <section class="sec">
+      <h2>Rule</h2>
+      <div class="g2" id="fChips">
+        <button class="chip" data-f="mandel">Mandelbrot</button>
+        <button class="chip" data-f="ship">Burning Ship</button>
+        <button class="chip" data-f="tricorn">Tricorn</button>
+        <button class="chip" data-f="multi">Multibrot</button>
+      </div>
+      <p class="rule" id="rule"></p>
+      <div class="g2" id="mapChips">
+        <button class="chip" data-map="set" title="Vary c across the screen, start every pixel at 0">Set: vary c</button>
+        <button class="chip" data-map="julia" title="Freeze c, vary the starting point (J)">Julia: vary start</button>
+      </div>
+      <label class="row" id="powerRow"><span>Power p</span><input type="range" id="power" min="2" max="8" step="0.01"><output id="powerOut"></output></label>
+      <div class="jrow" id="jRow"><span id="jcOut"></span><button class="mini" id="btnMorph" aria-pressed="false">Morph</button></div>
+    </section>
+    <section class="sec">
+      <h2>Color</h2>
+      <div class="g3" id="sChips">
+        <button class="chip" data-s="0">Smooth</button>
+        <button class="chip" data-s="1">Stripes</button>
+        <button class="chip" data-s="2">Rings</button>
+        <button class="chip" data-s="3">Stalks</button>
+        <button class="chip" data-s="4">Neon</button>
+        <button class="chip" data-s="5">Mosaic</button>
+      </div>
+      <div class="swatches" id="swatches"></div>
+      <label class="row"><span>Density</span><input type="range" id="density" min="-2.3" max="2.3" step="0.01"><output id="densityOut"></output></label>
+      <label class="row"><span>Flow</span><input type="range" id="flow" min="0" max="3" step="0.01"><output id="flowOut"></output></label>
+    </section>
+    <section class="sec">
+      <h2>Symmetry</h2>
+      <label class="row"><span>Kaleidoscope</span><input type="range" id="kal" min="1" max="16" step="1"><output id="kalOut"></output></label>
+      <label class="row"><span>Turn</span><input type="range" id="kalRot" min="0" max="6.2832" step="0.01"><output id="kalRotOut"></output></label>
+    </section>
+    <section class="sec">
+      <h2><span>Places</span><button class="mini" id="btnDive" aria-pressed="false" title="Zoom in forever, steering toward detail (D)">Dive</button></h2>
+      <div class="g2" id="places"></div>
+    </section>
+    <section class="sec">
+      <h2>Detail</h2>
+      <label class="row"><span>Iterations</span><input type="range" id="iterMul" min="-2" max="3" step="0.01"><output id="iterOut"></output></label>
+      <label class="check"><input type="checkbox" id="probe"> Orbit probe: watch the loop run (O)</label>
+      <div class="tools">
+        <button class="mini" id="btnSave">Save PNG</button>
+        <button class="mini" id="btnLink">Copy link</button>
+        <button class="mini" id="btnReset">Reset</button>
+      </div>
+    </section>
+  </div>
+</aside>
+
+<div class="readout" id="readout"></div>
+<div class="inset" id="inset" hidden><span id="insetLabel"></span></div>
+<div class="tag" id="tag" hidden></div>
+<button class="showbtn" id="btnShow" hidden>Show controls</button>
+<div class="hint" id="hint"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<section class="learn" id="learn" hidden aria-labelledby="learnTitle">
+  <div class="lhead"><h2 id="learnTitle">How it works</h2><button class="ibtn" id="learnClose" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <p class="lede">Every picture here is one tiny feedback loop, run millions of times. Here is the whole idea from the ground up, plus the tricks that make it fast.</p>
+
+  <h3>1. One rule, run in a loop</h3>
+  <p>Take a number <span class="m-i">z</span>, square it, add a constant <span class="m-i">c</span>, and feed the answer back in as the next <span class="m-i">z</span>. Start at <span class="m-i">z</span> = 0.</p>
+  <p class="eq"><i>z</i><sub><i>n</i>+1</sub> = <i>z</i><sub><i>n</i></sub><sup>2</sup> + <i>c</i></p>
+  <figure class="diagram">
+    <svg viewBox="0 0 470 200" role="img" aria-label="Block diagram. z goes into a squaring block, c is added, the result is tested against 2, and a one step delay feeds it back to the input as the next z.">
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="currentColor"/></marker></defs>
+      <g fill="none" stroke="currentColor" stroke-width="1.7">
+        <path d="M40 74H74" marker-end="url(#ah)"/>
+        <rect class="blk" x="76" y="50" width="92" height="48" rx="9"/>
+        <path d="M168 74H218" marker-end="url(#ah)"/>
+        <circle class="blk" cx="236" cy="74" r="17"/>
+        <path d="M236 18V55" marker-end="url(#ah)"/>
+        <path d="M253 74H336" marker-end="url(#ah)"/>
+        <rect class="blk" x="338" y="50" width="120" height="48" rx="9"/>
+        <path d="M296 74V164H40V80" marker-end="url(#ah)"/>
+        <rect class="dly" x="112" y="146" width="128" height="36" rx="8"/>
+      </g>
+      <circle cx="296" cy="74" r="3.5" fill="currentColor"/>
+      <text x="236" y="80" text-anchor="middle" style="font-size:22px">+</text>
+      <text class="mt" x="122" y="80" text-anchor="middle">z²</text>
+      <text class="mt" x="246" y="30">c</text>
+      <text class="mt" x="44" y="64">z<tspan font-size="12" dy="4">n</tspan></text>
+      <text class="mt" x="258" y="64">z<tspan font-size="12" dy="4">n+1</tspan></text>
+      <text x="398" y="79" text-anchor="middle">is |z| &gt; 2 ?</text>
+      <text x="398" y="122" text-anchor="middle" style="font-size:14px">yes: escaped, color it</text>
+      <text x="398" y="141" text-anchor="middle" style="font-size:14px">never: stable, black</text>
+      <text x="176" y="169" text-anchor="middle" style="font-size:14px">one-step delay</text>
+    </svg>
+  </figure>
+  <p>It is the same shape as any feedback loop on a block diagram: the signal goes through a block, gets something added, and a one-step delay hands it back to the input. (The fractal's <span class="m-i">z</span> is just a point on the complex plane. It is not the <span class="m-i">z</span> of the z-transform.)</p>
+
+  <h3>2. Every pixel is one experiment</h3>
+  <p>Each pixel's position on screen becomes its own <span class="m-i">c</span>. Run the loop, and only two things can happen. Either <span class="m-i">z</span> stays bounded forever: the loop is stable and the pixel goes black. Or it runs off to infinity: unstable, and the color says how many steps it took to escape.</p>
+  <p>Think of a mic in front of a speaker. Below some gain, the room rings for a moment and settles. Past it, the howl feeds on itself. The Mandelbrot set is the map of every setting that never howls.</p>
+  <div class="twin">
+    <table><caption>c = 0.2</caption><tbody>
+      <tr><td>z₀</td><td>0</td></tr><tr><td>z₁</td><td>0.2</td></tr><tr><td>z₂</td><td>0.24</td></tr><tr><td>z₃</td><td>0.2576</td></tr><tr><td>z₄</td><td>0.2664</td></tr><tr><td>z₈</td><td>0.2755</td></tr><tr class="end"><td>z∞</td><td>0.2764, settles</td></tr>
+    </tbody></table>
+    <table><caption>c = 0.3</caption><tbody>
+      <tr><td>z₀</td><td>0</td></tr><tr><td>z₁</td><td>0.3</td></tr><tr><td>z₂</td><td>0.39</td></tr><tr><td>z₃</td><td>0.4521</td></tr><tr><td>z₄</td><td>0.5044</td></tr><tr><td>z₁₁</td><td>1.376</td></tr><tr class="end"><td>z₁₂</td><td>2.193, gone</td></tr>
+    </tbody></table>
+  </div>
+  <p>A nudge of 0.1 flips the outcome. The tipping point is <span class="m-i">c</span> = 0.25, and that edge between stable and unstable is where all the detail lives.</p>
+
+  <h3>3. The shortcut: once past 2, it never comes back</h3>
+  <p>You never have to wait forever to call a point unstable. If |<span class="m-i">z</span>| &gt; 2 and |<span class="m-i">z</span>| ≥ |<span class="m-i">c</span>|, then</p>
+  <p class="eq">|<i>z</i><sup>2</sup> + <i>c</i>| ≥ |<i>z</i>|<sup>2</sup> − |<i>c</i>| ≥ |<i>z</i>|(|<i>z</i>| − 1) &gt; |<i>z</i>|</p>
+  <p>so each step lands farther out than the last. Programs test |<span class="m-i">z</span>| &gt; 2 and stop. This one waits until |<span class="m-i">z</span>| &gt; 1000 so the colors can blend smoothly, but the logic is the same. A second shortcut: a closed-form test spots the big heart-shaped region (the main cardioid) without iterating at all, which skips most of the black.</p>
+
+  <h3>4. Two maps of the same loop</h3>
+  <p><b>Set</b> (Mandelbrot): start every pixel at <span class="m-i">z</span> = 0 and let <span class="m-i">c</span> vary. It is a stability chart over every possible setting, like sweeping a gain and marking where a system goes unstable.</p>
+  <p><b>Julia</b>: freeze one <span class="m-i">c</span> and let the starting point vary instead. Now it is a map of initial conditions: which starting states settle and which run away. In controls language, a basin of attraction.</p>
+  <p>The two are tied together. If <span class="m-i">c</span> is inside the Mandelbrot set, its Julia set is one connected piece. Step outside and it shatters into dust. Turn on the orbit probe (O) to see both at once.</p>
+
+  <h3>5. Change the rule, get a new world</h3>
+  <p>Nothing above depended on squaring. Any rule <span class="m-i">z</span> → <span class="m-i">f</span>(<span class="m-i">z</span>) + <span class="m-i">c</span> works the same way:</p>
+  <ul>
+    <li><b>Mandelbrot:</b> <span class="m-i">z</span>² + <span class="m-i">c</span>.</li>
+    <li><b>Burning Ship:</b> takes the absolute value of both parts of <span class="m-i">z</span> before squaring, which folds the plane every step.</li>
+    <li><b>Tricorn:</b> squares the mirror image (the conjugate) of <span class="m-i">z</span>.</li>
+    <li><b>Multibrot:</b> <span class="m-i">z</span><sup>p</sup> + <span class="m-i">c</span>, which gives the set (p − 1)-fold symmetry.</li>
+  </ul>
+  <p>The recipe never changes: pick a rule, sweep <span class="m-i">c</span> for the stability map, sweep the start for the basin map, color by how fast things escape. That is the general form. These four are just four choices of <span class="m-i">f</span>.</p>
+
+  <h3>6. Where the colors come from</h3>
+  <ul>
+    <li><b>Smooth:</b> the escape count plus a fractional correction, <span class="m-i">n</span> + 1 − log₂(log |<span class="m-i">z</span>|), so bands blend instead of stepping.</li>
+    <li><b>Stripes:</b> the average of sin(angle of <span class="m-i">z</span>) along the whole orbit.</li>
+    <li><b>Rings</b> and <b>Stalks:</b> how close the orbit ever came to a circle, or to the axes (orbit traps). These light up the inside of the set too.</li>
+    <li><b>Neon:</b> an estimate of the distance to the set, in pixels, from the derivative d<span class="m-i">z</span>/d<span class="m-i">c</span>. Anything close glows.</li>
+    <li><b>Mosaic:</b> tiles by escape step and by the final angle of <span class="m-i">z</span>.</li>
+  </ul>
+  <p>Each style is a different measurement of the same loop. The palettes are cosine waves, color = a + b·cos(2π(ct + d)), and Flow slides t forward over time.</p>
+
+  <h3>7. How it zooms past 10<sup>30</sup></h3>
+  <p>Graphics cards compute in 32-bit floats, about 7 significant digits. Past roughly 100,000× zoom, neighboring pixels round to the same number and the picture turns into blocks.</p>
+  <p>The fix is perturbation. The CPU runs one reference point with exact integer math (JavaScript BigInt, well over 100 bits). Every pixel then tracks only its small difference δ from that reference:</p>
+  <p class="eq">δ<sub><i>n</i>+1</sub> = 2<i>Z</i><sub><i>n</i></sub>δ<sub><i>n</i></sub> + δ<sub><i>n</i></sub><sup>2</sup> + δ<i>c</i></p>
+  <p>Small numbers keep their precision in floating point because the exponent absorbs the size. It is like giving directions as "third house past the gas station" instead of full GPS coordinates: the gas station is pinned exactly, and the short offset is easy to get right.</p>
+  <p>When a pixel's orbit drifts closer to 0 than to the reference, it restarts against the beginning of the reference orbit (rebasing). That one rule keeps the image free of glitches.</p>
+
+  <h3>8. Try this</h3>
+  <ol>
+    <li>Turn on the orbit probe and hover inside the big heart shape. The path spirals into one point. Move into the round bulb on its left: now it flips between two points forever.</li>
+    <li>Hover just outside the edge and watch the path wind outward and leave.</li>
+    <li>Pick Seahorse Deep in Places and let it fly.</li>
+    <li>Probe a point on the edge, press J for its Julia set, then go back and try a point just outside.</li>
+    <li>Set Kaleidoscope to 6 and pan slowly.</li>
+  </ol>
+
+  <h3>Keys</h3>
+  <table class="keys"><tbody>
+    <tr><td>Drag</td><td>Move</td></tr>
+    <tr><td>Scroll or pinch</td><td>Zoom</td></tr>
+    <tr><td>Double-click</td><td>Zoom in 4× (Shift: out)</td></tr>
+    <tr><td>O</td><td>Orbit probe</td></tr>
+    <tr><td>J</td><td>Switch between Set and Julia</td></tr>
+    <tr><td>D</td><td>Dive</td></tr>
+    <tr><td>1 to 6, [ and ]</td><td>Color style, palette</td></tr>
+    <tr><td>Space</td><td>Pause the color flow</td></tr>
+    <tr><td>H, S, R</td><td>Hide controls, save PNG, reset</td></tr>
+    <tr><td>Arrows, + and −</td><td>Move and zoom</td></tr>
+  </tbody></table>
+  <p class="credit">Techniques: cosine palettes after Inigo Quilez, stripe average coloring after Jussi Härkönen, perturbation rebasing after Zhuoran. Built with WebGL2 and no libraries.</p>
+</section>
+
+<div class="fatal" id="fatal" hidden><div><h2>This browser can't draw it</h2><p id="fatalMsg"></p></div></div>
+
+<script>
+{
+'use strict';
+const ART = !!window.__FX_ARTIFACT__;
+const $ = s => document.querySelector(s);
+const cv = $('#gl'), ov = $('#ov'), octx = ov.getContext('2d');
+const fatal = m => { $('#fatal').hidden = false; $('#fatalMsg').textContent = m; };
+
+const run = gl => {
+  /* ---------------- data ---------------- */
+  const BAIL = 1e6, LOGR = 0.5 * Math.log(BAIL), MAXPX = 3.2e6;
+  const FM = {
+    mandel:  { name: 'Mandelbrot',   rule: '<i>z</i> → <i>z</i><sup>2</sup> + <i>c</i>', ys: 1,  fit: [-0.65, 0, 3.0, 2.5], jfit: [0, 0, 3.4, 3.0] },
+    ship:    { name: 'Burning Ship', rule: '<i>z</i> → (|<i>x</i>| + <i>i</i>|<i>y</i>|)<sup>2</sup> + <i>c</i>', ys: -1, fit: [-0.4, -0.55, 3.7, 2.6], jfit: [0, 0, 3.6, 3.2] },
+    tricorn: { name: 'Tricorn',      rule: '<i>z</i> → <i>z̄</i><sup>2</sup> + <i>c</i>', ys: 1,  fit: [-0.3, 0, 3.9, 3.5], jfit: [0, 0, 3.6, 3.4] },
+    multi:   { name: 'Multibrot',    rule: '<i>z</i> → <i>z</i><sup><i>p</i></sup> + <i>c</i>', ys: 1,  fit: [0, 0, 3.0, 3.0], jfit: [0, 0, 3.2, 3.2] },
+  };
+  const PALS = [
+    { name: 'Tie-dye',     a: [.5, .5, .5],   b: [.5, .5, .5],   c: [1, 1, 1],      d: [0, .33, .67] },
+    { name: 'Neon',        a: [.5, .5, .5],   b: [.5, .5, .5],   c: [1, 1, .5],     d: [.8, .9, .3] },
+    { name: 'Ember',       a: [.5, .5, .5],   b: [.5, .5, .5],   c: [1, .7, .4],    d: [0, .15, .2] },
+    { name: 'Electric',    a: [.5, .5, .5],   b: [.5, .5, .5],   c: [2, 1, 0],      d: [.5, .2, .25] },
+    { name: 'Lagoon',      a: [.3, .55, .6],  b: [.35, .4, .4],  c: [1, 1, 1],      d: [.55, .6, .65] },
+    { name: 'Ultraviolet', a: [.55, .4, .7],  b: [.45, .4, .3],  c: [1, 1, 1],      d: [.1, .35, .55] },
+    { name: 'Gold leaf',   a: [.55, .42, .25], b: [.45, .38, .25], c: [1, 1, 1],    d: [0, .06, .14] },
+  ];
+  const PLACES = [
+    { name: 'Whole set', f: 'mandel', fit: true },
+    { name: 'Seahorse Valley', f: 'mandel', x: '-0.7445', y: '0.1215', w: 0.034 },
+    { name: 'Seahorse Deep', f: 'mandel', x: '-0.743643887037158870778064543493642575047609962', y: '0.131825904205312292821097354874767265262988599', w: 1.2e-14, it: 4, look: { s: 0, p: 3, d: 0.12 } },
+    { name: 'Spiral Forever', f: 'mandel', x: '-0.1010963638456221610257854457386225654638', y: '0.9562865108091415007710960577299774358098', w: 1e-28, look: { s: 5, p: 1 } },
+    { name: 'Elephant Valley', f: 'mandel', x: '0.2855', y: '0.0115', w: 0.032 },
+    { name: 'Triple Spiral', f: 'mandel', x: '-0.0881', y: '0.6545', w: 0.022 },
+    { name: 'Antenna Mini', f: 'mandel', x: '-1.7549', y: '0', w: 0.042 },
+    { name: 'Mandala', f: 'mandel', x: '-0.1011', y: '0.9563', w: 0.03, look: { s: 0, k: 10, kr: 1.9 } },
+    { name: 'The Armada', f: 'ship', x: '-1.7625', y: '-0.028', w: 0.075 },
+    { name: 'Douady Rabbit', f: 'mandel', julia: [-0.123, 0.745] },
+    { name: 'Dragon', f: 'mandel', julia: [-0.8, 0.156] },
+    { name: 'Galaxy', f: 'mandel', julia: [0.285, 0.01] },
+  ];
+
+  /* ---------------- BigInt fixed point: 256 fraction bits ---------------- */
+  const FB = 256n, ONE = 2 ** 256;
+  const toBig = x => BigInt(Math.round(x * ONE));
+  const bigNum = X => Number(X) / ONE;
+  const mulBig = (X, k) => (X * BigInt(Math.round(k * 2 ** 40))) >> 40n;
+  const bigToDec = (X, d) => {
+    const neg = X < 0n; if (neg) X = -X;
+    const ip = X >> FB, fp = X & ((1n << FB) - 1n);
+    const fd = ((fp * 10n ** BigInt(d)) >> FB).toString().padStart(d, '0').replace(/0+$/, '');
+    return (neg ? '-' : '') + ip.toString() + (fd ? '.' + fd : '');
+  };
+  const decToBig = s => {
+    const m = /^\s*([+-]?)(\d*)(?:\.(\d*))?\s*$/.exec(String(s));
+    if (!m || (!m[2] && !m[3])) { const v = parseFloat(s); return isFinite(v) ? toBig(v) : 0n; }
+    const fr = m[3] || '', ten = 10n ** BigInt(fr.length);
+    const v = ((BigInt(m[2] || '0') * ten + BigInt(fr || '0')) << FB) / ten;
+    return m[1] === '-' ? -v : v;
+  };
+
+  /* ---------------- state ---------------- */
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S = { f: 'mandel', julia: false, jc: [-0.8, 0.156], power: 3, style: 1, pal: 0, density: 1, flow: reduced ? 0 : 0.7,
+              kal: 1, kalRot: 0, iterMul: 1, probe: false, morph: false, cx: 0n, cy: 0n, scale: 0.004 };
+  const saved = {};
+  let cssW = 1, cssH = 1, Wd = 1, Hd = 1, RSc = 1;
+
+  /* ---------------- GL setup ---------------- */
+  const HDR = '#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\n';
+  const VSRC = '#version 300 es\nvoid main(){ vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2)); gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0); }';
+  const COMMON = `
+uniform float uFold, uFoldRot;
+vec2 cmul(vec2 a, vec2 b){ return vec2(a.x*b.x - a.y*b.y, a.x*b.y + a.y*b.x); }
+vec2 foldK(vec2 p){
+  if (uFold < 1.5 || dot(p, p) < 1e-12) return p;
+  float seg = 6.2831853 / uFold;
+  float a = abs(mod(atan(p.y, p.x), seg) - 0.5*seg) + uFoldRot;
+  return length(p) * vec2(cos(a), sin(a));
+}
+uniform vec2 uView, uC;
+uniform float uF, uScale, uYSign, uBail, uLogR, uLogP, uPower, uStripe;
+uniform int uMaxIter, uJulia, uCardioid;
+layout(location = 0) out vec4 o0;
+layout(location = 1) out vec4 o1;
+`;
+  const CARD = `
+  if (uCardioid == 1) {
+    float q = (c.x - 0.25)*(c.x - 0.25) + c.y*c.y;
+    if (q*(q + c.x - 0.25) <= 0.25*c.y*c.y || (c.x + 1.0)*(c.x + 1.0) + c.y*c.y <= 0.0625) iters = min(iters, 96);
+  }`;
+  const VARS = `
+  float ringMin = 1e9, ringIt = 0.0, crossMin = 1e9, crossIt = 0.0, sum = 0.0, last = 0.0;
+  int n = 0; bool esc = false;`;
+  const TRAP = `
+    n = i + 1;
+    r2 = dot(z, z);
+    float t1 = abs(sqrt(r2) - 1.0); if (t1 < ringMin) { ringMin = t1; ringIt = float(n); }
+    float t2 = min(abs(z.x), abs(z.y)); if (t2 < crossMin) { crossMin = t2; crossIt = float(n); }
+    if (r2 > uBail) { esc = true; break; }
+    last = 0.5 + 0.5*sin(uStripe*atan(z.y, z.x));
+    sum += last;`;
+  const OUT = den => `
+  float ang = atan(z.y, z.x);
+  if (esc) {
+    float lz = 0.5*log(r2);
+    float fr = clamp(1.0 + log(uLogR/lz)/uLogP, 0.0, 1.0);
+    float cnt = float(n - 1);
+    float avg = cnt > 0.0 ? sum/cnt : 0.0;
+    float prv = cnt > 1.0 ? (sum - last)/(cnt - 1.0) : avg;
+    o0 = vec4(max(float(n) - 1.0 + fr, 0.0), mix(prv, avg, fr), ang, sqrt(r2)*lz/max(${den}, 1e-30));
+  } else {
+    o0 = vec4(-1.0, 0.0, ang, 0.0);
+  }
+  o1 = vec4(ringMin, ringIt, crossMin, crossIt);`;
+  const STEP = {
+    mandel:  'z = vec2(z.x*z.x - z.y*z.y, 2.0*z.x*z.y) + c;',
+    ship:    'z = abs(z); z = vec2(z.x*z.x - z.y*z.y, 2.0*z.x*z.y) + c;',
+    tricorn: 'z = vec2(z.x*z.x - z.y*z.y, -2.0*z.x*z.y) + c;',
+    multi:   'if (r > 0.0) { float th = atan(z.y, z.x)*uPower; z = pow(r, uPower)*vec2(cos(th), sin(th)) + c; } else { z = c; }',
+  };
+  const DERV = { mandel: '2.0*r', ship: '2.0*r', tricorn: '2.0*r', multi: 'uPower*pow(max(r, 1e-12), uPower - 1.0)' };
+  const stdFS = f => HDR + COMMON + `
+uniform vec2 uCenter, uCenterLo;
+void main(){
+  vec2 p = foldK(gl_FragCoord.xy*uF - 0.5*uView);
+  vec2 pos = uCenter + (uCenterLo + vec2(p.x, p.y*uYSign)*uScale);
+  vec2 z, c; float der, dadd;
+  if (uJulia == 1) { z = pos; c = uC; der = 1.0; dadd = 0.0; } else { z = vec2(0.0); c = pos; der = 0.0; dadd = 1.0; }
+  int iters = uMaxIter;
+  ${f === 'mandel' ? CARD : ''}
+  ${VARS}
+  float r2 = dot(z, z);
+  for (int i = 0; i < iters; i++) {
+    float r = sqrt(r2);
+    der = min(${DERV[f]}*der + dadd, 1e30);
+    ${STEP[f]}
+    ${TRAP}
+  }
+  ${OUT('der*uScale')}
+}`;
+  const pertFS = HDR + COMMON + `
+uniform sampler2D uRef;
+uniform int uRefLen;
+uniform vec2 uDc0, uRefC;
+void main(){
+  vec2 p = foldK(gl_FragCoord.xy*uF - 0.5*uView);
+  vec2 dc = uDc0 + vec2(p.x, p.y*uYSign)*uScale;
+  vec2 c = uRefC + dc;
+  int iters = uMaxIter;
+  ${CARD}
+  ${VARS}
+  vec2 dz = vec2(0.0), Zm = vec2(0.0), z = vec2(0.0), der = vec2(0.0);
+  int m = 0;
+  float r2 = 0.0;
+  for (int i = 0; i < iters; i++) {
+    der = 2.0*cmul(z, der) + vec2(uScale, 0.0);
+    dz = 2.0*cmul(Zm, dz) + cmul(dz, dz) + dc;
+    m++;
+    Zm = texelFetch(uRef, ivec2(m & 4095, m >> 12), 0).xy;
+    z = Zm + dz;
+    ${TRAP}
+    if (r2 < dot(dz, dz) || m >= uRefLen) { dz = z; m = 0; Zm = vec2(0.0); }
+  }
+  ${OUT('length(der)')}
+}`;
+  const PAL_GLSL = 'uniform vec3 uPa, uPb, uPc, uPd;\nvec3 pal(float t){ return clamp(uPa + uPb*cos(6.2831853*(uPc*t + uPd)), 0.0, 1.0); }\n';
+  const colorFS = HDR + PAL_GLSL + `
+uniform sampler2D uA0, uA1, uB0, uB1;
+uniform vec2 uView, uASize, uBSize, uAO, uBO;
+uniform float uAK, uBK, uAF, uBF, uALo, uAHi, uT, uD, uRS;
+uniform int uAMode, uBOk, uStyle;
+out vec4 frag;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233)))*43758.5453); }
+bool getA(out vec4 a, out vec4 b){
+  vec2 q = ((gl_FragCoord.xy - 0.5*uView)*uAK + uAO + 0.5*uView)/uAF;
+  if (q.x < 0.0 || q.x >= uASize.x || q.y < uALo || q.y >= uAHi) return false;
+  ivec2 t = ivec2(q); a = texelFetch(uA0, t, 0); b = texelFetch(uA1, t, 0); return true;
+}
+bool getB(out vec4 a, out vec4 b){
+  vec2 q = ((gl_FragCoord.xy - 0.5*uView)*uBK + uBO + 0.5*uView)/uBF;
+  if (q.x < 0.0 || q.y < 0.0 || q.x >= uBSize.x || q.y >= uBSize.y) return false;
+  ivec2 t = ivec2(q); a = texelFetch(uB0, t, 0); b = texelFetch(uB1, t, 0); return true;
+}
+float tmu(float mu){ return mu*0.025 + log2(mu + 1.0)*0.55; }
+vec3 shade(vec4 d0, vec4 d1){
+  float mu = d0.x; bool ins = mu < 0.0; float D = uD, T = uT;
+  if (uStyle == 0) return ins ? vec3(0.0) : pal(tmu(mu)*D + T);
+  if (uStyle == 1) { if (ins) return vec3(0.0); float s = d0.y; return pal(mu*D*0.012 + s*0.45 + T)*(0.2 + 0.8*s); }
+  if (uStyle == 2) { float g = exp(-d1.x*9.0); return pal(d1.y*D*0.045 + d1.x*0.5 + T)*(0.05 + 0.95*g); }
+  if (uStyle == 3) { float g = 1.0/(1.0 + d1.z*38.0); return pal(d1.w*D*0.045 - log(d1.z + 1e-4)*0.06 + T)*pow(g, 0.55); }
+  if (uStyle == 4) { if (ins) return vec3(0.0); float de = d0.w/uRS; return pal(tmu(mu)*D + T)*(exp(-de*0.9) + 0.42*exp(-de*0.07)); }
+  if (ins) return vec3(0.0);
+  float k = (d0.z/6.2831853 + 0.5)*8.0; float fa = fract(k); float fm = fract(mu);
+  float edge = smoothstep(0.0, 0.08, fm)*smoothstep(0.0, 0.05, fa)*smoothstep(0.0, 0.05, 1.0 - fa);
+  return pal(floor(mu)*0.11*D + floor(k)*0.125 + T)*(0.45 + 0.55*fm)*(0.16 + 0.84*edge);
+}
+void main(){
+  vec4 a = vec4(0.0), b = vec4(0.0); bool ok = false;
+  if (uAMode == 1) ok = getA(a, b);
+  if (!ok && uBOk == 1) ok = getB(a, b);
+  if (!ok && uAMode == 2) ok = getA(a, b);
+  if (!ok) { frag = vec4(0.024, 0.02, 0.035, 1.0); return; }
+  vec3 col = shade(a, b) + (hash(gl_FragCoord.xy) - 0.5)/255.0;
+  frag = vec4(col, 1.0);
+}`;
+  const insetFS = f => HDR + PAL_GLSL + `
+uniform vec2 uOrigin, uC, uFitC;
+uniform float uSize, uFitW, uYSign, uPower, uT;
+uniform int uMode, uIter;
+out vec4 frag;
+void main(){
+  vec2 uv = (gl_FragCoord.xy - uOrigin)/uSize - 0.5;
+  vec2 pos = uFitC + vec2(uv.x, uv.y*uYSign)*uFitW;
+  vec2 z, c;
+  if (uMode == 1) { z = pos; c = uC; } else { z = vec2(0.0); c = pos; }
+  float r2 = dot(z, z); int n = 0; bool esc = false;
+  for (int i = 0; i < uIter; i++) {
+    float r = sqrt(r2);
+    ${STEP[f]}
+    n = i + 1; r2 = dot(z, z);
+    if (r2 > 1e4) { esc = true; break; }
+  }
+  vec3 col = vec3(0.0);
+  if (esc) col = pal((float(n) - log2(max(0.5*log(r2), 1e-6)))*0.05 + uT);
+  if (uMode == 0) {
+    vec2 mp = uOrigin + (vec2(uC.x - uFitC.x, (uC.y - uFitC.y)*uYSign)/uFitW + 0.5)*uSize;
+    float d = abs(length(gl_FragCoord.xy - mp) - uSize*0.028);
+    col = mix(col, vec3(1.0), clamp(1.6 - d, 0.0, 1.0));
+  }
+  frag = vec4(col, 1.0);
+}`;
+
+  const vs = gl.createShader(gl.VERTEX_SHADER); gl.shaderSource(vs, VSRC); gl.compileShader(vs);
+  const PROG = {};
+  const build = src => {
+    const fs = gl.createShader(gl.FRAGMENT_SHADER); gl.shaderSource(fs, src); gl.compileShader(fs);
+    if (!gl.getShaderParameter(fs, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(fs));
+    const p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+    const u = {}, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+    for (let i = 0; i < n; i++) { const nm = gl.getActiveUniform(p, i).name; u[nm] = gl.getUniformLocation(p, nm); }
+    return { p, u };
+  };
+  const prog = k => PROG[k] || (PROG[k] = build(k === 'color' ? colorFS : k === 'pert' ? pertFS : k.startsWith('in:') ? insetFS(k.slice(3)) : stdFS(k.slice(4))));
+  const U = (P, n) => P.u[n] ?? null;
+  const u1f = (P, n, a) => gl.uniform1f(U(P, n), a);
+  const u2f = (P, n, a, b) => gl.uniform2f(U(P, n), a, b);
+  const u3f = (P, n, v) => gl.uniform3f(U(P, n), v[0], v[1], v[2]);
+  const u1i = (P, n, a) => gl.uniform1i(U(P, n), a);
+  const vao = gl.createVertexArray();
+  const tri = () => { gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+
+  let fmt1 = gl.RGBA16F;
+  const mkTex = (w, h, f) => {
+    const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, f, w, h);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return t;
+  };
+  const mkTarget = (w, h) => {
+    const t0 = mkTex(w, h, gl.RGBA32F), t1 = mkTex(w, h, fmt1), fb = gl.createFramebuffer();
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t0, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, t1, 0);
+    gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]);
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    if (!ok) {
+      gl.deleteTexture(t0); gl.deleteTexture(t1); gl.deleteFramebuffer(fb);
+      if (fmt1 !== gl.RGBA32F) { fmt1 = gl.RGBA32F; return mkTarget(w, h); }
+      throw new Error('float framebuffer incomplete');
+    }
+    return { t0, t1, fb, w, h };
+  };
+  const dropTarget = T => { if (T) { gl.deleteTexture(T.t0); gl.deleteTexture(T.t1); gl.deleteFramebuffer(T.fb); } };
+  const TG = { full: null, prev: null };
+
+  const REF = { ok: false, tex: gl.createTexture(), cx: 0n, cy: 0n, cfx: 0, cfy: 0, big: false, P: 0, len: 0, mi: 0 };
+  gl.bindTexture(gl.TEXTURE_2D, REF.tex);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, 4096, 1, 0, gl.RG, gl.FLOAT, new Float32Array(8192));
+
+  /* ---------------- render bookkeeping ---------------- */
+  const R = { gen: 0, needPrev: true, prevOk: false, prevView: null, prevF: 4, fullView: null, fullUsable: false, lo: 0, hi: 0, fullDone: false,
+              rows: 24, lastChange: 0, saveAfter: false };
+  const G = { fence: null, t: 0, kind: '' };
+  let dirty = 2;
+  const changed = kind => { dirty = Math.max(dirty, kind === 'hard' ? 2 : 1); };
+
+  const usesRef = () => S.f === 'mandel' && !S.julia;
+  const ys = () => FM[S.f].ys;
+  const maxIter = () => {
+    const dec = Math.max(0, Math.log10(3.5 / (S.scale * cssW)));
+    const base = S.julia ? 240 : 150;
+    return Math.max(24, Math.min(60000, Math.round((base + 95 * Math.pow(dec, 1.3)) * S.iterMul)));
+  };
+  const floorScale = () => usesRef() ? 4e-34 * RSc : 2.2e-7 * RSc * Math.max(1, Math.abs(bigNum(S.cx)), Math.abs(bigNum(S.cy)));
+  const clampScale = s => Math.min(0.06, Math.max(floorScale(), s));
+  const snap = () => ({ cx: S.cx, cy: S.cy, sd: S.scale / RSc, W: Wd, H: Hd, ys: ys(), mi: maxIter(), gen: R.gen });
+
+  const ensureRef = v => {
+    const big = v.sd < 1e-13;
+    const need = big ? Math.min(236, Math.ceil(-Math.log2(v.sd)) + 36) : 0;
+    let redo = !REF.ok;
+    if (!redo) {
+      const span = v.sd * Math.max(v.W, v.H);
+      if (Math.max(Math.abs(bigNum(v.cx - REF.cx)), Math.abs(bigNum(v.cy - REF.cy))) > 1.2 * span) redo = true;
+      else if (big && (!REF.big || REF.P < need)) redo = true;
+      else if (v.mi > REF.mi && REF.len >= REF.mi) redo = true;
+    }
+    if (!redo) return;
+    const mi = Math.ceil(v.mi * 1.3) + 100, out = new Float32Array((mi + 1) * 2);
+    let len = 0;
+    if (!big) {
+      const cr = bigNum(v.cx), ci = bigNum(v.cy);
+      let zr = 0, zi = 0;
+      while (len < mi) {
+        const t = zr * zr - zi * zi + cr; zi = 2 * zr * zi + ci; zr = t; len++;
+        out[2 * len] = zr; out[2 * len + 1] = zi;
+        if (zr * zr + zi * zi > BAIL) break;
+      }
+      Object.assign(REF, { cx: toBig(cr), cy: toBig(ci), cfx: cr, cfy: ci, big: false, P: 53 });
+    } else {
+      const P = need + 16, sh = FB - BigInt(P), Pn = BigInt(P), P1 = Pn - 1n, den = 2 ** P;
+      const cr = v.cx >> sh, ci = v.cy >> sh;
+      let zr = 0n, zi = 0n;
+      while (len < mi) {
+        const a = (zr * zr) >> Pn, b = (zi * zi) >> Pn, ab = (zr * zi) >> P1;
+        zr = a - b + cr; zi = ab + ci; len++;
+        const fr = Number(zr) / den, fi = Number(zi) / den;
+        out[2 * len] = fr; out[2 * len + 1] = fi;
+        if (fr * fr + fi * fi > BAIL) break;
+      }
+      const X = cr << sh, Y = ci << sh;
+      Object.assign(REF, { cx: X, cy: Y, cfx: bigNum(X), cfy: bigNum(Y), big: true, P });
+    }
+    REF.len = len; REF.mi = mi; REF.ok = true;
+    const rows = Math.ceil((len + 1) / 4096), data = new Float32Array(4096 * rows * 2);
+    data.set(out.subarray(0, (len + 1) * 2));
+    gl.bindTexture(gl.TEXTURE_2D, REF.tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG32F, 4096, rows, 0, gl.RG, gl.FLOAT, data);
+  };
+
+  const compute = (T, f, y0, y1, v) => {
+    const pert = usesRef(), P = prog(pert ? 'pert' : 'std:' + S.f);
+    gl.useProgram(P.p);
+    u2f(P, 'uView', v.W, v.H); u1f(P, 'uF', f); u1f(P, 'uScale', v.sd); u1f(P, 'uYSign', v.ys);
+    u1i(P, 'uMaxIter', v.mi); u1f(P, 'uBail', BAIL); u1f(P, 'uLogR', LOGR);
+    u1f(P, 'uLogP', Math.log(S.f === 'multi' ? S.power : 2)); u1f(P, 'uPower', S.power);
+    u1i(P, 'uJulia', S.julia ? 1 : 0); u2f(P, 'uC', S.jc[0], S.jc[1]);
+    u1f(P, 'uFold', S.kal); u1f(P, 'uFoldRot', S.kalRot); u1f(P, 'uStripe', 6);
+    u1i(P, 'uCardioid', S.f === 'mandel' && !S.julia && v.sd * v.W > 1e-4 ? 1 : 0);
+    if (pert) {
+      u2f(P, 'uDc0', bigNum(v.cx - REF.cx), bigNum(v.cy - REF.cy)); u2f(P, 'uRefC', REF.cfx, REF.cfy); u1i(P, 'uRefLen', REF.len);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, REF.tex); u1i(P, 'uRef', 0);
+    } else {
+      const x = bigNum(v.cx), y = bigNum(v.cy), hx = Math.fround(x), hy = Math.fround(y);
+      u2f(P, 'uCenter', hx, hy); u2f(P, 'uCenterLo', x - hx, y - hy);
+    }
+    const w = Math.ceil(v.W / f), h = Math.ceil(v.H / f);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, T.fb); gl.viewport(0, 0, w, h);
+    gl.enable(gl.SCISSOR_TEST); gl.scissor(0, y0, w, Math.max(0, Math.min(h, y1) - y0)); tri(); gl.disable(gl.SCISSOR_TEST);
+    return [w, h];
+  };
+
+  const fence = kind => { G.fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); G.t = performance.now(); G.kind = kind; gl.flush(); };
+  const gpuIdle = () => {
+    if (!G.fence) return true;
+    if (gl.getSyncParameter(G.fence, gl.SYNC_STATUS) !== gl.SIGNALED) return false;
+    gl.deleteSync(G.fence); G.fence = null;
+    const el = performance.now() - G.t;
+    if (G.kind === 'prev') R.prevF = el < 22 ? Math.max(2, R.prevF / 1.12) : el > 40 ? Math.min(16, R.prevF * Math.min(4, Math.sqrt(el / 18))) : R.prevF;
+    else if (G.kind === 'full') R.rows = el < 22 ? Math.min(R.rows * 1.5, 4096) : el > 40 ? Math.max(2, R.rows * Math.max(0.15, 18 / el)) : R.rows;
+    return true;
+  };
+
+  const renderPreview = () => {
+    const v = snap(); if (usesRef()) ensureRef(v);
+    const f = R.prevF, [w, h] = compute(TG.prev, f, 0, 1e9, v);
+    R.prevView = Object.assign(v, { f, w, h }); R.prevOk = true; R.needPrev = false;
+    fence('prev');
+  };
+  const renderStrip = () => {
+    if (!R.fullView || R.fullView.gen !== R.gen) {
+      const v = snap(); if (usesRef()) ensureRef(v);
+      R.fullView = v; R.lo = R.hi = Math.floor(v.H / 2); R.fullUsable = true;
+    }
+    const v = R.fullView, half = Math.ceil(Math.max(4, R.rows) / 2);
+    const a = Math.max(0, R.lo - half), b = Math.min(v.H, R.hi + half);
+    if (a < R.lo) compute(TG.full, 1, a, R.lo, v);
+    if (b > R.hi) compute(TG.full, 1, R.hi, b, v);
+    R.lo = a; R.hi = b; R.fullDone = a === 0 && b === v.H;
+    fence('full');
+  };
+  const renderAllNow = () => { // synchronous full render, used by tests
+    if (dirty) { R.gen++; if (dirty === 2) { R.prevOk = false; R.fullUsable = false; } dirty = 0; updateReadout(); }
+    const v = snap(); if (usesRef()) ensureRef(v);
+    R.fullView = v; R.fullUsable = true; compute(TG.full, 1, 0, v.H, v); R.lo = 0; R.hi = v.H; R.fullDone = true;
+    const pf = R.prevF, [w, h] = compute(TG.prev, pf, 0, 1e9, v); R.prevView = Object.assign(snap(), { f: pf, w, h }); R.prevOk = true; R.needPrev = false;
+    drawAll(performance.now()); gl.finish();
+  };
+
+  const xf = v => { const sd = S.scale / RSc; return [sd / v.sd, bigNum(S.cx - v.cx) / v.sd, v.ys * bigNum(S.cy - v.cy) / v.sd]; };
+  const palNow = () => PALS[S.pal];
+  const setPal = P => { const p = palNow(); u3f(P, 'uPa', p.a); u3f(P, 'uPb', p.b); u3f(P, 'uPc', p.c); u3f(P, 'uPd', p.d); };
+  let flowT = 0;
+  const drawColor = () => {
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, Wd, Hd);
+    const P = prog('color'); gl.useProgram(P.p);
+    [TG.full.t0, TG.full.t1, TG.prev.t0, TG.prev.t1].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); });
+    u1i(P, 'uA0', 0); u1i(P, 'uA1', 1); u1i(P, 'uB0', 2); u1i(P, 'uB1', 3);
+    u2f(P, 'uView', Wd, Hd);
+    let am = 0;
+    if (R.fullView && R.fullUsable) {
+      am = R.fullView.gen === R.gen ? 1 : 2;
+      const x = xf(R.fullView); u1f(P, 'uAK', x[0]); u2f(P, 'uAO', x[1], x[2]); u1f(P, 'uAF', 1);
+      u2f(P, 'uASize', R.fullView.W, R.fullView.H); u1f(P, 'uALo', R.lo); u1f(P, 'uAHi', R.hi);
+    }
+    u1i(P, 'uAMode', am);
+    if (R.prevOk && R.prevView) {
+      const x = xf(R.prevView); u1f(P, 'uBK', x[0]); u2f(P, 'uBO', x[1], x[2]); u1f(P, 'uBF', R.prevView.f);
+      u2f(P, 'uBSize', R.prevView.w, R.prevView.h); u1i(P, 'uBOk', 1);
+    } else u1i(P, 'uBOk', 0);
+    setPal(P); u1i(P, 'uStyle', S.style); u1f(P, 'uT', flowT); u1f(P, 'uD', S.density); u1f(P, 'uRS', RSc);
+    tri();
+  };
+
+  /* ---------------- probe, inset, orbit ---------------- */
+  const probe = { on: false, sx: 0, sy: 0, c: [0, 0], info: null };
+  const screenToC = (sx, sy) => {
+    let px = (sx - cssW / 2) * RSc, py = (cssH / 2 - sy) * RSc;
+    if (S.kal > 1.5 && px * px + py * py > 1e-12) {
+      const seg = 2 * Math.PI / S.kal; let a = ((Math.atan2(py, px) % seg) + seg) % seg;
+      a = Math.abs(a - seg / 2) + S.kalRot;
+      const r = Math.hypot(px, py); px = r * Math.cos(a); py = r * Math.sin(a);
+    }
+    const sd = S.scale / RSc;
+    return [bigNum(S.cx) + px * sd, bigNum(S.cy) + py * ys() * sd];
+  };
+  const cToScreen = (x, y) => [cssW / 2 + (x - bigNum(S.cx)) / S.scale, cssH / 2 - (y - bigNum(S.cy)) * ys() / S.scale];
+  const stepJS = (zx, zy, cx, cy) => {
+    switch (S.f) {
+      case 'ship': { const ax = Math.abs(zx), ay = Math.abs(zy); return [ax * ax - ay * ay + cx, 2 * ax * ay + cy]; }
+      case 'tricorn': return [zx * zx - zy * zy + cx, -2 * zx * zy + cy];
+      case 'multi': { const r = Math.hypot(zx, zy); if (!r) return [cx, cy]; const th = Math.atan2(zy, zx) * S.power, rp = Math.pow(r, S.power); return [rp * Math.cos(th) + cx, rp * Math.sin(th) + cy]; }
+      default: return [zx * zx - zy * zy + cx, 2 * zx * zy + cy];
+    }
+  };
+  const orbitOf = (zx, zy, cx, cy) => {
+    const pts = [[zx, zy]], N = 2000;
+    for (let n = 1; n <= N; n++) {
+      [zx, zy] = stepJS(zx, zy, cx, cy); pts.push([zx, zy]);
+      if (zx * zx + zy * zy > 4) return { pts, esc: n };
+    }
+    const zN = pts[N];
+    for (let p = 1; p <= 96; p++) {
+      const q = pts[N - p];
+      if (Math.hypot(q[0] - zN[0], q[1] - zN[1]) < 1e-7 * Math.max(1, Math.hypot(zN[0], zN[1]))) return { pts, period: p };
+    }
+    return { pts };
+  };
+  const fmtC = (x, y, d = 4) => `${x < 0 ? '−' : ''}${Math.abs(x).toFixed(d)} ${y < 0 ? '−' : '+'} ${Math.abs(y).toFixed(d)}i`;
+  const setProbe = (sx, sy) => {
+    probe.on = true; probe.sx = sx; probe.sy = sy; probe.c = screenToC(sx, sy);
+    const [x, y] = probe.c;
+    probe.info = S.julia ? orbitOf(x, y, S.jc[0], S.jc[1]) : orbitOf(0, 0, x, y);
+    updateProbeUI();
+  };
+  const updateProbeUI = () => {
+    const tag = $('#tag'), inset = $('#inset');
+    const show = S.probe && probe.on;
+    tag.hidden = !show; inset.hidden = !S.probe || (!probe.on && !S.julia);
+    if (!show) { octx.clearRect(0, 0, ov.width, ov.height); return; }
+    const I = probe.info, who = S.julia ? 'This start' : 'This c';
+    const verdict = I.esc ? `<b>Unstable.</b> Escapes after ${I.esc} step${I.esc > 1 ? 's' : ''}`
+      : I.period === 1 ? '<b>Stable.</b> Settles to one point'
+      : I.period ? `<b>Stable.</b> Settles into a ${I.period}-cycle`
+      : '<b>Bounded</b> after 2,000 steps';
+    tag.innerHTML = `${verdict}<br><span class="m">${who} = ${fmtC(probe.c[0], probe.c[1])}</span>`;
+    const tw = tag.offsetWidth, th = tag.offsetHeight;
+    let tx = probe.sx + 16, ty = probe.sy + 16;
+    if (tx + tw > cssW - 8) tx = probe.sx - tw - 16;
+    if (ty + th > cssH - 8) ty = probe.sy - th - 16;
+    tag.style.transform = `translate(${Math.max(8, tx)}px, ${Math.max(8, ty)}px)`; tag.style.left = '0'; tag.style.top = '0';
+    $('#insetLabel').textContent = S.julia ? `Where c sits in the ${FM[S.f].name} set` : 'Julia set for this c';
+    drawOrbit();
+  };
+  const drawOrbit = () => {
+    octx.setTransform(1, 0, 0, 1, 0, 0); octx.clearRect(0, 0, ov.width, ov.height);
+    if (!(S.probe && probe.on) || S.scale < 2e-7) return;
+    octx.setTransform(RSc, 0, 0, RSc, 0, 0);
+    const I = probe.info, pts = I.pts.slice(0, Math.min(I.pts.length, I.esc ? I.esc + 1 : 220)).map(p => cToScreen(p[0], p[1]));
+    const acc = getComputedStyle(document.documentElement).getPropertyValue('--a3').trim() || '#fff';
+    octx.lineJoin = 'round'; octx.lineWidth = 1.6;
+    for (let i = 1; i < pts.length; i++) {
+      const a = Math.max(0.12, 1 - i / pts.length);
+      octx.strokeStyle = `rgba(255,255,255,${a.toFixed(3)})`;
+      octx.beginPath(); octx.moveTo(pts[i - 1][0], pts[i - 1][1]); octx.lineTo(pts[i][0], pts[i][1]); octx.stroke();
+    }
+    pts.forEach((p, i) => { octx.fillStyle = i === 0 ? acc : `rgba(255,255,255,${Math.max(0.25, 1 - i / pts.length).toFixed(3)})`; octx.beginPath(); octx.arc(p[0], p[1], i === 0 ? 4 : 2.2, 0, 7); octx.fill(); });
+    if (I.period) {
+      octx.strokeStyle = acc; octx.lineWidth = 2;
+      for (let k = 0; k < I.period; k++) { const q = I.pts[I.pts.length - 1 - k], s = cToScreen(q[0], q[1]); octx.beginPath(); octx.arc(s[0], s[1], 7, 0, 7); octx.stroke(); }
+    }
+    if (!S.julia) { octx.strokeStyle = 'rgba(255,255,255,.9)'; octx.lineWidth = 1.5; octx.beginPath(); octx.moveTo(probe.sx - 9, probe.sy); octx.lineTo(probe.sx + 9, probe.sy); octx.moveTo(probe.sx, probe.sy - 9); octx.lineTo(probe.sx, probe.sy + 9); octx.stroke(); }
+  };
+  const drawInset = () => {
+    const el = $('#inset'); if (el.hidden) return;
+    const r = el.getBoundingClientRect(), size = Math.round((r.width - 2) * RSc);
+    const x = Math.round((r.left + 1) * RSc), y = Math.round(Hd - (r.bottom - 1) * RSc);
+    const P = prog('in:' + S.f); gl.useProgram(P.p);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(x, y, size, size);
+    gl.enable(gl.SCISSOR_TEST); gl.scissor(x, y, size, size);
+    const fit = S.julia ? FM[S.f].fit : FM[S.f].jfit, c = S.julia ? S.jc : probe.c;
+    u2f(P, 'uOrigin', x, y); u1f(P, 'uSize', size); u2f(P, 'uC', c[0], c[1]);
+    u2f(P, 'uFitC', fit[0], fit[1]); u1f(P, 'uFitW', Math.max(fit[2], fit[3]) * 1.06); u1f(P, 'uYSign', ys());
+    u1f(P, 'uPower', S.power); u1f(P, 'uT', flowT); u1i(P, 'uMode', S.julia ? 0 : 1); u1i(P, 'uIter', 260); setPal(P);
+    tri(); gl.disable(gl.SCISSOR_TEST);
+  };
+  const drawAll = () => { drawColor(); drawInset(); };
+
+  /* ---------------- view changes ---------------- */
+  const panelCover = () => {
+    const p = $('#panel'); if (p.hidden) return [0, 0];
+    const r = p.getBoundingClientRect();
+    return cssW > 760 ? [Math.min(r.right + 8, cssW * 0.45), 0] : [0, Math.min(cssH - r.top, cssH * 0.35)];
+  };
+  const fitView = () => {
+    const fit = S.julia ? FM[S.f].jfit : FM[S.f].fit, [px, py] = panelCover();
+    const s = Math.max(fit[2] / Math.max(80, cssW - px), fit[3] / Math.max(80, cssH - py)) * 1.08;
+    S.scale = s; S.cx = toBig(fit[0] - px / 2 * s); S.cy = toBig(fit[1] - py / 2 * s * ys());
+  };
+  const zoomAbout = (sx, sy, k) => {
+    const ns = clampScale(S.scale * k); k = ns / S.scale; if (k === 1) return false;
+    S.cx += toBig((sx - cssW / 2) * S.scale * (1 - k)); S.cy -= toBig((sy - cssH / 2) * S.scale * (1 - k) * ys());
+    S.scale = ns; changed('soft'); return true;
+  };
+  const panBy = (dx, dy) => { S.cx -= toBig(dx * S.scale); S.cy += toBig(dy * S.scale * ys()); changed('soft'); };
+  const viewKey = () => S.f + (S.julia ? 'J' : '');
+  const switchTo = (f, julia, keepView) => {
+    saved[viewKey()] = { cx: S.cx, cy: S.cy, scale: S.scale };
+    S.f = f; S.julia = julia;
+    const sv = saved[viewKey()];
+    if (keepView) { /* caller sets view */ } else if (sv) Object.assign(S, sv); else fitView();
+    S.scale = clampScale(S.scale);
+    changed('hard'); syncUI();
+  };
+
+  /* ---------------- animations ---------------- */
+  const A = { fly: null, zoom: null, dive: false, steer: null, lastSteer: 0, th: 0, pt: 0 };
+  const smooth = x => x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x);
+  const flyTo = (tx, ty, ts) => {
+    const d = Math.hypot(bigNum(tx - S.cx), bigNum(ty - S.cy)), s0 = S.scale;
+    const sH = Math.max(s0, ts, d * 1.5 / Math.max(120, Math.min(cssW, cssH)));
+    A.fly = { x0: S.cx, y0: S.cy, tx, ty, s0, sH, ts, t: 0, d1: Math.log10(sH / s0) / 2.6, d2: d > 1e-300 ? 0.75 : 0, d3: Math.max(0.5, Math.log10(sH / ts) / 2.2) };
+    A.zoom = null;
+  };
+  const stepFly = dt => {
+    const F = A.fly; F.t += dt; let t = F.t;
+    if (t < F.d1) S.scale = F.s0 * Math.pow(F.sH / F.s0, smooth(t / F.d1));
+    else if ((t -= F.d1) < F.d2) { S.scale = F.sH; const k = smooth(t / F.d2); S.cx = F.x0 + mulBig(F.tx - F.x0, k); S.cy = F.y0 + mulBig(F.ty - F.y0, k); }
+    else if ((t -= F.d2) < F.d3) { S.cx = F.tx; S.cy = F.ty; const k = t / F.d3; S.scale = F.sH * Math.pow(F.ts / F.sH, 0.5 * (k + smooth(k))); }
+    else { S.cx = F.tx; S.cy = F.ty; S.scale = F.ts; A.fly = null; }
+    changed('soft');
+  };
+  const zoomAnim = (sx, sy, k, dur = 0.35) => { A.fly = null; A.zoom = { sx, sy, s0: S.scale, s1: clampScale(S.scale * k), t: 0, dur }; };
+  const stepZoom = dt => {
+    const Z = A.zoom; Z.t += dt; const k = smooth(Math.min(1, Z.t / Z.dur));
+    zoomAbout(Z.sx, Z.sy, Z.s0 * Math.pow(Z.s1 / Z.s0, k) / S.scale);
+    if (Z.t >= Z.dur) A.zoom = null;
+  };
+  const setDive = on => {
+    A.dive = on; A.steer = null; A.fly = null; A.zoom = null;
+    const b = $('#btnDive'); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Stop' : 'Dive';
+  };
+  const steerTarget = () => {
+    const v = R.prevView; if (!R.prevOk || !v || S.kal > 1.5) return;
+    const w = v.w, h = v.h, buf = new Float32Array(w * h * 4);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, TG.prev.fb); gl.readBuffer(gl.COLOR_ATTACHMENT0);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, buf); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+    let best = -1, bx = 0, by = 0;
+    for (let y = Math.floor(h * 0.15); y < Math.ceil(h * 0.85); y++) for (let x = Math.floor(w * 0.15); x < Math.ceil(w * 0.85); x++) {
+      const mu = buf[(y * w + x) * 4]; if (!(mu >= 0)) continue;
+      const dx = x / w - 0.5, dy = y / h - 0.5, sc = mu * (1 - 1.2 * (dx * dx + dy * dy));
+      if (sc > best) { best = sc; bx = x; by = y; }
+    }
+    let top = 0; for (let k = 0; k < w * h; k++) { const mu = buf[4 * k]; if (mu > top) top = mu; }
+    if (top > 0.7 * v.mi && S.iterMul < 8) { S.iterMul = Math.min(8, S.iterMul * 1.3); syncUI(); }
+    if (best < 0) return;
+    const px = (bx + 0.5) * v.f - v.W / 2, py = (by + 0.5) * v.f - v.H / 2;
+    A.steer = [bigNum(v.cx - S.cx) + px * v.sd, bigNum(v.cy - S.cy) + py * v.ys * v.sd];
+  };
+  const stepDive = (dt, now) => {
+    const ns = clampScale(S.scale * Math.exp(-dt * Math.LN10 / 1.7));
+    if (ns >= S.scale) { setDive(false); toast(usesRef() ? 'Reached the floor: about 10³⁰ zoom, the limit of 32-bit pixel math.' : 'This rule bottoms out near 10⁵ zoom. Mandelbrot goes much deeper.'); return; }
+    S.scale = ns;
+    if (A.steer) { const k = 1 - Math.exp(-dt * 1.6), dx = A.steer[0] * k, dy = A.steer[1] * k; S.cx += toBig(dx); S.cy += toBig(dy); A.steer[0] -= dx; A.steer[1] -= dy; }
+    if (now - A.lastSteer > 450) { A.lastSteer = now; steerTarget(); }
+    changed('soft');
+  };
+  const stopAnims = () => { A.fly = null; A.zoom = null; if (A.dive) setDive(false); };
+
+  /* ---------------- UI ---------------- */
+  const toastEl = $('#toast'); let toastT = 0;
+  const toast = (m, ms = 3200) => { toastEl.textContent = m; toastEl.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), ms); };
+  const SUP = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '-': '⁻' };
+  const fmtZoom = z => {
+    if (z < 1e5) return (z < 10 ? z.toFixed(1) : Math.round(z).toLocaleString('en-US')) + '×';
+    const e = Math.floor(Math.log10(z)); return `${(z / 10 ** e).toFixed(1)} × 10${String(e).replace(/./g, ch => SUP[ch])}`;
+  };
+  const hex = v => '#' + v.map(x => Math.round(Math.min(1, Math.max(0, x)) * 255).toString(16).padStart(2, '0')).join('');
+  const palAt = (p, t) => p.a.map((a, i) => a + p.b[i] * Math.cos(2 * Math.PI * (p.c[i] * t + p.d[i])));
+  const lift = v => { const l = 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; const k = l < 0.45 ? (0.45 - l) / (1 - l + 1e-6) : 0; return v.map(x => x + (1 - x) * k); };
+  const applyAccent = () => {
+    const p = palNow(), st = document.documentElement.style;
+    [[0.12, '--a1'], [0.45, '--a2'], [0.78, '--a3']].forEach(([t, k]) => st.setProperty(k, hex(lift(palAt(p, t)))));
+  };
+  const readout = $('#readout');
+  let lastRead = '';
+  const updateReadout = () => {
+    const fit = S.julia ? FM[S.f].jfit : FM[S.f].fit, [qx, qy] = panelCover(), z = Math.max(fit[2] / Math.max(80, cssW - qx), fit[3] / Math.max(80, cssH - qy)) * 1.08 / S.scale, dig = Math.min(16, Math.max(4, Math.ceil(-Math.log10(S.scale)) + 1));
+    const cut = s => s.length > 19 ? s.slice(0, 18) + '…' : s;
+    const x = cut(bigToDec(S.cx, dig)).replace(/^-/, '−'), yv = bigToDec(S.cy, dig), y = cut(yv.replace(/^-/, ''));
+    const html = `<span>Zoom <b>${fmtZoom(z)}</b> <span class="m">· ${maxIter().toLocaleString('en-US')} steps</span></span>` +
+      `<span class="c">${S.julia ? 'z' : 'c'} = ${x} ${yv.startsWith('-') ? '−' : '+'} ${y}i</span>`;
+    if (html !== lastRead) { readout.innerHTML = html; lastRead = html; }
+  };
+  const progEl = $('#prog');
+  const updateProg = () => {
+    const v = R.fullView, done = R.fullDone && v && v.gen === R.gen;
+    const frac = v && v.gen === R.gen ? (R.hi - R.lo) / v.H : 0;
+    progEl.style.width = (done ? 100 : frac * 100).toFixed(1) + '%';
+    progEl.style.opacity = done || (!v || v.gen !== R.gen) && !R.needPrev ? '0' : '1';
+  };
+
+  const sw = $('#swatches');
+  PALS.forEach((p, i) => {
+    const b = document.createElement('button'); b.className = 'sw'; b.title = p.name; b.setAttribute('aria-label', p.name + ' palette');
+    b.style.background = `linear-gradient(90deg, ${Array.from({ length: 9 }, (_, k) => hex(palAt(p, k / 8))).join(', ')})`;
+    b.onclick = () => { S.pal = i; applyAccent(); syncUI(); scheduleHash(); };
+    sw.appendChild(b);
+  });
+  const pl = $('#places');
+  PLACES.forEach(P => {
+    const b = document.createElement('button'); b.className = 'place'; b.textContent = P.name;
+    b.onclick = () => goPlace(P); pl.appendChild(b);
+  });
+  const goPlace = P => {
+    stopAnims();
+    if (P.look) { if ('s' in P.look) S.style = P.look.s; if ('p' in P.look) { S.pal = P.look.p; applyAccent(); } }
+    S.density = P.look && P.look.d ? P.look.d : 1;
+    const k = P.look && 'k' in P.look ? P.look.k : 1, kr = P.look && 'kr' in P.look ? P.look.kr : 0;
+    if (S.kal !== k || S.kalRot !== kr) { S.kal = k; S.kalRot = kr; changed('hard'); }
+    const im = P.it || 1; if (S.iterMul !== im) { S.iterMul = im; changed('hard'); }
+    if (P.julia) {
+      S.jc = P.julia.slice(); S.morph = false;
+      if (S.f !== P.f || !S.julia) switchTo(P.f, true, true);
+      fitView(); changed('hard'); syncUI(); scheduleHash(); return;
+    }
+    if (S.f !== P.f || S.julia) { switchTo(P.f, false, true); fitView(); }
+    if (P.fit) { const s0 = { cx: S.cx, cy: S.cy, scale: S.scale }; fitView(); const t = { cx: S.cx, cy: S.cy, scale: S.scale }; Object.assign(S, s0); flyTo(t.cx, t.cy, t.scale); }
+    else flyTo(decToBig(P.x), decToBig(P.y), clampScale(P.w / cssW));
+    syncUI(); scheduleHash();
+  };
+
+  const range = (id, get, set, fmt, kind = 'soft') => {
+    const el = $('#' + id), out = $('#' + id + 'Out');
+    el.addEventListener('input', () => { set(+el.value); if (out) out.textContent = fmt(); if (kind) changed(kind); scheduleHash(); });
+    return () => { el.value = get(); if (out) out.textContent = fmt(); };
+  };
+  const syncers = [
+    range('power', () => S.power, v => { S.power = v; }, () => S.power.toFixed(2)),
+    range('density', () => Math.log(S.density), v => { S.density = Math.exp(v); }, () => S.density.toFixed(2) + '×', null),
+    range('flow', () => S.flow, v => { S.flow = v; }, () => S.flow ? S.flow.toFixed(1) : 'Still', null),
+    range('kal', () => S.kal, v => { S.kal = v; }, () => S.kal < 1.5 ? 'Off' : S.kal),
+    range('kalRot', () => S.kalRot, v => { S.kalRot = v; }, () => Math.round(S.kalRot * 180 / Math.PI) + '°'),
+    range('iterMul', () => Math.log2(S.iterMul), v => { S.iterMul = 2 ** v; }, () => S.iterMul.toFixed(2) + '×', 'hard'),
+  ];
+  const syncUI = () => {
+    document.querySelectorAll('#fChips .chip').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === S.f));
+    document.querySelectorAll('#mapChips .chip').forEach(b => b.setAttribute('aria-pressed', (b.dataset.map === 'julia') === S.julia));
+    document.querySelectorAll('#sChips .chip').forEach(b => b.setAttribute('aria-pressed', +b.dataset.s === S.style));
+    sw.querySelectorAll('.sw').forEach((b, i) => b.setAttribute('aria-pressed', i === S.pal));
+    $('#rule').innerHTML = FM[S.f].rule + (S.julia ? '<small>Julia map: c is frozen, every pixel is a different starting z.</small>' : '<small>Set map: every pixel is a different c, all starting at z = 0.</small>');
+    $('#powerRow').hidden = S.f !== 'multi';
+    $('#jRow').hidden = !S.julia && S.f !== 'multi';
+    $('#jcOut').textContent = S.julia ? 'c = ' + fmtC(S.jc[0], S.jc[1]) : 'Sweep the power';
+    $('#btnMorph').setAttribute('aria-pressed', S.morph);
+    $('#probe').checked = S.probe;
+    cv.classList.toggle('probing', S.probe);
+    syncers.forEach(f => f());
+    updateProbeUI();
+  };
+  document.querySelectorAll('#fChips .chip').forEach(b => b.onclick = () => { if (b.dataset.f !== S.f) { stopAnims(); S.morph = false; switchTo(b.dataset.f, S.julia); scheduleHash(); } });
+  document.querySelectorAll('#mapChips .chip').forEach(b => b.onclick = () => toggleJulia(b.dataset.map === 'julia'));
+  document.querySelectorAll('#sChips .chip').forEach(b => b.onclick = () => { S.style = +b.dataset.s; syncUI(); scheduleHash(); });
+  const toggleJulia = want => {
+    if (want === S.julia) return;
+    stopAnims();
+    if (want) {
+      const c = S.probe && probe.on ? probe.c : [bigNum(S.cx), bigNum(S.cy)];
+      S.jc = [+c[0].toFixed(10), +c[1].toFixed(10)];
+      saved[S.f + 'J'] = null;
+    }
+    S.morph = false; switchTo(S.f, want); scheduleHash();
+  };
+  $('#btnMorph').onclick = () => {
+    S.morph = !S.morph;
+    if (S.morph && S.julia) { A.th = Math.atan2(S.jc[1], S.jc[0]); }
+    if (S.morph && S.f === 'multi') { A.pt = Math.acos(Math.max(-1, Math.min(1, (4.5 - S.power) / 2.5))); }
+    syncUI();
+  };
+  $('#probe').onchange = e => { S.probe = e.target.checked; if (!S.probe) probe.on = false; syncUI(); };
+  $('#btnDive').onclick = () => { const on = !A.dive; stopAnims(); setDive(on); };
+  $('#btnReset').onclick = () => { stopAnims(); Object.assign(S, { kal: 1, kalRot: 0, iterMul: 1, morph: false, density: 1 }); saved[viewKey()] = null; fitView(); changed('hard'); syncUI(); scheduleHash(); };
+  const save = () => {
+    if (!(R.fullDone && R.fullView && R.fullView.gen === R.gen)) { R.saveAfter = true; toast('Finishing the full-resolution render, then saving.'); return; }
+    R.saveAfter = false; drawColor();
+    cv.toBlob(b => { if (!b) return; const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = `fractal-${S.f}${S.julia ? '-julia' : ''}.png`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }, 'image/png');
+    toast('Saved a PNG of this view.');
+  };
+  $('#btnSave').onclick = save;
+  $('#btnLink').onclick = async () => {
+    const url = location.href.split('#')[0] + '#' + hashStr();
+    try { await navigator.clipboard.writeText(url); toast('Link to this exact view copied.'); } catch (e) { toast('Copy did not work here. The address bar holds the same link.'); }
+  };
+  if (ART) { $('#btnSave').hidden = true; $('#btnLink').hidden = true; $('#btnHome').hidden = true; $('.tools').style.gridTemplateColumns = '1fr'; }
+  const panel = $('#panel'), showBtn = $('#btnShow');
+  const setHidden = h => { panel.hidden = h; readout.hidden = h; showBtn.hidden = !h; };
+  $('#btnHide').onclick = () => setHidden(true);
+  showBtn.onclick = () => setHidden(false);
+  $('#btnSheet').onclick = () => { dismissHint(); const o = panel.classList.toggle('open'); $('#btnSheet').setAttribute('aria-expanded', o); $('#btnSheet').style.transform = o ? 'rotate(180deg)' : ''; };
+  const learn = $('#learn');
+  const openLearn = o => { learn.hidden = !o; if (o) $('#learnClose').focus(); else cv.focus({ preventScroll: true }); };
+  $('#btnLearn').onclick = () => { dismissHint(); openLearn(learn.hidden); };
+  $('#learnClose').onclick = () => openLearn(false);
+
+  const hintEl = $('#hint');
+  const touchy = matchMedia('(pointer: coarse)').matches;
+  hintEl.textContent = touchy ? 'Drag to move, pinch to zoom. Tap the arrow for controls.' : 'Drag to move, scroll to zoom, double-click to dive in. Press O to watch the loop run.';
+  let hintGone = false;
+  const dismissHint = () => { if (!hintGone) { hintGone = true; hintEl.style.opacity = '0'; setTimeout(() => hintEl.hidden = true, 700); } };
+  setTimeout(dismissHint, 11000);
+
+  /* ---------------- pointer and keys ---------------- */
+  const ptrs = new Map(); let pinch = null;
+  const pinchState = () => { const [a, b] = [...ptrs.values()]; return { mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) }; };
+  cv.addEventListener('pointerdown', e => {
+    cv.focus({ preventScroll: true }); cv.setPointerCapture(e.pointerId);
+    ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.pointerType });
+    stopAnims(); dismissHint();
+    if (ptrs.size === 2) pinch = pinchState();
+    if (S.probe && e.pointerType !== 'mouse' && ptrs.size === 1) setProbe(e.clientX, e.clientY);
+    else cv.classList.add('drag');
+  });
+  cv.addEventListener('pointermove', e => {
+    const p = ptrs.get(e.pointerId);
+    if (!p) { if (e.pointerType === 'mouse' && S.probe) setProbe(e.clientX, e.clientY); return; }
+    const nx = e.clientX, ny = e.clientY;
+    if (ptrs.size === 1) {
+      if (S.probe && e.pointerType !== 'mouse') setProbe(nx, ny); else panBy(nx - p.x, ny - p.y);
+      p.x = nx; p.y = ny;
+    } else if (ptrs.size === 2 && pinch) {
+      p.x = nx; p.y = ny; const st = pinchState();
+      zoomAbout(st.mx, st.my, pinch.d / st.d); panBy(st.mx - pinch.mx, st.my - pinch.my); pinch = st;
+    }
+  });
+  const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) cv.classList.remove('drag'); };
+  cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+  cv.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !ptrs.size && probe.on) { probe.on = false; updateProbeUI(); } });
+  cv.addEventListener('wheel', e => {
+    e.preventDefault(); A.fly = null; A.zoom = null; if (A.dive) setDive(false); dismissHint();
+    let d = e.deltaY; if (e.deltaMode === 1) d *= 33; else if (e.deltaMode === 2) d *= 400;
+    zoomAbout(e.clientX, e.clientY, Math.exp(Math.max(-300, Math.min(300, d)) * (e.ctrlKey ? 0.01 : 0.0016)));
+  }, { passive: false });
+  cv.addEventListener('dblclick', e => { e.preventDefault(); zoomAnim(e.clientX, e.clientY, e.shiftKey ? 4 : 0.25); });
+  window.addEventListener('keydown', e => {
+    const t = e.target, tag = t && t.tagName;
+    if (e.metaKey || e.ctrlKey || e.altKey || tag === 'INPUT' || tag === 'TEXTAREA') return;
+    if (tag === 'BUTTON' && (e.key === ' ' || e.key === 'Enter')) return;
+    const k = e.key, cxs = cssW / 2, cys = cssH / 2;
+    let used = true;
+    if (k === 'Escape') { if (!learn.hidden) openLearn(false); else stopAnims(); }
+    else if (k === '?') openLearn(learn.hidden);
+    else if (k === 'o' || k === 'O') { S.probe = !S.probe; if (!S.probe) probe.on = false; syncUI(); if (S.probe) toast(touchy ? 'Probe on: drag one finger to move it.' : 'Probe on: move the mouse over the fractal.'); }
+    else if (k === 'j' || k === 'J') toggleJulia(!S.julia);
+    else if (k === 'h' || k === 'H') setHidden(!panel.hidden);
+    else if (k === 's' || k === 'S') { if (!ART) save(); }
+    else if (k === 'r' || k === 'R') $('#btnReset').click();
+    else if (k === 'd' || k === 'D') $('#btnDive').click();
+    else if (k === ' ') { S.flowPaused = !S.flowPaused; toast(S.flowPaused ? 'Color flow paused.' : 'Color flow running.', 1400); }
+    else if (k >= '1' && k <= '6') { S.style = +k - 1; syncUI(); scheduleHash(); }
+    else if (k === '[' || k === ']') { S.pal = (S.pal + (k === ']' ? 1 : PALS.length - 1)) % PALS.length; applyAccent(); syncUI(); scheduleHash(); }
+    else if (k === '+' || k === '=') zoomAnim(cxs, cys, 0.5, 0.25);
+    else if (k === '-' || k === '_') zoomAnim(cxs, cys, 2, 0.25);
+    else if (k.startsWith('Arrow')) { const m = Math.min(cssW, cssH) * 0.12; panBy(k === 'ArrowLeft' ? m : k === 'ArrowRight' ? -m : 0, k === 'ArrowUp' ? m : k === 'ArrowDown' ? -m : 0); }
+    else used = false;
+    if (used) { e.preventDefault(); dismissHint(); }
+  });
+
+  /* ---------------- shareable links ---------------- */
+  const hashStr = () => {
+    const d = Math.min(78, Math.max(6, Math.ceil(-Math.log10(S.scale)) + 4)), q = new URLSearchParams();
+    q.set('f', S.f); if (S.julia) { q.set('j', '1'); q.set('cr', S.jc[0].toFixed(10)); q.set('ci', S.jc[1].toFixed(10)); }
+    q.set('x', bigToDec(S.cx, d)); q.set('y', bigToDec(S.cy, d)); q.set('w', (S.scale * cssW).toPrecision(6));
+    q.set('s', S.style); q.set('pal', S.pal); q.set('d', S.density.toFixed(3)); q.set('fl', S.flow.toFixed(2));
+    if (S.kal > 1.5) { q.set('k', S.kal); q.set('kr', S.kalRot.toFixed(3)); }
+    if (S.iterMul !== 1) q.set('it', S.iterMul.toFixed(3));
+    if (S.f === 'multi') q.set('p', S.power.toFixed(3));
+    return q.toString();
+  };
+  let hashT = 0;
+  const scheduleHash = () => { if (ART) return; clearTimeout(hashT); hashT = setTimeout(() => { try { history.replaceState(null, '', '#' + hashStr()); } catch (e) {} }, 500); };
+  const readHash = () => {
+    if (ART || location.hash.length < 3) return false;
+    try {
+      const q = new URLSearchParams(location.hash.slice(1)), num = (k, dv) => { const v = parseFloat(q.get(k)); return isFinite(v) ? v : dv; };
+      if (!FM[q.get('f')] || !q.get('x') || !q.get('y')) return false;
+      S.f = q.get('f'); S.julia = q.get('j') === '1'; S.jc = [num('cr', S.jc[0]), num('ci', S.jc[1])];
+      S.cx = decToBig(q.get('x')); S.cy = decToBig(q.get('y'));
+      S.style = Math.min(5, Math.max(0, num('s', 0) | 0)); S.pal = Math.min(PALS.length - 1, Math.max(0, num('pal', 0) | 0));
+      S.density = num('d', 1); S.flow = num('fl', S.flow); S.kal = num('k', 1); S.kalRot = num('kr', 0); S.iterMul = num('it', 1); S.power = num('p', 3);
+      S.scale = clampScale(num('w', 3.5) / cssW);
+      return true;
+    } catch (e) { return false; }
+  };
+
+  /* ---------------- sizing ---------------- */
+  const resize = () => {
+    cssW = Math.max(1, window.innerWidth); cssH = Math.max(1, window.innerHeight);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    RSc = Math.min(dpr, Math.sqrt(MAXPX / (cssW * cssH)));
+    Wd = Math.max(1, Math.round(cssW * RSc)); Hd = Math.max(1, Math.round(cssH * RSc)); RSc = Wd / cssW;
+    cv.width = Wd; cv.height = Hd; ov.width = Wd; ov.height = Hd;
+    dropTarget(TG.full); dropTarget(TG.prev);
+    TG.full = mkTarget(Wd, Hd); TG.prev = mkTarget(Math.ceil(Wd / 2), Math.ceil(Hd / 2));
+    R.prevOk = false; R.fullUsable = false; R.fullView = null; R.prevF = Math.max(2, R.prevF);
+    changed('hard');
+  };
+  let rzT = 0;
+  window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { const w = S.scale * cssW; resize(); S.scale = clampScale(w / cssW); }, 120); });
+  cv.addEventListener('webglcontextlost', e => { e.preventDefault(); fatal('The graphics context was lost (this can happen when the GPU is busy or the laptop sleeps). Reload the page to continue.'); });
+
+  /* ---------------- main loop ---------------- */
+  let lastT = performance.now(), lastSig = '';
+  const frame = now => {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.1, Math.max(0, (now - lastT) / 1000)); lastT = now;
+    if (!S.flowPaused) flowT += dt * S.flow * 0.1;
+    if (A.fly) stepFly(dt);
+    if (A.zoom) stepZoom(dt);
+    if (A.dive) stepDive(dt, now);
+    if (S.morph && S.julia) { A.th += dt * 0.16; S.jc = [0.7885 * Math.cos(A.th), 0.7885 * Math.sin(A.th)]; $('#jcOut').textContent = 'c = ' + fmtC(S.jc[0], S.jc[1]); changed('soft'); }
+    if (S.morph && S.f === 'multi' && !S.julia) { A.pt += dt * 0.22; S.power = 4.5 - 2.5 * Math.cos(A.pt); $('#power').value = S.power; $('#powerOut').textContent = S.power.toFixed(2); changed('soft'); }
+    if (dirty) {
+      R.gen++;
+      if (dirty === 2) { R.prevOk = false; R.fullUsable = false; }
+      R.needPrev = true; R.fullDone = false; R.lastChange = now; dirty = 0;
+      updateReadout(); scheduleHash(); if (S.probe && probe.on) setProbe(probe.sx, probe.sy);
+    }
+    if (gpuIdle()) {
+      const busy = A.fly || A.zoom || A.dive || S.morph;
+      if (R.needPrev) renderPreview();
+      else if (!(R.fullDone && R.fullView && R.fullView.gen === R.gen) && !busy && now - R.lastChange > 140) renderStrip();
+      else if (R.saveAfter && R.fullDone && R.fullView && R.fullView.gen === R.gen) save();
+    }
+    updateProg();
+    const sig = `${R.gen}|${R.lo}|${R.hi}|${R.prevOk}|${R.prevView && R.prevView.f}|${S.style}|${S.pal}|${S.density}|${flowT}|${$('#inset').hidden}|${probe.c}|${Wd}x${Hd}`;
+    if (sig !== lastSig || G.fence) { lastSig = sig; drawAll(); }
+  };
+
+  /* ---------------- boot ---------------- */
+  window.__fx = { S, R, REF, renderAllNow, read: () => { const v = R.fullView, w = v.W, h = v.H, b = new Float32Array(w * h * 4); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, TG.full.fb); gl.readBuffer(gl.COLOR_ATTACHMENT0); gl.readPixels(0, 0, w, h, gl.RGBA, gl.FLOAT, b); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); return { w, h, b }; },
+                  goPlace: name => goPlace(PLACES.find(p => p.name === name)), setView: (x, y, w) => { stopAnims(); S.cx = decToBig(x); S.cy = decToBig(y); S.scale = clampScale(w / cssW); changed('soft'); }, sync: syncUI, changed, maxIter, toggleJulia, setProbe, fitView, switchTo, palNow };
+  resize();
+  if (!readHash()) fitView();
+  S.scale = clampScale(S.scale);
+  R.prevF = Math.min(14, Math.max(2, 2 * Math.sqrt(maxIter() / 150))); R.rows = Math.min(64, Math.max(2, Math.round(24 * 1500 / maxIter())));
+  applyAccent(); syncUI(); updateReadout();
+  requestAnimationFrame(frame);
+};
+
+const gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, stencil: false, preserveDrawingBuffer: false, powerPreference: 'high-performance' });
+if (!gl) fatal('This explorer needs WebGL2. A current version of Chrome, Edge, Firefox or Safari has it.');
+else if (!gl.getExtension('EXT_color_buffer_float')) fatal('This browser supports WebGL2 but cannot draw into float buffers, which the explorer needs. A current desktop browser should work.');
+else { try { run(gl); } catch (e) { console.error(e); fatal('Something went wrong while starting the renderer: ' + e.message); } }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,78 @@
+<section id="t-linear" class="fe-topic" aria-labelledby="t-linear-h">
+  <div class="fe-topic-head"><canvas class="medallion" data-seed="449" data-fold="8" aria-hidden="true"></canvas><div><p class="fe-topic-meta">Topic 7 of 17 · 5 to 8 questions</p><h2 class="poster-h2" id="t-linear-h">Linear systems</h2></div></div>
+  <ul class="fe-scope"><li>On the exam</li><li>frequency response</li><li>transient response</li><li>resonance</li><li>Laplace transforms</li><li>transfer functions</li></ul>
+
+  <div class="callout picture"><span class="tag">The picture</span>
+    <p>Tap a wine glass and it rings at its own note, then fades. Tap twice as hard and it rings twice as loud, but at the same note. That's a linear system: it answers every push with its own natural behavior, scaled. The Laplace transform is a pair of glasses that turns "how does it move over time" (calculus) into algebra in a variable <var>s</var>, where the system's natural notes, its <b>poles</b>, are just the roots of a polynomial.</p>
+  </div>
+
+  <div class="prose">
+    <h3>From scratch</h3>
+    <p><b>Linear and time-invariant</b> means double the input, double the output; add two inputs, add their outputs; and it behaves the same today as tomorrow. That's why one test (a step, an impulse, a sine wave) tells you everything about the system.</p>
+    <p><b>The Laplace transform</b> trades each derivative for a factor of <var>s</var> and each integral for a 1/<var>s</var>. A few pairs cover most questions: a unit step becomes 1/<var>s</var>, an impulse becomes 1, <var>e</var><sup>−<var>at</var></sup> becomes 1/(<var>s</var> + <var>a</var>), and sin <var>ωt</var> becomes <var>ω</var>/(<var>s</var>² + <var>ω</var>²). The full table is in the handbook.</p>
+    <p><b>A transfer function</b> is output over input, <var>H</var>(<var>s</var>) = <var>Y</var>(<var>s</var>)/<var>X</var>(<var>s</var>). For a circuit, write the impedances with <var>s</var> (<var>R</var>, <var>sL</var>, 1/<var>sC</var>) and use the usual divider rules. An RC low-pass filter, for example, is a divider: <var>H</var>(<var>s</var>) = (1/<var>sC</var>)/(<var>R</var> + 1/<var>sC</var>) = 1/(1 + <var>sRC</var>).</p>
+    <p><b>Poles tell the story.</b> The poles are the roots of the denominator, and where they sit says how the system moves:</p>
+    <ul>
+      <li>A negative real pole at −<var>a</var>: a smooth decay like <var>e</var><sup>−<var>at</var></sup>.</li>
+      <li>A complex pair −<var>σ</var> ± <var>jω</var><sub><var>d</var></sub>: it rings at <var>ω</var><sub><var>d</var></sub> while dying away at rate <var>σ</var>.</li>
+      <li>Any pole in the right half of the plane: it grows without bound. Unstable.</li>
+    </ul>
+    <p><b>Second order is the star of the exam.</b> Every second-order system can be written in one standard form, with a natural frequency <var>ω</var><sub><var>n</var></sub> (how fast it wants to move) and a damping ratio <var>ζ</var> (how hard it resists swinging):</p>
+    <div class="eq"><var>H</var>(<var>s</var>) = <span class="fr"><span><var>K</var><var>ω</var><sub><var>n</var></sub>²</span><span><var>s</var>² + 2<var>ζω</var><sub><var>n</var></sub><var>s</var> + <var>ω</var><sub><var>n</var></sub>²</span></span><span class="eq-note"><var>ζ</var> &lt; 1 rings and overshoots, <var>ζ</var> = 1 is the fastest with no overshoot, <var>ζ</var> &gt; 1 is sluggish</span></div>
+    <div class="eq"><span class="u">%OS = 100 <var>e</var><sup>−π<var>ζ</var>/√<span class="rt">1 − <var>ζ</var>²</span></sup></span> <span class="u"><var>T</var><sub><var>p</var></sub> = <span class="fr"><span>π</span><span><var>ω</var><sub><var>n</var></sub>√<span class="rt">1 − <var>ζ</var>²</span></span></span></span> <span class="u"><var>T</var><sub><var>s</var></sub> ≈ <span class="fr"><span>4</span><span><var>ζω</var><sub><var>n</var></sub></span></span></span></div>
+    <p><b>Where it ends up.</b> The final value theorem says <var>y</var>(∞) = lim<sub><var>s</var>→0</sub> <var>s</var><var>Y</var>(<var>s</var>). For a unit step input that's just <var>H</var>(0), the DC gain: set <var>s</var> = 0 and read it off.</p>
+    <p><b>Frequency response</b> is what the system does to a steady sine wave: put <var>s</var> = <var>jω</var>, and |<var>H</var>(<var>jω</var>)| is the gain while ∠<var>H</var>(<var>jω</var>) is the phase shift. On a Bode plot (gain in dB against log frequency), a first-order low-pass is flat, then falls 20 dB per decade past its corner at <var>f</var><sub><var>c</var></sub> = 1/(2π<var>RC</var>), where it's down 3 dB and shifted −45°. A resonant system peaks near <var>ω</var><sub><var>n</var></sub>, and its quality factor <var>Q</var> = <var>ω</var><sub>0</sub>/bandwidth says how sharp the peak is: a tuning fork has a high <var>Q</var>, a thud has a low one.</p>
+    <p>For what natural and step responses really are, pulled apart on a live plot, see <a href="/fe/connections/#response">How it all connects</a>. For a hands-on version with simulations, see <a href="/controls/linear-systems/">Linear systems</a> in Controls, Demystified.</p>
+  </div>
+
+  <div class="callout trick"><span class="tag">Shortcuts</span>
+    <ul>
+      <li><b>Match to the standard form in two moves.</b> <var>ω</var><sub><var>n</var></sub> = √(constant term), then <var>ζ</var> = (middle coefficient) / 2<var>ω</var><sub><var>n</var></sub>.</li>
+      <li><b>DC gain: set <var>s</var> = 0.</b> That's the steady-state answer to a unit step, if the system is stable.</li>
+      <li><b>Overshoot landmarks:</b> <var>ζ</var> = 0.3 gives 37%, 0.5 gives 16%, 0.7 gives 5%.</li>
+      <li><b>Decibel landmarks:</b> ×2 is +6 dB, ×10 is +20 dB, ×0.707 is −3 dB.</li>
+    </ul>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try one</span>
+    <p>A system has <var>H</var>(<var>s</var>) = 10/(<var>s</var>² + 4<var>s</var> + 20). For a unit step input, what are the steady-state output and the percent overshoot?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">0.5 and 20.8%</button></li>
+      <li><button type="button" data-l="B" data-why="The steady state is H(0) = 10/20, not the numerator alone.">10 and 20.8%</button></li>
+      <li><button type="button" data-l="C" data-why="44.7% is the damping ratio (0.447) written as a percent, not the overshoot.">0.5 and 44.7%</button></li>
+      <li><button type="button" data-l="D" data-why="That used ωn = 20. The constant term is ωn², so ωn = √20.">0.5 and 72.9%</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>Steady state: <var>H</var>(0) = 10/20 = 0.5. (The poles are in the left half-plane, so it does settle.)</li>
+        <li>Match: <var>ω</var><sub><var>n</var></sub>² = 20, so <var>ω</var><sub><var>n</var></sub> = 4.47 rad/s. Then 2<var>ζω</var><sub><var>n</var></sub> = 4, so <var>ζ</var> = 4/8.94 = 0.447.</li>
+        <li>%OS = 100<var>e</var><sup>−π(0.447)/√<span class="rt">1 − 0.2</span></sup> = 100<var>e</var><sup>−1.571</sup> = <b>20.8%. Answer A.</b></li>
+        <li>Bonus: the poles are −2 ± <var>j</var>4, so it rings at 4 rad/s and settles in about 4/2 = 2 s.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="prose">
+    <h3>The recipe for any version</h3>
+    <ol class="recipe">
+      <li><b>Normalize the denominator</b> so the <var>s</var>² coefficient is 1 (divide everything by it).</li>
+      <li><b>Read off <var>ω</var><sub><var>n</var></sub> and <var>ζ</var>:</b> square root of the constant, then the middle coefficient over 2<var>ω</var><sub><var>n</var></sub>.</li>
+      <li><b>Classify:</b> below 1 rings, 1 is critical, above 1 is sluggish.</li>
+      <li><b>Use the formulas</b> for overshoot, peak time and settling time.</li>
+      <li><b>Steady state for a step of size <var>A</var>:</b> <var>A</var> × <var>H</var>(0), after checking the poles are in the left half-plane.</li>
+    </ol>
+  </div>
+
+  <div class="callout trap"><span class="tag">Traps</span>
+    <ul>
+      <li><b>The final value theorem needs a stable system.</b> Applied to an unstable one, it gives a confident wrong number.</li>
+      <li><b><var>ω</var><sub><var>n</var></sub> isn't the ringing frequency.</b> It rings at <var>ω</var><sub><var>d</var></sub> = <var>ω</var><sub><var>n</var></sub>√<span class="rt">1 − <var>ζ</var>²</span>, a little lower.</li>
+      <li><b>20 log versus 10 log.</b> Voltage and current ratios use 20 log<sub>10</sub>; power ratios use 10 log<sub>10</sub>.</li>
+      <li><b>An unnormalized denominator.</b> 2<var>s</var>² + 8<var>s</var> + 40 has the same poles as <var>s</var>² + 4<var>s</var> + 20; divide by 2 first.</li>
+    </ul>
+  </div>
+
+  <p class="fe-search"><span>Search the handbook for</span><kbd>Laplace</kbd><kbd>transfer function</kbd><kbd>second-order</kbd><kbd>damping ratio</kbd><kbd>overshoot</kbd><kbd>final value</kbd><kbd>Bode</kbd><kbd>resonance</kbd></p>
+</section>

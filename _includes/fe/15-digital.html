@@ -1,0 +1,134 @@
+<section id="t-digital" class="fe-topic" aria-labelledby="t-digital-h">
+  <div class="fe-topic-head"><canvas class="medallion" data-seed="505" data-fold="12" aria-hidden="true"></canvas><div><p class="fe-topic-meta">Topic 15 of 17 · 8 to 12 questions</p><h2 class="poster-h2" id="t-digital-h">Digital systems</h2></div></div>
+  <ul class="fe-scope"><li>On the exam</li><li>number systems</li><li>Boolean logic</li><li>logic gates</li><li>minimization</li><li>flip-flops and counters</li><li>programmable logic</li><li>state machines</li><li>timing and hazards</li></ul>
+
+  <div class="callout picture"><span class="tag">The picture</span>
+    <p>Digital logic is light switches wired together to make decisions. A hallway light worked from two switches is an XOR gate. A porch light that comes on only when there's motion AND it's dark is an AND gate. A flip-flop adds memory: a switch that stays where it was left. Combine switches and memory, tick them with a clock, and you have every computer ever built.</p>
+  </div>
+
+  <div class="prose">
+    <h3>From scratch</h3>
+    <p><b>Number systems.</b> Each digit position is worth a power of the base. In binary the positions are worth 1, 2, 4, 8, 16 and so on. A hex digit (0 to 9, then A to F for 10 to 15) is exactly four bits and an octal digit is three, so converting between binary and hex is just grouping bits in fours from the right.</p>
+    <p><b>Negative numbers use two's complement:</b> the leftmost bit counts as −2<sup><var>n</var>−1</sup> instead of +2<sup><var>n</var>−1</sup>. To negate a number, invert every bit and add 1. With <var>n</var> bits the range is −2<sup><var>n</var>−1</sup> to 2<sup><var>n</var>−1</sup> − 1 (8 bits: −128 to +127), and the same adder works for signed and unsigned numbers. Overflow happens when two numbers of the same sign add up to a result with the opposite sign. BCD gives each decimal digit its own four bits (59 is 0101 1001), and Gray code orders numbers so neighbors differ by a single bit.</p>
+    <p><b>Boolean algebra</b> is the arithmetic of true and false: AND (written as a product), OR (a sum) and NOT (a prime or an overbar). A handful of laws do the simplifying: <var>A</var> + <var>A</var>′ = 1, <var>A</var><var>A</var>′ = 0, <var>A</var> + <var>AB</var> = <var>A</var>, and De Morgan's laws, (<var>AB</var>)′ = <var>A</var>′ + <var>B</var>′ and (<var>A</var> + <var>B</var>)′ = <var>A</var>′<var>B</var>′. NAND alone can build any circuit, and so can NOR.</p>
+    <p><b>Standard forms.</b> A sum of products (SOP) ORs together AND terms; listing the truth-table rows where the output is 1 gives the minterm list, Σ<var>m</var>(…). A product of sums (POS) does the reverse with the 0 rows.</p>
+    <p><b>Karnaugh maps</b> fold a truth table into a grid whose rows and columns run in Gray-code order (00, 01, 11, 10), so cells that touch differ in exactly one variable. Circle the 1s in rectangles of 1, 2, 4 or 8 cells, as big as possible. The map wraps around like a donut: the left edge touches the right, and the top touches the bottom. Each circle becomes one product term containing only the variables that stay the same inside it. A don't-care (X) joins a circle only if it makes the circle bigger. Try the solver below.</p>
+    <p><b>Flip-flops store one bit,</b> updating on a clock edge. D: the output takes the value of <var>D</var>. T: toggles when <var>T</var> = 1. JK: <var>J</var> sets, <var>K</var> resets, and both together toggle. SR: <var>S</var> sets, <var>R</var> resets, and both together aren't allowed. A counter with <var>n</var> flip-flops has 2<sup><var>n</var></sup> states, so a counter or state machine with <var>N</var> states needs ⌈log<sub>2</sub><var>N</var>⌉ flip-flops. Ripple counters chain each flip-flop's clock off the previous one (simple, but slow and glitchy); synchronous counters share one clock.</p>
+    <p><b>State machines.</b> In a Moore machine the outputs depend only on the current state; in a Mealy machine they depend on the state and the inputs, so they react a clock earlier. The design path is always the same: state diagram, state table, binary codes for the states, then next-state and output logic simplified with K-maps.</p>
+    <p><b>Timing.</b> Data must arrive a setup time before the clock edge and stay put for a hold time after it. The clock can't tick faster than the slowest path allows:</p>
+    <div class="eq"><var>f</var><sub>max</sub> = <span class="fr"><span>1</span><span><var>t</var><sub>clock-to-Q</sub> + <var>t</var><sub>logic, max</sub> + <var>t</var><sub>setup</sub></span></span></div>
+    <p>A static hazard is a brief glitch when one input changes and the output hops between two separate K-map groups; adding the redundant group that bridges them removes it.</p>
+    <p><b>Programmable logic.</b> A ROM stores a whole truth table (address in, data out). A PLA has programmable AND and OR arrays; a PAL has a programmable AND array feeding fixed ORs. An FPGA is thousands of small lookup tables and flip-flops wired together by configuration.</p>
+  </div>
+
+  <section class="sim" aria-labelledby="nb-h">
+    <div class="sim-head"><h3 id="nb-h">Number converter</h3><p>Type a decimal number, or one starting with 0x (hex) or 0b (binary).</p></div>
+    <div class="fe-form">
+      <label for="nb-in"><span>Number</span><input id="nb-in" type="text" value="-20" autocomplete="off" spellcheck="false"></label>
+      <label for="nb-w"><span>Width</span><select id="nb-w"><option value="8" selected>8 bits</option><option value="16">16 bits</option><option value="32">32 bits</option></select></label>
+    </div>
+    <dl class="readout">
+      <div><dt>Decimal</dt><dd id="nb-dec">–</dd></div>
+      <div><dt>Binary, two's complement</dt><dd id="nb-bin" class="fe-mono">–</dd></div>
+      <div><dt>Hex</dt><dd id="nb-hex" class="fe-mono">–</dd></div>
+      <div><dt>Octal</dt><dd id="nb-oct" class="fe-mono">–</dd></div>
+      <div><dt>BCD</dt><dd id="nb-bcd" class="fe-mono">–</dd></div>
+    </dl>
+    <p class="fe-out" id="nb-steps" aria-live="polite"></p>
+  </section>
+
+  <section class="sim" aria-labelledby="km-h">
+    <div class="sim-head"><h3 id="km-h">Karnaugh map solver</h3><p>Click a cell to cycle it through 0, 1 and X (don't care).</p></div>
+    <div class="kmap-wrap">
+      <div class="kmap" id="km-grid" role="group" aria-label="Karnaugh map. Rows are A and B, columns are C and D."></div>
+      <div class="kmap-out" id="km-out" aria-live="polite"></div>
+    </div>
+    <div class="btn-row"><button class="btn btn-sm" type="button" id="km-ex">The example</button><button class="btn btn-sm" type="button" id="km-rand">Random</button><button class="btn btn-sm" type="button" id="km-clear">Clear</button></div>
+  </section>
+
+  <div class="callout trick"><span class="tag">Shortcuts</span>
+    <ul>
+      <li><b>Hex to binary:</b> each hex digit is four bits. 0xEC is 1110 1100.</li>
+      <li><b>Two's complement by hand:</b> copy the bits from the right up to and including the first 1, then flip everything to its left. 0001 0100 becomes 1110 1100.</li>
+      <li><b>De Morgan: break the bar, change the sign.</b> AND becomes OR under the split bar, and OR becomes AND.</li>
+      <li><b>Flip-flops needed:</b> ⌈log<sub>2</sub>(number of states)⌉. Ten states need four.</li>
+    </ul>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try one</span>
+    <p>Simplify <var>F</var>(<var>A</var>, <var>B</var>, <var>C</var>, <var>D</var>) = Σ<var>m</var>(0, 2, 5, 7, 8, 10, 13, 15).</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">B′D′ + BD</button></li>
+      <li><button type="button" data-l="B" data-why="That covers only half the 1s. Minterms 5, 7, 13 and 15 need BD as well.">B′D′</button></li>
+      <li><button type="button" data-l="C" data-why="That's the opposite function. Check minterm 0 (all inputs 0): F is 1 there, but BD′ + B′D gives 0.">BD′ + B′D</button></li>
+      <li><button type="button" data-l="D" data-why="Correct, but not simplest. The map wraps top to bottom, so each pair of terms merges and A drops out.">A′B′D′ + A′BD + AB′D′ + ABD</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>Plot the 1s. Minterms 0, 2, 8 and 10 are the four corners of the map, where <var>B</var> = 0 and <var>D</var> = 0. Because the map wraps both ways, the corners all touch: one group of four, <var>B</var>′<var>D</var>′.</li>
+        <li>Minterms 5, 7, 13 and 15 form the square in the middle, where <var>B</var> = 1 and <var>D</var> = 1: <var>BD</var>.</li>
+        <li><var>F</var> = <var>B</var>′<var>D</var>′ + <var>BD</var>. <b>Answer A.</b> In words, "<var>B</var> equals <var>D</var>," an XNOR. The solver above starts on this function.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">Try another</span>
+    <p>What is −20 in 8-bit two's complement, written in hex?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">0xEC</button></li>
+      <li><button type="button" data-l="B" data-why="That's sign-magnitude: a 1 for the sign in front of 20. Two's complement inverts and adds 1.">0x94</button></li>
+      <li><button type="button" data-l="C" data-why="That's ones' complement, inverting only. Add 1.">0xEB</button></li>
+      <li><button type="button" data-l="D" data-why="That's +20.">0x14</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <ol>
+        <li>+20 = 16 + 4 = 0001 0100.</li>
+        <li>Invert: 1110 1011. Add 1: 1110 1100 = <b>0xEC. Answer A.</b></li>
+        <li>Check by place values: −128 + 64 + 32 + 8 + 4 = −20.</li>
+      </ol>
+    </details>
+  </div>
+
+  <div class="callout worked fe-q" data-answer="A">
+    <span class="tag">One more</span>
+    <p>Flip-flops with a 2 ns clock-to-Q delay and a 1 ns setup time are joined by logic whose slowest path takes 5 ns. What is the fastest safe clock?</p>
+    <ol class="fe-choices">
+      <li><button type="button" data-l="A">125 MHz</button></li>
+      <li><button type="button" data-l="B" data-why="That counts only the logic. The clock period must also cover the clock-to-Q delay and the setup time.">200 MHz</button></li>
+      <li><button type="button" data-l="C" data-why="That leaves out the setup time: 1/(2 + 5) ns.">143 MHz</button></li>
+      <li><button type="button" data-l="D" data-why="That leaves out the clock-to-Q delay: 1/(5 + 1) ns.">167 MHz</button></li>
+    </ol>
+    <p class="fe-fb" aria-live="polite"></p>
+    <details class="fe-sol"><summary>Show the solution</summary>
+      <p>One clock period has to fit the whole relay: the first flip-flop's output settles (2 ns), the signal crosses the logic (5 ns), and it arrives early enough for the next flip-flop's setup (1 ns). 2 + 5 + 1 = 8 ns, and 1/8 ns = <b>125 MHz. Answer A.</b></p>
+    </details>
+  </div>
+
+  <div class="prose">
+    <h3>The recipe for any version</h3>
+    <p>For any K-map simplification:</p>
+    <ol class="recipe">
+      <li><b>Draw the grid in Gray-code order</b> (00, 01, 11, 10) on both edges.</li>
+      <li><b>Fill in the 1s,</b> and Xs for don't-cares.</li>
+      <li><b>Circle the 1s that can only be covered one way first</b> (these essential groups must be in the answer), always using the biggest power-of-two rectangle available, wrapping around edges.</li>
+      <li><b>Cover the remaining 1s with as few circles as possible.</b> Use an X only when it makes a circle bigger.</li>
+      <li><b>Read each circle:</b> keep the variables that don't change inside it (1 as plain, 0 as primed), and OR the terms together.</li>
+    </ol>
+    <p>For a product of sums, circle the 0s instead and write each group as an OR of the complemented variables.</p>
+  </div>
+
+  <div class="callout trap"><span class="tag">Traps</span>
+    <ul>
+      <li><b>Binary order on the map's edges</b> (00, 01, 10, 11) breaks the neighbor rule. It must be Gray order.</li>
+      <li><b>Two's complement is lopsided:</b> 8 bits reach −128 but only +127.</li>
+      <li><b>Overflow:</b> two positives adding to a "negative" (or two negatives to a "positive") means the answer didn't fit.</li>
+      <li><b>Setup versus hold.</b> Setup time limits the clock speed; hold time doesn't depend on the clock at all.</li>
+    </ul>
+  </div>
+
+  <p class="fe-search"><span>Search the handbook for</span><kbd>two's complement</kbd><kbd>Boolean</kbd><kbd>De Morgan</kbd><kbd>Karnaugh</kbd><kbd>flip-flop</kbd><kbd>counter</kbd><kbd>state machine</kbd><kbd>logic gates</kbd></p>
+</section>
