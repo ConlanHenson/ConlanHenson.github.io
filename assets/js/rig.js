@@ -7,7 +7,7 @@
   const L = window.Lab, $ = id => document.getElementById(id);
   if (!L || !$('pk-bode')) return;
   const FS = 44100, TAU = 2 * Math.PI;
-  const TIE = ['#ff2e88', '#ff6a13', '#ffb000', '#8bd61f', '#10c9b7', '#3b82f6', '#6d35ff'];
+  const TIE = ['#e4256e', '#f05a22', '#fbab1f', '#9db32b', '#0f938b', '#2f62b0', '#7c2d90'];   // the cover's inks, in order
   const tieGrad = (ctx, x0, x1, alpha) => { const g = ctx.createLinearGradient(x0, 0, x1, 0); TIE.forEach((c, i) => g.addColorStop(i / (TIE.length - 1), L.alpha(c, alpha))); return g; };
   const dB = x => 20 * Math.log10(Math.max(x, 1e-9));
   const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -83,7 +83,7 @@
   function drawBode() {
     const c = cBode, ctx = c.ctx, C = L.col(), m = pkModel(pk), other = pkModel(Object.assign({}, pk, { buf: !pk.buf }));
     ctx.clearRect(0, 0, c.w, c.h);
-    const F = L.frame(c, [Math.log10(50), Math.log10(20000)], [-30, 15], { l: 52, r: 14, t: 34, b: 28 });
+    const F = L.frame(c, [Math.log10(50), Math.log10(20000)], [-30, 15], { l: 60, r: 14, t: 34, b: 30 });
     ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath();
     for (const f of [100, 200, 500, 1000, 2000, 5000, 10000, 20000]) { const x = Math.round(F.X(Math.log10(f))) + .5; ctx.moveTo(x, F.T); ctx.lineTo(x, F.B); }
     for (let y = -30; y <= 15; y += 10) { const py = Math.round(F.Y(y)) + .5; ctx.moveTo(F.L, py); ctx.lineTo(F.R, py); }
@@ -158,17 +158,21 @@
     const ctx = c.ctx, C = L.col(), r = lpRun(which), g = taper(lp.vol);
     ctx.clearRect(0, 0, c.w, c.h);
     const stages = which === 'a' ? ['Pickups', 'Volume', 'Drive', 'Filter', 'Amp'] : ['Pickups', 'Buffer', 'Drive', 'Filter', 'Volume', 'Amp'];
-    const y0 = 52, x0 = 14, x1 = c.w - 14, step = (x1 - x0) / (stages.length - 1);
+    const y0 = 52, x0 = 14, x1 = c.w - 14;
+    // boxes with equal gaps between them, so six fit on a phone
+    ctx.font = L.font(11.5, 600);
+    const wid = stages.map(s => ctx.measureText(s).width + 12), gap = (c.w - 4 - wid.reduce((a, b) => a + b, 0)) / (stages.length - 1);
+    const left = wid.map((w, i) => 2 + wid.slice(0, i).reduce((a, b) => a + b + gap, 0)), mid = wid.map((w, i) => left[i] + w / 2);
     // signal level at each stage (the dots' size)
     const vi = stages.indexOf('Volume'), lev = stages.map((s, i) => (i >= vi ? g : 1));
     ctx.strokeStyle = C.line; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y0); ctx.stroke();
     for (let k = 0; k < 14; k++) {
-      const u = ((k / 14 + phase) % 1), x = x0 + u * (x1 - x0), i = Math.min(stages.length - 2, Math.floor(u * (stages.length - 1)));
+      const u = ((k / 14 + phase) % 1) * (stages.length - 1), i = Math.min(stages.length - 2, Math.floor(u)), x = mid[i] + (u - i) * (mid[i + 1] - mid[i]);
       ctx.fillStyle = TIE[k % TIE.length]; ctx.beginPath(); ctx.arc(x, y0, 2 + 4 * Math.sqrt(lev[i]), 0, 7); ctx.fill();
     }
     stages.forEach((s, i) => {
-      const x = x0 + i * step; ctx.font = L.font(11.5, 600);
-      const w = ctx.measureText(s).width + 12, bx = L.clamp(x - w / 2, 2, c.w - w - 2);
+      ctx.font = L.font(11.5, 600);
+      const w = wid[i], bx = left[i];
       const hot = s === 'Volume';
       ctx.fillStyle = hot ? C.acc : C.panel; ctx.strokeStyle = hot ? C.acc : C.ink; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.roundRect(bx, y0 - 11, w, 22, 6); ctx.fill(); ctx.stroke();
@@ -259,7 +263,7 @@
   function drawSpec() {
     const c = cSpec, ctx = c.ctx, C = L.col(), { sp } = imData(), [f1, f2] = PAIRS[im.pair].f;
     ctx.clearRect(0, 0, c.w, c.h);
-    const F = L.frame(c, [Math.log10(15), Math.log10(2500)], [-80, 5], { l: 54, r: 14, t: 34, b: 28 });
+    const F = L.frame(c, [Math.log10(15), Math.log10(2500)], [-80, 5], { l: 62, r: 14, t: 34, b: 30 });
     const ref = Math.max(level(sp, f1), level(sp, f2));
     ctx.strokeStyle = C.grid; ctx.lineWidth = 1; ctx.beginPath();
     for (const f of [20, 50, 100, 200, 500, 1000, 2000]) { const x = Math.round(F.X(Math.log10(f))) + .5; ctx.moveTo(x, F.T); ctx.lineTo(x, F.B); }
@@ -268,7 +272,7 @@
     ctx.fillStyle = C.mute; ctx.font = L.font(11.5); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
     for (const f of [20, 50, 100, 200, 500, 1000, 2000]) ctx.fillText(f >= 1000 ? f / 1000 + 'k' : String(f), F.X(Math.log10(f)), F.B + 6);
     L.ticks(ctx, F, { dy: 20, fy: v => L.fmtTick(v) + ' dB' });
-    // spectrum as a tie-dye filled curve
+    // the spectrum, filled with the cover's inks
     ctx.save(); ctx.beginPath(); ctx.rect(F.L, F.T, F.R - F.L, F.B - F.T); ctx.clip();
     ctx.beginPath(); ctx.moveTo(F.L, F.B);
     for (let px = F.L; px <= F.R; px += 1.5) {
@@ -283,17 +287,22 @@
     for (const [f, n] of [[f1, PAIRS[im.pair].names[0]], [f2, PAIRS[im.pair].names[1]]]) L.label(ctx, n, F.X(Math.log10(f)), F.T + 10, { align: 'center', size: 12, weight: 600 });
     let mud = 0;
     if (im.mode === 'shared') {
-      let alt = 0;
-      for (const [f, n] of products(f1, f2).sort((a, b) => a[0] - b[0])) {
+      const placed = [];
+      for (const [f, n] of products(f1, f2).sort((a, b) => level(sp, b[0]) - level(sp, a[0]))) {      // loudest first, so it gets its label first
         if (f < 15 || f > 2500) continue;
         const lv = dB(level(sp, f) / ref); mud = Math.max(mud, level(sp, f) / ref);
         if (lv < -60) continue;
         const x = F.X(Math.log10(f)), y = F.Y(lv);
         ctx.fillStyle = C.unstable; ctx.beginPath(); ctx.arc(x, y - 6, 4, 0, 7); ctx.fill();
-        L.label(ctx, n, x, y - 18 - (alt++ % 2) * 14, { align: 'center', size: 11, color: C.unstable, weight: 600 });
+        ctx.font = L.font(11); const hw = ctx.measureText(n).width / 2 + 4; let ly = y - 20;   // climb until clear of the labels already placed
+        const taken = () => placed.some(b => Math.abs(b.x - x) < b.hw + hw && Math.abs(b.y - ly) < 17);
+        while (taken() && ly > F.T + 26) ly -= 6;
+        if (taken() || ly < F.T + 22) continue;                                             // no room: the dot stands alone
+        placed.push({ x, y: ly, hw });
+        L.label(ctx, n, x, ly, { align: 'center', size: 11, color: C.unstable });
       }
     }
-    $('im-label').innerHTML = im.mode === 'shared' ? '<b>One shared amp.</b> Red dots: tones nobody played.' : '<b>One amp each.</b> Only the notes and their own harmonics.';
+    $('im-label').innerHTML = im.mode === 'shared' ? '<b>One shared amp.</b> Red dots: invented tones.' : '<b>One amp each.</b> Only the notes and their own harmonics.';
     return mud;
   }
   function imWords() {
@@ -334,19 +343,26 @@
     field = { gw, gh, amp, ph, ref, img: new ImageData(gw, gh), off: document.createElement('canvas') };
     field.off.width = gw; field.off.height = gh;
   }
-  const hueRGB = h => { const c = [0, 0.33, 0.67].map(o => 0.5 + 0.5 * Math.cos(TAU * (h + o))); return c; };
+  // One wavelength runs through the cover's four printed colours: bare paper, orange, the overprint, teal.
+  const rgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+  const BANDS = { light: ['#fffaee', '#f28322', '#2a1030', '#12808a'], dark: ['#160a1d', '#f28322', '#f9eed6', '#1a8f97'] };
+  function bandLUT(dark) {
+    const s = BANDS[dark ? 'dark' : 'light'].map(rgb), lut = new Uint8Array(256 * 3);
+    for (let i = 0; i < 256; i++) {
+      const x = i / 64, k = Math.floor(x) % 4, f = x - Math.floor(x), u = f * f * (3 - 2 * f);
+      for (let q = 0; q < 3; q++) lut[i * 3 + q] = s[k][q] + (s[(k + 1) % 4][q] - s[k][q]) * u;
+    }
+    return { lut, base: s[0] };
+  }
   let wave = 0;
   function drawField() {
     const c = cField, ctx = c.ctx, C = L.col();
     if (!field) buildField();
-    const { gw, gh, amp, ph, ref, img } = field, d = img.data, dark = isDark();
+    const { gw, gh, amp, ph, ref, img } = field, d = img.data, { lut, base } = bandLUT(isDark());
     for (let p = 0; p < gw * gh; p++) {
-      const lvl = L.clamp(1 + 0.42 * Math.log10(amp[p] / ref), 0, 1.15);
-      const v = 0.5 + 0.5 * Math.cos(ph[p] - wave);
-      const rgb = hueRGB((ph[p] - wave) / TAU);
-      const b = lvl * (0.35 + 0.65 * v);
-      const o = p * 4;
-      for (let q = 0; q < 3; q++) d[o + q] = Math.round(255 * L.clamp(dark ? rgb[q] * b : 1 - (1 - rgb[q]) * b, 0, 1));
+      const loud = L.clamp(1 + 0.42 * Math.log10(amp[p] / ref), 0, 1), u = (ph[p] - wave) / TAU;
+      const k = Math.floor((u - Math.floor(u)) * 256) * 3, o = p * 4;
+      for (let q = 0; q < 3; q++) d[o + q] = base[q] + (lut[k + q] - base[q]) * loud;
       d[o + 3] = 255;
     }
     field.off.getContext('2d').putImageData(img, 0, 0);
@@ -356,13 +372,13 @@
     const H = 14 * c.h / c.w, py = y => (H / 2 - y) / H * c.h;
     ctx.fillStyle = C.ink;
     for (let i = 0; i < la.n; i++) { const y = py((i - (la.n - 1) / 2) * SPACING); ctx.fillRect(0, y - Math.max(2, 0.12 / H * c.h), 7, Math.max(4, 0.24 / H * c.h)); }
-    L.label(ctx, `${(la.n * SPACING).toFixed(1)} m column`, 12, py(la.n * SPACING / 2) - 12, { size: 12, weight: 600 });
+    L.label(ctx, `${(la.n * SPACING).toFixed(1)} m column`, 12, Math.max(46, py(la.n * SPACING / 2) - 12), { size: 12, weight: 600 });
     L.label(ctx, '14 m →', c.w - 8, c.h - 12, { size: 11.5, align: 'right' });
   }
   function drawFall() {
     const c = cFall, ctx = c.ctx, C = L.col();
     ctx.clearRect(0, 0, c.w, c.h);
-    const F = L.frame(c, [0, Math.log10(300)], [-50, 5], { l: 52, r: 18, t: 34, b: 28 });
+    const F = L.frame(c, [0, Math.log10(300)], [-50, 5], { l: 60, r: 26, t: 34, b: 30 });
     const k = TAU * la.f / SOUND, ys = []; for (let i = 0; i < la.n; i++) ys.push((i - (la.n - 1) / 2) * SPACING);
     const lvl = d => { let re = 0, imv = 0; for (const yn of ys) { const r = Math.hypot(d, yn); re += Math.cos(-k * r) / r; imv += Math.sin(-k * r) / r; } return Math.hypot(re, imv); };
     const r0 = lvl(1);
@@ -458,7 +474,7 @@
       ctx.stroke();
       L.label(ctx, name, 12, y0 - rowH * 0.38, { size: 11.5, weight: 600 });
     });
-    L.label(ctx, 'aqua: the voice alone, for comparison', c.w - 10, c.h - 10, { size: 11, color: C.mute, align: 'right' });
+    L.label(ctx, 'green: the voice alone, for comparison', c.w - 10, c.h - 10, { size: 11, color: C.mute, align: 'right' });
   }
   function dmWords() {
     const n = dmNumbers(), v = dB(n.voice), p = dB(n.pa);

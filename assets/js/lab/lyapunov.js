@@ -299,8 +299,8 @@
     const F = L.frame(c, [0, 14], [0, top], { l: 34, r: 12, t: 32, b: 24 });
     L.grid(ctx, F, 2, null);
     ctx.strokeStyle = C.axis; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(F.L, F.B); ctx.lineTo(F.R, F.B); ctx.stroke();
-    L.ticks(ctx, F, { dx: 2 });
-    ctx.fillStyle = C.mute; ctx.font = L.font(11.5); ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText('time (s)', F.R, c.h - 2);
+    L.ticks(ctx, F, { dx: 2, clearR: 62 });
+    ctx.fillStyle = C.mute; ctx.font = L.font(11.5); ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('time (s)', F.R, F.B + 5);
     ctx.save(); ctx.beginPath(); ctx.rect(F.L, F.T - 2, F.R - F.L, F.B - F.T + 4); ctx.clip();
     marbles.forEach((m, n) => {
       const last = n === marbles.length - 1, dt = m.vs.length > 1 ? m.t / (m.vs.length - 1) : 0;
@@ -328,7 +328,7 @@
       f = `<var>θ̇</var> = <var>ω</var>, &nbsp;<var>ω̇</var> = −4 sin <var>θ</var> − ${n2(st.b)}<var>ω</var>`;
       V = '½<var>ω</var>² + 4(1 − cos <var>θ</var>), the energy';
       D = st.b > 0 ? `−${n2(st.b)}<var>ω</var>² ≤ 0` : '0 everywhere';
-      cert = st.b > 0 ? `every start with <var>V</var> &lt; ${L.fmt(cStar, 2)} (the purple ring)` : 'stays on its own ring, never settles';
+      cert = st.b > 0 ? `every start with <var>V</var> &lt; ${L.fmt(cStar, 2)} (the heavy ring)` : 'stays on its own ring, never settles';
       v = st.b > 0
         ? '<b>Proven: inside the ring, it ends hanging still.</b> Energy can only drain. <var>V̇</var> is zero only at the instants the pendulum is stopped, and it can only stay stopped at a balance point, so it must end at the bottom (LaSalle).'
         : '<b>Stable, but it never settles.</b> With no friction, energy is conserved: each marble circles on its own ring forever.';

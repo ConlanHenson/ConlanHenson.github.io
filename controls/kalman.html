@@ -79,7 +79,7 @@ lab: true
       <button class="btn btn-sm walk-play" type="button" aria-pressed="false"> Play the walkthrough</button>
       <ol class="walk-steps">
         <li data-step="gps"><button type="button">GPS alone</button><p><b>Just the GPS.</b> Each orange fix is within a dozen meters or so of the boat, but joining them up gives a drunken zigzag. Raw, the readings are no better than their jitter.</p></li>
-        <li data-step="blend"><button type="button">The blend</button><p><b>Turn on the filter.</b> It predicts with "keep going the way you were going", then moves part of the way toward each fix. The aqua track is smooth, hugs the true path, and its typical error is well under the GPS's.</p></li>
+        <li data-step="blend"><button type="button">The blend</button><p><b>Turn on the filter.</b> It predicts with "keep going the way you were going", then moves part of the way toward each fix. The green track is smooth, hugs the true path, and its typical error is well under the GPS's.</p></li>
         <li data-step="fog" data-ms="10000"><button type="button">Fog</button><p><b>The GPS cuts out.</b> The filter coasts on dead reckoning and its circle of doubt grows every second. When the fixes return, the gain jumps and it snaps back onto the boat in a couple of seconds.</p></li>
         <li data-step="stubborn" data-ms="10000"><button type="button">Too stubborn</button><p><b>Tell the filter the boat never wanders</b> (tiny <var>Q</var>). It trusts its straight-line prediction too much, lags behind every turn, and its error pokes far above its own dashed bound: overconfident.</p></li>
         <li data-step="jumpy"><button type="button">Too jumpy</button><p><b>Now tell it the boat could do anything</b> (huge <var>Q</var>). It barely trusts its prediction, so it chases every fix and inherits the GPS's jitter.</p></li>
@@ -103,7 +103,7 @@ lab: true
   <h3>Step 3. The update, in Kalman's words</h3>
   <p>Call your guess's variance <var>P</var> and the sensor's <var>R</var>. The <b>Kalman gain</b> is your guess's share of the total uncertainty:</p>
   <div class="eq"><var>K</var> = <span class="fr"><span><var>P</var></span><span><var>P</var> + <var>R</var></span></span></div>
-  <div class="eq">new guess = guess + <var>K</var> × (measurement − guess) &nbsp;&nbsp;&nbsp; new <var>P</var> = (1 − <var>K</var>) <var>P</var></div>
+  <div class="eq"><span class="u">new guess = guess + <var>K</var> × (measurement − guess)</span> <span class="u">new <var>P</var> = (1 − <var>K</var>) <var>P</var></span></div>
   <p>The bracket is the <b>surprise</b>: how far the measurement landed from what you expected. Move a fraction <var>K</var> of the way toward it. It's exactly the two-friends weighting, rearranged into "old guess plus a correction", and it's the first simulation above.</p>
 
   <h3>Step 4. The predict step</h3>
@@ -140,7 +140,7 @@ lab: true
   <div class="callout trick">
     <span class="tag">Shortcut 4</span>
     <h3>Tune by checking the surprises</h3>
-    <p>The surprises (measurement minus prediction) should look like pure noise with a spread of about √<span class="rt"><var>P</var> + <var>R</var></span>. If they drift, or run bigger than that, your <var>Q</var> or <var>R</var> is wrong. In the simulation, that's the aqua error line poking above its dashed bound.</p>
+    <p>The surprises (measurement minus prediction) should look like pure noise with a spread of about √<span class="rt"><var>P</var> + <var>R</var></span>. If they drift, or run bigger than that, your <var>Q</var> or <var>R</var> is wrong. In the simulation, that's the green error line poking above its dashed bound.</p>
   </div>
 
   <h2 id="example">Worked example</h2>

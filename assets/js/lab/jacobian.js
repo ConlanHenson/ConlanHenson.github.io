@@ -144,7 +144,7 @@
     for (const x of [-Math.PI, Math.PI]) { ctx.strokeStyle = C.unstable; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(F.X(x), F.Y(0), 5.5, 0, 7); ctx.stroke(); }
     L.label(ctx, 'hanging', F.X(0), F.Y(0) - 16, { align: 'center', size: 11.5, color: C.mute });
     L.label(ctx, 'upside down', F.X(Math.PI), F.Y(0) - 16, { align: 'center', size: 11.5, color: C.mute });
-    L.label(ctx, 'θ →', F.R - 6, F.Y(0) - 12, { align: 'right', font: L.mathFont(14), color: C.mute });
+    L.label(ctx, 'θ →', F.R - 6, F.Y(0) + 13, { align: 'right', font: L.mathFont(14), color: C.mute });
     L.label(ctx, 'ω ↑', F.X(0) + 8, F.T + 10, { font: L.mathFont(14), color: C.mute });
     // marbles: true (ink) and the Jacobian's twin (dashed blue)
     ctx.save(); ctx.beginPath(); ctx.rect(F.L, F.T, F.R - F.L, F.B - F.T); ctx.clip();

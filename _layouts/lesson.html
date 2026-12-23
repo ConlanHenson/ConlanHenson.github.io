@@ -8,7 +8,7 @@ layout: default
     <p class="crumb"><a href="/controls/">Controls, Demystified</a> <span aria-hidden="true">/</span> Lesson {{ cur.num }} of {{ lessons.size }}</p>
     <h1>{{ cur.title }}</h1>
     <p class="big-idea">{{ cur.idea }}</p>
-    <p class="lesson-meta">About {{ cur.minutes }} minutes{% if cur.needs.size > 0 %} <span class="sep"></span>Builds on {% for n in cur.needs %}{% assign l = site.data.lessons | where: "id", n | first %}<a href="/controls/{{ l.id }}/">{{ l.title }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}{% else %} <span class="sep"></span>Starts from zero{% endif %}</p>
+    <p class="lesson-meta">About {{ cur.minutes }} minutes. {% if cur.needs.size > 0 %}Builds on {% for n in cur.needs %}{% assign l = site.data.lessons | where: "id", n | first %}<a href="/controls/{{ l.id }}/">{{ l.title }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}.{% else %}Starts from zero.{% endif %}</p>
     <nav class="jump" aria-label="On this page">
       <a href="#picture">The picture</a><a href="#play">Play with it</a><a href="#scratch">From scratch</a><a href="#shortcuts">Shortcuts</a><a href="#example">Worked example</a><a href="#recipe">Recipe for any problem</a><a href="#traps">Traps</a><a href="#watch">Watch</a>
     </nav>

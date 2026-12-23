@@ -9,19 +9,22 @@ image: /assets/img/og-connections.jpg
 ---
 {% include fe-subnav.html %}
 <article class="lesson fe cx">
-<header class="poster-hero">
-  <canvas data-seed="5.1" data-crystal="1" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <p class="poster-kicker">FE Exam · Start here</p>
-    <h1 class="poster-title">How It All Connects</h1>
-    <p class="poster-lede">One kind of equation runs circuits, motors, radio waves and feedback loops. Here's why, what natural and step responses really are, what the dots and crosses in formulas mean, how F = ma turns into a circuit, and how your own body is a control system.</p>
+<header class="cover wrap">
+  <div class="cover-plate">
+    <canvas data-cover="ringing" data-lines="How It All|Connects" data-lines-tall="How It|All|Connects" aria-hidden="true"></canvas>
+    <h1 class="cover-title">How It All Connects</h1>
   </div>
+  <p class="cover-note"><span class="no">Plate 1.</span> A ringing response dying out from left to right. The title rides the same wave. <button class="linkish cover-play" type="button">Pluck it</button></p>
 </header>
 
 <div class="wrap lesson-body">
-  <nav class="jump" aria-label="On this page">
-    <a href="#why">Why differential equations</a><a href="#response">Natural and step response</a><a href="#notation">Dots and crosses</a><a href="#analogy">F = ma as a circuit</a><a href="#body">You are a control system</a><a href="#sources">Sources</a>
-  </nav>
+  <div class="paper-head">
+    <p class="kicker">FE exam, start here</p>
+    <p class="lede">One kind of equation runs circuits, motors, radio waves and feedback loops. Here's why, what natural and step responses really are, what the dots and crosses in formulas mean, how F = ma turns into a circuit, and how your own body is a control system.</p>
+    <nav class="jump" aria-label="On this page">
+      <a href="#why">Why differential equations</a><a href="#response">Natural and step response</a><a href="#notation">Dots and crosses</a><a href="#analogy">F = ma as a circuit</a><a href="#body">You are a control system</a><a href="#sources">Sources</a>
+    </nav>
+  </div>
 
   <!-- 1 ============================================================ -->
   <section id="why" class="poster-sec">
@@ -54,8 +57,8 @@ image: /assets/img/og-connections.jpg
       <li><h4>Car suspension</h4><p class="cx-eq"><span class="ti"><var>m</var></span><var>ẍ</var> + <span class="tl"><var>c</var></span><var>ẋ</var> + <span class="ts"><var>k</var></span><var>x</var> = <span class="tp"><var>F</var></span></p><p><var>x</var> is how far the body moves. Inertia: the car's mass. Loss: the shock absorbers. Stiffness: the springs. Push: the road.</p></li>
       <li><h4>Series RLC circuit</h4><p class="cx-eq"><span class="ti"><var>L</var></span><var>q̈</var> + <span class="tl"><var>R</var></span><var>q̇</var> + <span class="ts">1/<var>C</var></span> <var>q</var> = <span class="tp"><var>v</var></span></p><p><var>q</var> is the charge on the capacitor, and <var>q̇</var> is the current. Inertia: inductance. Loss: resistance. Stiffness: one over capacitance. Push: the source. <a href="/fe/#t-circuits">Topic 6</a></p></li>
       <li><h4>Loudspeaker cone</h4><p class="cx-eq"><span class="ti"><var>m</var></span><var>ẍ</var> + <span class="tl"><var>c</var></span><var>ẋ</var> + <span class="ts"><var>k</var></span><var>x</var> = <span class="tp"><var>Bℓi</var></span></p><p><var>x</var> is the cone's position. Inertia: the cone. Loss: air and suspension friction. Stiffness: the suspension. Push: the voice coil's magnetic force. <a href="/grateful-dead/rig/#wall">The Wall of Sound</a></p></li>
-      <li><h4>Pendulum, small swings</h4><p class="cx-eq"><span class="ti"><var>m</var>ℓ²</span><var class="od2">θ</var> + <span class="tl"><var>c</var></span><var class="od1">θ</var> + <span class="ts"><var>mg</var>ℓ</span><var>θ</var> = <span class="tp"><var>τ</var></span></p><p><var>θ</var> is the angle. Inertia: <var>m</var>ℓ². Loss: friction at the pivot. Stiffness: gravity, as long as the swings are small enough that sin <var>θ</var> ≈ <var>θ</var>. Push: a torque.</p></li>
-      <li><h4>Generator on the grid</h4><p class="cx-eq"><span class="ti"><var>M</var></span><var class="od2">δ</var> + <span class="tl"><var>D</var></span><var class="od1">δ</var> + <span class="ts"><var>P</var><sub><var>s</var></sub></span><var>δ</var> = <span class="tp">Δ<var>P</var></span></p><p><var>δ</var> is how far the rotor drifts from its normal angle. Inertia: the spinning turbine. Loss: damper windings. Stiffness: the grid pulling it back into step. Push: a change in mechanical power. Power engineers call it the swing equation. <a href="/fe/#t-power">Topic 10</a></p></li>
+      <li><h4>Pendulum, small swings</h4><p class="cx-eq"><span class="ti"><var>m</var>ℓ²</span><var>θ̈</var> + <span class="tl"><var>c</var></span><var>θ̇</var> + <span class="ts"><var>mg</var>ℓ</span><var>θ</var> = <span class="tp"><var>τ</var></span></p><p><var>θ</var> is the angle. Inertia: <var>m</var>ℓ². Loss: friction at the pivot. Stiffness: gravity, as long as the swings are small enough that sin <var>θ</var> ≈ <var>θ</var>. Push: a torque.</p></li>
+      <li><h4>Generator on the grid</h4><p class="cx-eq"><span class="ti"><var>M</var></span><var>δ̈</var> + <span class="tl"><var>D</var></span><var>δ̇</var> + <span class="ts"><var>P</var><sub><var>s</var></sub></span><var>δ</var> = <span class="tp">Δ<var>P</var></span></p><p><var>δ</var> is how far the rotor drifts from its normal angle. Inertia: the spinning turbine. Loss: damper windings. Stiffness: the grid pulling it back into step. Push: a change in mechanical power. Power engineers call it the swing equation. <a href="/fe/#t-power">Topic 10</a></p></li>
       <li><h4>A feedback loop</h4><p class="cx-eq"><var>ÿ</var> + <span class="tl">2<var>ζω</var><sub><var>n</var></sub></span><var>ẏ</var> + <span class="ts"><var>ω</var><sub><var>n</var></sub>²</span><var>y</var> = <span class="tp"><var>ω</var><sub><var>n</var></sub>²<var>r</var></span></p><p><var>y</var> is the output and <var>r</var> the setpoint. The controller's gains choose the loss and stiffness, and that's the whole art of tuning. <a href="/fe/#t-controls">Topic 12</a></p></li>
     </ul>
     <p class="cx-legend" aria-hidden="true"><span class="ti">inertia</span><span class="tl">loss</span><span class="ts">stiffness</span><span class="tp">push</span></p>
@@ -357,7 +360,7 @@ image: /assets/img/og-connections.jpg
   <div class="op-band" aria-hidden="true"></div>
 
   <section id="sources" class="poster-sec">
-    <h2 class="poster-h2">Sources</h2>
+    <div class="poster-h2-row"><span></span><h2 class="poster-h2">Sources</h2></div>
     <ul class="sources">
       <li><a href="https://oist.jp/node/35601">Do octopuses' arms have a mind of their own?</a>, Okinawa Institute of Science and Technology: neuron counts and arm reflex loops.</li>
       <li><a href="https://en.wikipedia.org/wiki/Nerve_conduction_velocity">Nerve conduction velocity</a>, Wikipedia: the fastest sensory fibers carry signals at 80 to 120 m/s.</li>
@@ -368,5 +371,6 @@ image: /assets/img/og-connections.jpg
 </div>
 </article>
 <script src="/assets/js/lab/lab.js?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>
+<script src="/assets/js/poster-letters.js"></script>
 <script src="/assets/js/poster.js?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>
 <script src="/assets/js/connections.js?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>

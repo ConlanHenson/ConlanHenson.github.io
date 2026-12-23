@@ -27,7 +27,7 @@
   minutes: 15
   needs: [linear-systems, jacobian]
   image: /assets/img/controls/card-lyapunov.webp
-  image_alt: A 3D bowl-shaped energy surface with marbles rolling down inside a purple ring toward the bottom.
+  image_alt: A 3D bowl-shaped energy surface with marbles rolling down inside a heavy green ring toward the bottom.
 - id: markov
   num: 4
   title: Markov chains

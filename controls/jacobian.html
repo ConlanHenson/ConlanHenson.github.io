@@ -23,7 +23,7 @@ lab: true
   </div>
   <div class="sim-grid jac-warp">
     <div class="pane"><canvas id="jac-in" role="img" aria-label="A straight grid with a small square patch around a draggable point."></canvas><p class="pane-label"><b>Before:</b> a straight grid and a small square patch</p></div>
-    <div class="pane"><canvas id="jac-out" role="img" aria-label="The same grid after a curvy map, with the true image of the patch and the Jacobian's parallelogram."></canvas><p class="pane-label"><b>After the curvy map:</b> the patch, and the Jacobian's guess</p></div>
+    <div class="pane"><canvas id="jac-out" role="img" aria-label="The same grid after a curvy map, with the true image of the patch and the Jacobian's parallelogram."></canvas><p class="pane-label"><b>After the curvy map</b><span class="roomy">: the patch, and the Jacobian's guess</span></p></div>
   </div>
   <ul class="key">
     <li style="color: var(--lab-s1)"><i class="area"></i><span style="color: var(--mute)">where the patch really lands</span></li>
@@ -43,7 +43,7 @@ lab: true
 </section>
 
 <div class="prose">
-  <p>Two things to notice. First, the orange and aqua arrows are the Jacobian's two columns. Each column is where a tiny step along one input direction ends up. Second, shrink the patch and the true shape (blue) melts into the Jacobian's parallelogram. The error falls roughly in proportion to the patch size, which is what "the best straight-line copy" means.</p>
+  <p>Two things to notice. First, the orange and green arrows are the Jacobian's two columns. Each column is where a tiny step along one input direction ends up. Second, shrink the patch and the true shape (blue) melts into the Jacobian's parallelogram. The error falls roughly in proportion to the patch size, which is what "the best straight-line copy" means.</p>
 </div>
 
 <section id="play-2" class="sim" aria-labelledby="pend-h">
@@ -52,7 +52,7 @@ lab: true
     <p>Drag the viewfinder. Click anywhere else to drop a pair of marbles.</p>
   </div>
   <div class="sim-grid jac-pend">
-    <div class="pane jac-phase"><canvas id="jac-phase" role="img" aria-label="Phase portrait of a damped pendulum: angle across, angular speed up, with flow streaks and a movable viewfinder."></canvas><p class="pane-label"><b>Every state of a pendulum.</b> Angle across, spin speed up.</p></div>
+    <div class="pane jac-phase"><canvas id="jac-phase" role="img" aria-label="Phase portrait of a damped pendulum: angle across, angular speed up, with flow streaks and a movable viewfinder."></canvas><p class="pane-label"><b>Every state of a pendulum.</b><span class="roomy"> Angle across, spin speed up.</span></p></div>
     <div class="pane jac-zoom"><canvas id="jac-zoom" class="scrolls" role="img" aria-label="Zoomed view inside the viewfinder comparing the true flow arrows with the Jacobian's straight-line arrows."></canvas><p class="pane-label" id="jac-zoom-label"><b>Inside the viewfinder</b></p></div>
   </div>
   <ul class="key">

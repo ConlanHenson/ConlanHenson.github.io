@@ -119,11 +119,13 @@
       const pts = []; for (let i = 0; i <= 320; i++) { const z = -4 + 8 * i / 320; pts.push([F.X(z), F.Y(pdf(z))]); }
       line(ctx, pts, K.ink, 2);
       ctx.font = L.font(11.5); ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      // where the values would run together, only every other one is printed
+      const wide = Math.max(...[-3, -2, -1, 0, 1, 2, 3].map(z => ctx.measureText(num(s.m + z * s.sg)).width)), every = wide + 7 > F.X(1) - F.X(0) ? 2 : 1;
       for (let z = -3; z <= 3; z++) {
         const px = Math.round(F.X(z)) + 0.5;
         ctx.strokeStyle = K.axis; ctx.beginPath(); ctx.moveTo(px, F.B); ctx.lineTo(px, F.B + 5); ctx.stroke();
         ctx.fillStyle = K.mute; ctx.fillText(z === 0 ? 'μ' : (z > 0 ? '+' : '−') + Math.abs(z) + 'σ', px, F.B + 8);
-        ctx.fillStyle = K.ink; ctx.fillText(num(s.m + z * s.sg), px, F.B + 26);
+        if (z % every === 0) { ctx.fillStyle = K.ink; ctx.fillText(num(s.m + z * s.sg), px, F.B + 26); }
       }
       [a, b].forEach(z => {
         line(ctx, [[F.X(z), F.Y(0)], [F.X(z), F.Y(0.425)]], K.s1, 2);
@@ -411,7 +413,9 @@
       if (s.t1 > 0.01) { arc(R1, s.t1); angLab(R1, s.t1); }
       if (corr && s.t2 > 0.01) { arc(R2, s.t2); angLab(R2, s.t2); }
       L.label(ctx, `P = ${P} kW`, X(P / 2), Y(0) + 15, { align: 'center', size: 13, weight: 600 });
-      L.label(ctx, `S = ${num(s.S1, 1)} kVA`, X(P * 0.4) - 8, Y(s.Q1 * 0.4) - 12, { align: 'right', size: 13 });
+      const sText = `S = ${num(s.S1, 1)} kVA`; ctx.font = L.font(13);                      // above the slope, and never past the left edge
+      const at = Math.min(0.9, Math.max(0.4, (ctx.measureText(sText).width + 20 - O[0]) / base));
+      L.label(ctx, sText, X(P * at) - 8, Y(s.Q1 * at) - 12, { align: 'right', size: 13 });
       const qx = X(P) + 10, two = (a, b, y, o) => { if (narrow) { L.label(ctx, a, qx, y - 9, o); L.label(ctx, b, qx, y + 9, o); } else L.label(ctx, a + ' ' + b, qx, y, o); };
       if (corr) {
         two('capacitors', `${num(s.Qc, 1)} kvar`, (Y(Q2) + Y(s.Q1)) / 2, { size: 13, weight: 700 });
