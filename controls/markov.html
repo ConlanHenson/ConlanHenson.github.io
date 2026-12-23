@@ -67,7 +67,7 @@ lab: true
     <div class="walk-top">
       <button class="btn btn-sm walk-play" type="button" aria-pressed="false"> Play the walkthrough</button>
       <ol class="walk-steps">
-        <li data-step="one"><button type="button">One walker</button><p><b>Follow the dot with the purple ring.</b> Each day it rolls the dice for the state it's in, and the dice never change with its history. That's the Markov property: no memory beyond the present.</p></li>
+        <li data-step="one"><button type="button">One walker</button><p><b>Follow the ringed dot.</b> Each day it rolls the dice for the state it's in, and the dice never change with its history. That's the Markov property: no memory beyond the present.</p></li>
         <li data-step="crowd"><button type="button">A crowd</button><p><b>Now watch everyone.</b> All 240 started sunny. Each day the crowd splits along the arrows in proportion to their thickness, so the bars on the right drift from all-orange toward a fixed mix.</p></li>
         <li data-step="longrun" data-ms="9000"><button type="button">The long run</button><p><b>Fast-forward.</b> The bars settle onto the black ticks: 46% sunny, 31% cloudy, 23% rainy. That's the stationary distribution, and our one walker's diary converges to the very same numbers.</p></li>
         <li data-step="sticky" data-ms="9000"><button type="button">Sticky weather</button><p><b>Make every state sticky.</b> The long run is a similar mix, but the crowd takes far longer to forget its sunny start: the exact odds (bottom right) creep instead of snapping into place, because |<var>λ</var><sub>2</sub>| is near 1.</p></li>

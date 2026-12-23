@@ -42,8 +42,15 @@
     return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`;
   };
 
-  Lab.font = (px, weight) => `${weight || 400} ${px}px Inter, system-ui, -apple-system, "Segoe UI", sans-serif`;
-  Lab.mathFont = px => `italic ${px}px "STIX Two Math", "STIX Two Text", "Cambria Math", Cambria, "Times New Roman", serif`;
+  // Figures are lettered in Routed Gothic, which runs small, so sizes go up a touch. It has one weight:
+  // emphasis comes from ink colour, not boldness.
+  Lab.font = px => `${(px * 1.13).toFixed(1)}px "Routed Gothic", "Schola Notes", "Schola Symbols", "Helvetica Neue", Arial, sans-serif`;
+  Lab.mathFont = px => `italic ${px}px "Schola Notes", "Schola Symbols", "Cambria Math", "Times New Roman", serif`;
+  // Canvas text can't wait for web fonts on its own, so redraw everything once they arrive.
+  if (document.fonts && document.fonts.load) {
+    Promise.all([document.fonts.load('14px "Routed Gothic"'), document.fonts.load('italic 14px "Schola Notes"'), document.fonts.load('14px "Schola Symbols"', '\u2207')])
+      .then(() => { themeFns.forEach(fn => fn()); }).catch(() => {});
+  }
 
   // A canvas whose backing store tracks its CSS size and the screen's pixel ratio.
   // Set c.draw to a function; it runs after every resize.
@@ -109,7 +116,7 @@
       const y = o.xAt != null ? Lab.clamp(F.Y(o.xAt) + 4, F.T, F.B - 14) : F.B + 5;
       for (let x = Math.ceil(F.x0 / o.dx) * o.dx; x <= F.x1 + 1e-9; x += o.dx) {
         if (o.skipZero && Math.abs(x) < 1e-9) continue;
-        const px = F.X(x); if (px < F.L + 6 || px > F.R - 6) continue;
+        const px = F.X(x); if (px < F.L + 6 || px > F.R - (o.clearR || 6)) continue;      // clearR leaves room for the axis title
         ctx.fillText((o.fx || Lab.fmtTick)(x), px, y);
       }
     }

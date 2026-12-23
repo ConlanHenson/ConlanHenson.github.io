@@ -85,6 +85,7 @@
   function drawDiagram() {
     const c = cd, ctx = c.ctx, C = L.col(), SC = stateCols(), g = geometry(c);
     ctx.clearRect(0, 0, c.w, c.h);
+    const odds = [];                 // the numbers on the arrows, placed together at the end
     // arrows
     for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
       const p = P[i][j];
@@ -108,8 +109,13 @@
         const mid = bez(q.a, q.ctrl, q.b, 0.5);
         lab = { x: mid.x + q.nx * 13, y: mid.y + q.ny * 13 };
       }
-      L.label(ctx, p.toFixed(2), lab.x, lab.y, { align: 'center', size: 12, weight: 600, color: C.ink });
+      odds.push({ x: L.clamp(lab.x, 20, c.w - 20), y: L.clamp(lab.y, 34, c.h - 12), text: p.toFixed(2) });
     }
+    for (let k = 0; k < 6; k++) for (const a of odds) for (const b of odds) {      // neighbors that touch move apart
+      const dx = b.x - a.x, over = 36 - Math.abs(dx);
+      if (a !== b && over > 0 && Math.abs(b.y - a.y) < 15) { const s = (dx < 0 || (dx === 0 && odds.indexOf(a) > odds.indexOf(b)) ? -1 : 1) * over / 2; a.x -= s; b.x += s; }
+    }
+    for (const o of odds) L.label(ctx, o.text, o.x, o.y, { align: 'center', size: 12, weight: 600, color: C.ink });
     // nodes and names
     const counts = [0, 0, 0]; for (const w of walkers) counts[w.s]++;
     g.nodes.forEach((n, i) => {
@@ -147,7 +153,7 @@
   function drawBars() {
     const c = cb, ctx = c.ctx, C = L.col(), SC = stateCols();
     ctx.clearRect(0, 0, c.w, c.h);
-    const F = L.frame(c, [0, 3], [0, 1], { l: 36, r: 10, t: 34, b: 26 });
+    const F = L.frame(c, [0, 3], [0, 1], { l: 40, r: 10, t: 50, b: 26 });
     L.grid(ctx, F, null, 0.25);
     L.ticks(ctx, F, { dy: 0.25, fy: v => Math.round(v * 100) + '%' });
     const counts = [0, 0, 0]; for (const w of walkers) counts[w.s]++;
@@ -169,7 +175,7 @@
   function drawConv() {
     const c = cc, ctx = c.ctx, C = L.col(), SC = stateCols();
     ctx.clearRect(0, 0, c.w, c.h);
-    const F = L.frame(c, [0, KMAX], [0, 1], { l: 36, r: 12, t: 34, b: 26 });
+    const F = L.frame(c, [0, KMAX], [0, 1], { l: 40, r: 12, t: 34, b: 26 });
     L.grid(ctx, F, 5, 0.25);
     L.ticks(ctx, F, { dx: 5, dy: 0.25, fy: v => Math.round(v * 100) + '%' });
     ctx.fillStyle = C.mute; ctx.font = L.font(11.5); ctx.textAlign = 'right'; ctx.textBaseline = 'bottom'; ctx.fillText('day', F.R, c.h - 2);
@@ -181,8 +187,12 @@
     for (let i = 0; i < 3; i++) {
       ctx.strokeStyle = SC[i]; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
       ctx.beginPath(); model.seq.forEach((v, k) => (k ? ctx.lineTo(F.X(k), F.Y(v[i])) : ctx.moveTo(F.X(k), F.Y(v[i])))); ctx.stroke();
-      const last = model.seq[KMAX][i];
-      L.label(ctx, NAMES[i], F.R - 4, F.Y(last) - 9, { align: 'right', size: 11.5, color: C.ink });
+    }
+    // names at the right end, from the top line down, never closer than a line of text
+    let above = -Infinity;
+    for (const i of [0, 1, 2].sort((a, b) => model.seq[KMAX][b] - model.seq[KMAX][a])) {
+      const y = Math.max(F.Y(model.seq[KMAX][i]) - 9, above + 15); above = y;
+      L.label(ctx, NAMES[i], F.R - 4, y, { align: 'right', size: 11.5, color: C.ink });
     }
     if (day <= KMAX) {
       ctx.strokeStyle = L.alpha(C.ink, 0.35); ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(F.X(day), F.T); ctx.lineTo(F.X(day), F.B); ctx.stroke();

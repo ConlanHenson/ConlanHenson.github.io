@@ -8,19 +8,22 @@ image: /assets/img/og-rig.jpg
 ---
 {% include dead-subnav.html %}
 <article class="lesson rig">
-<header class="poster-hero">
-  <canvas data-seed="3.7" data-crystal="1" aria-hidden="true"></canvas>
-  <div class="wrap">
-    <p class="poster-kicker">Electrical engineering, Grateful Dead style</p>
-    <h1 class="poster-title">The Rig and the Wall of Sound</h1>
-    <p class="poster-lede">Behind the music was some of the most inventive audio engineering of the 1970s. Here's how it worked, from first principles, with simulations you can see and hear: Jerry Garcia's buffered guitars, the effects loop he had built into them, and the Wall of Sound.</p>
+<header class="cover wrap">
+  <div class="cover-plate">
+    <canvas data-cover="column" data-lines="The Rig and the|Wall of Sound" data-lines-tall="The Rig|and the|Wall of|Sound" aria-hidden="true"></canvas>
+    <h1 class="cover-title">The Rig and the Wall of Sound</h1>
   </div>
+  <p class="cover-note"><span class="no">Plate 1.</span> Wavefronts leaving a column of loudspeakers, nearly flat up close and rounder with distance. The title rides on them. <button class="linkish cover-play" type="button">Send a wave</button></p>
 </header>
 
 <div class="wrap lesson-body">
-  <nav class="jump" aria-label="On this page">
-    <a href="#pickup">The pickup</a><a href="#loop">The effects loop</a><a href="#amp">The amp chain</a><a href="#wall">One PA per instrument</a><a href="#columns">Speaker columns</a><a href="#mics">Cancelling mics</a><a href="#sources">Sources</a>
-  </nav>
+  <div class="paper-head">
+    <p class="kicker">Electrical engineering, Grateful Dead style</p>
+    <p class="lede">Behind the music was some of the most inventive audio engineering of the 1970s. Here's how it worked, from first principles, with simulations you can see and hear: Jerry Garcia's buffered guitars, the effects loop he had built into them, and the Wall of Sound.</p>
+    <nav class="jump" aria-label="On this page">
+      <a href="#pickup">The pickup</a><a href="#loop">The effects loop</a><a href="#amp">The amp chain</a><a href="#wall">One PA per instrument</a><a href="#columns">Speaker columns</a><a href="#mics">Cancelling mics</a><a href="#sources">Sources</a>
+    </nav>
+  </div>
 
   <section id="pickup" class="poster-sec">
     <div class="poster-h2-row"><canvas class="medallion" data-seed="11" data-fold="10" aria-hidden="true"></canvas><h2 class="poster-h2">A pickup is a mass-spring-damper made of electrons</h2></div>
@@ -115,7 +118,12 @@ image: /assets/img/og-rig.jpg
   <section id="wall" class="poster-sec">
     <div class="poster-h2-row"><canvas class="medallion" data-seed="47" data-fold="10" aria-hidden="true"></canvas><h2 class="poster-h2">The Wall of Sound: one PA per instrument</h2></div>
     <ul class="facts-row">
-      <li><b>1974</b> on tour, March to October</li><li><b>75</b> tons</li><li><b>586</b> JBL speakers + <b>54</b> tweeters</li><li><b>48</b> McIntosh MC-2300 amps</li><li><b>28,800</b> watts RMS</li><li><b>6</b> systems, <b>11</b> channels</li>
+      <li><b>1974</b> on tour, March to October</li>
+      <li><b>75 tons</b> of gear</li>
+      <li><b>586</b> JBL speakers, plus 54 tweeters</li>
+      <li><b>48</b> McIntosh MC-2300 amps</li>
+      <li><b>28,800</b> watts RMS</li>
+      <li><b>11</b> channels, in 6 systems</li>
     </ul>
     <p class="src">Figures from one of the two accounts Wikipedia reports; the other gives 604 speakers and 26,400 watts.</p>
     <div class="prose">
@@ -150,9 +158,9 @@ image: /assets/img/og-rig.jpg
       <p>"Close" goes further than you'd think. A rough rule puts the edge of the cylinder zone at L²f/(2c). For a 10-meter column at 1 kHz that's about 145 meters, nearly 500 feet. Wikipedia reports the Wall delivered high-quality sound out to 600 feet.</p>
     </div>
     <section id="columns-sim" class="sim" aria-labelledby="la-h">
-      <div class="sim-head"><h3 id="la-h">Stack the speakers</h3><p>Colors are the wave's phase; brightness is its loudness.</p></div>
+      <div class="sim-head"><h3 id="la-h">Stack the speakers</h3><p>Each run of colors is one wavelength, fading as the sound gets quieter.</p></div>
       <div class="sim-grid rig-la">
-        <div class="pane rig-field"><canvas id="la-field" class="scrolls" role="img" aria-label="Animated sound field from a column of speakers, drawn as rippling tie-dye colors."></canvas><p class="pane-label"><b>Side view</b>, speakers on the left</p></div>
+        <div class="pane rig-field"><canvas id="la-field" class="scrolls" role="img" aria-label="Animated sound field from a column of speakers, one band of color per wavelength."></canvas><p class="pane-label"><b>Side view</b>, speakers on the left</p></div>
         <div class="pane rig-falloff"><canvas id="la-fall" class="scrolls" role="img" aria-label="Level versus distance compared with point-source and line-source falloff."></canvas><p class="pane-label"><b>Level vs. distance</b>, straight ahead</p></div>
       </div>
       <div class="ctrls">
@@ -203,7 +211,7 @@ image: /assets/img/og-rig.jpg
   </section>
 
   <section id="sources" class="poster-sec">
-    <h2 class="poster-h2">Sources</h2>
+    <div class="poster-h2-row"><span></span><h2 class="poster-h2">Sources</h2></div>
     <ul class="sources">
       <li><a href="https://en.wikipedia.org/wiki/Tiger_(guitar)">Tiger (guitar)</a>, Wikipedia: the buffer, signal path, effects loop and amp chain.</li>
       <li><a href="https://en.wikipedia.org/wiki/Wall_of_Sound_(Grateful_Dead)">Wall of Sound (Grateful Dead)</a>, Wikipedia: designers, dates, channels, speaker and amplifier counts, the differential microphones, the line-array claim and coverage.</li>
@@ -214,5 +222,6 @@ image: /assets/img/og-rig.jpg
 </div>
 </article>
 <script src="/assets/js/lab/lab.js?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>
+<script src="/assets/js/poster-letters.js"></script>
 <script src="/assets/js/poster.js?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>
 <script src="/assets/js/rig.js?v={{ site.time | date: '%Y%m%d%H%M%S' }}"></script>

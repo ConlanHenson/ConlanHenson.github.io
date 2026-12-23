@@ -199,7 +199,9 @@
     L.label(ctx, 'stable', F.L + 8, F.B - 12, { color: C.mute, size: 12, weight: 600 });
     L.label(ctx, 'unstable', F.R - 6, F.B - 12, { color: C.mute, size: 12, weight: 600, align: 'right' });
     L.label(ctx, '← dies out faster', F.L + 8, F.Y(0) - 11, { color: C.mute, size: 11.5 });
-    L.label(ctx, 'wiggles faster ↑', X0 - 6, F.T + 52, { color: C.mute, size: 11.5, align: 'right' });
+    let hy = F.T + 52;                            // a height where neither pole sits on the words
+    while (hy < F.Y(0) - 40 && o.e.im.some((v, i) => Math.abs(F.Y(v) - hy) < 18 && F.X(o.e.re[i]) > X0 - 120 && F.X(o.e.re[i]) < X0 + 10)) hy += 16;
+    L.label(ctx, 'wiggles faster ↑', X0 - 6, hy, { color: C.mute, size: 11.5, align: 'right' });
     // guides for a complex pair: the ζ ray from the origin and the projections onto the axes
     const p = [0, 1].map(i => ({ x: o.e.re[i], y: o.e.im[i] }));
     if (o.e.im[0] !== 0) {

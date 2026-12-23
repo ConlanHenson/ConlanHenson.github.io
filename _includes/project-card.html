@@ -1,6 +1,6 @@
 {% assign p = include.p %}
 <article class="proj" id="{{ p.id }}">
-  <a class="proj-img" href="{{ p.links[0].url }}" tabindex="-1" aria-hidden="true"><img src="{{ p.image }}" alt="" width="1200" height="750" loading="lazy" decoding="async"></a>
+  <figure class="fig"><a href="{{ p.links[0].url }}" tabindex="-1" aria-hidden="true"><img src="{{ p.image }}" alt="" width="1200" height="750" loading="lazy" decoding="async"></a><figcaption>{{ p.image_alt }}</figcaption></figure>
   <div class="proj-body">
     <h3>{{ p.title }}</h3>
     <dl class="facts">

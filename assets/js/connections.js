@@ -71,7 +71,7 @@
     P.draw = () => {
       const ctx = P.ctx, K = C(); ctx.clearRect(0, 0, P.w, P.h);
       if (!s) return;
-      const F = L.frame(P, [0, TMAX], [-1.25, 2.05], { l: 38, r: 14, t: 40, b: 28 });
+      const F = L.frame(P, [0, TMAX], [-1.25, 2.05], { l: 40, r: 14, t: 40, b: 38 });
       L.grid(ctx, F, 1, 0.5);
       ctx.fillStyle = L.alpha(K.s3, 0.16); ctx.fillRect(F.L, F.Y(1.02), F.R - F.L, F.Y(0.98) - F.Y(1.02));
       line(ctx, [[F.L, F.Y(0)], [F.R, F.Y(0)]], K.axis, 1.2);
@@ -98,7 +98,7 @@
         line(ctx, [[F.X(s.ts), F.Y(1.6)], [F.X(s.ts), F.Y(-1.0)]], K.mute, 1.2, [4, 4]);
         L.label(ctx, `settled ${num(s.ts, 1)} s`, Math.min(F.X(s.ts) + 6, F.R - 84), F.Y(-0.8), { size: 12, color: K.mute });
       }
-      ctx.fillStyle = K.mute; ctx.font = L.font(11.5); ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('seconds', F.R, F.B + 14);
+      ctx.fillStyle = K.mute; ctx.font = L.font(11.5); ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('seconds', F.R, F.B + 20);
     };
     S.draw = () => {
       const ctx = S.ctx, K = C(); ctx.clearRect(0, 0, S.w, S.h);
@@ -265,7 +265,7 @@
       ctx.fillStyle = K.panel; ctx.strokeStyle = dye(1); ctx.lineWidth = 3; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(bx, top, bw, bh, 8); else ctx.rect(bx, top, bw, bh); ctx.fill(); ctx.stroke();
       L.label(ctx, 'm', bx + bw / 2, cy, { align: 'center', size: 18, font: L.mathFont(19) });
       arrowC(ctx, bx + bw + 4, cy - bh * 0.15, Math.min(w - 6, bx + bw + 44), cy - bh * 0.15, dye(2), 3, 10);
-      L.label(ctx, 'F = 1 N', Math.min(w - 8, bx + bw + 44), cy - bh * 0.15 - 16, { align: 'right', size: 12 });
+      L.label(ctx, 'F = 1 N', Math.min(w - 8, bx + bw + 44), top - 14, { align: 'right', size: 12 });
       L.label(ctx, `x = ${num(x, 3)} m`, bx + bw / 2, cy + bh / 2 + 18, { align: 'center', size: 12.5, weight: 600 });
       L.label(ctx, 'spring', wallX + 14, sy - 18, { size: 11.5, color: K.mute });
       L.label(ctx, 'damper', wallX + 14, dy + 22, { size: 11.5, color: K.mute });
@@ -304,7 +304,7 @@
     P.draw = () => {
       const ctx = P.ctx, K = C(); ctx.clearRect(0, 0, P.w, P.h);
       if (!tr) return;
-      const ymax = tr.max * 1.15, F = L.frame(P, [0, TEND], [0, ymax], { l: 50, r: 14, t: 14, b: 28 });
+      const ymax = tr.max * 1.15, F = L.frame(P, [0, TEND], [0, ymax], { l: 52, r: 14, t: 14, b: 38 });
       const step = [0.005, 0.01, 0.02, 0.025, 0.05, 0.1, 0.2, 0.25, 0.5, 1].find(d => ymax / d <= 6) || 1;
       L.grid(ctx, F, 1, step); L.ticks(ctx, F, { dx: 1, dy: step, fy: v => num(v, 3) });
       const n = tr.mech.length, stride = Math.max(1, Math.floor(n / (P.w * 1.5)));
@@ -314,7 +314,7 @@
       line(ctx, qs, K.s2, 2, [7, 6]);
       const k = at(); line(ctx, [[F.X(k * DT), F.T], [F.X(k * DT), F.B]], K.mute, 1, [3, 4]);
       dot(ctx, F.X(k * DT), F.Y(tr.mech[k][0]), 4.5, K.s1);
-      ctx.fillStyle = K.mute; ctx.font = L.font(11.5); ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('seconds', F.R, F.B + 14);
+      ctx.fillStyle = K.mute; ctx.font = L.font(11.5); ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('seconds', F.R, F.B + 20);
       L.label(ctx, 'one curve, drawn twice', F.R - 6, F.T + 10, { align: 'right', size: 12.5, weight: 600 });
     };
     const anim = L.loop(cm.closest('.sim'), dt => {
@@ -465,7 +465,7 @@
     };
     Pc.draw = () => {
       const ctx = Pc.ctx, K = C(); ctx.clearRect(0, 0, Pc.w, Pc.h);
-      const F = L.frame(Pc, [0, 3], [-0.35, 1.7], { l: 36, r: 12, t: 36, b: 28 });
+      const F = L.frame(Pc, [0, 3], [-0.35, 1.7], { l: 38, r: 12, t: 38, b: 38 });
       L.grid(ctx, F, 0.5, 0.25);
       const dsec = sd.v / 1000;
       ctx.fillStyle = L.alpha(K.mute, 0.1); ctx.fillRect(F.X(0), F.T, F.X(dsec) - F.X(0), F.B - F.T);
@@ -475,7 +475,7 @@
       L.ticks(ctx, F, { dx: 0.5, dy: 0.5, fy: v => num(v, 1) });
       if (trace.length > 1) line(ctx, trace.map(([te, g]) => [F.X(te), F.Y(L.clamp(g, -0.35, 1.7))]), K.ink, 2.6);
       L.label(ctx, 'at the target', F.R - 4, F.Y(1) - 12, { align: 'right', size: 12 });
-      ctx.fillStyle = K.mute; ctx.font = L.font(11.5); ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('seconds since the target moved', F.R, F.B + 14);
+      ctx.fillStyle = K.mute; ctx.font = L.font(11.5); ctx.textAlign = 'right'; ctx.textBaseline = 'top'; ctx.fillText('seconds since the target moved', F.R, F.B + 20);
     };
     L.drag(Bc, {
       pick: pt => (Bc.F ? 'T' : null),

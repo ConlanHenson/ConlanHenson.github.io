@@ -33,11 +33,16 @@
       ctx.strokeStyle = col; ctx.lineWidth = 2.2; ctx.stroke();
     }
     // the surprise, and the fraction K of it that the guess moves
-    const yS = F.Y(top * 0.07), yK = F.Y(top * 0.16);
-    ctx.strokeStyle = C.ink; ctx.fillStyle = C.ink; L.arrow(ctx, F.X(B.mp), yS, F.X(B.z), yS, 8, 1.6);
-    L.label(ctx, `surprise ${L.fmt(B.z - B.mp, 1)}`, (F.X(B.mp) + F.X(B.z)) / 2, yS - 10, { align: 'center', size: 12 });
-    ctx.strokeStyle = C.s3; ctx.fillStyle = C.s3; L.arrow(ctx, F.X(B.mp), yK, F.X(q.m), yK, 8, 2.2);
-    L.label(ctx, `K × surprise = ${L.fmt(q.m - B.mp, 1)}`, (F.X(B.mp) + F.X(q.m)) / 2, yK - 11, { align: 'center', size: 12, weight: 600 });
+    const yS = F.Y(top * 0.06), yK = Math.min(F.Y(top * 0.16), yS - 18), from = F.X(B.mp), fwd = B.z >= B.mp;
+    const beside = (text, y, to) => {            // the label sits behind the arrow's tail, or past its tip when there's no room
+      ctx.font = L.font(12); const w = ctx.measureText(text).width;
+      if (fwd) { const ok = from - 10 - w > F.L; L.label(ctx, text, ok ? from - 10 : to + 10, y, { align: ok ? 'right' : 'left', size: 12 }); }
+      else { const ok = from + 10 + w < F.R; L.label(ctx, text, ok ? from + 10 : to - 10, y, { align: ok ? 'left' : 'right', size: 12 }); }
+    };
+    ctx.strokeStyle = C.ink; ctx.fillStyle = C.ink; L.arrow(ctx, from, yS, F.X(B.z), yS, 8, 1.6);
+    beside(`surprise ${L.fmt(B.z - B.mp, 1)}`, yS, F.X(B.z));
+    ctx.strokeStyle = C.s3; ctx.fillStyle = C.s3; L.arrow(ctx, from, yK, F.X(q.m), yK, 8, 2.2);
+    beside(`K × surprise = ${L.fmt(q.m - B.mp, 1)}`, yK, F.X(q.m));
     // labels at the peaks, nudged apart vertically when they would collide
     const placed = [];
     for (const [m, s, col, text] of curves.slice().sort((a, b) => a[1] - b[1])) {
